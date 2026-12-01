@@ -530,7 +530,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '01.12-r14',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '01.12-r15',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -1512,6 +1512,7 @@ async function handleFrame(s, dets) {
     s.busy = false;
     s.stable = 0;
     if (!s.refDescriptor) return;
+    guessPersonLang(s);     // ถามเซิร์ฟเวอร์เบื้องหลังว่าคนนี้ใช้ภาษาอะไร (ไม่ต้องรอ) (r15)
     s.phase = s.challenges.length ? 'challenge' : 'capture';
     s.challengeStartAt = Date.now();
     renderSteps();
@@ -1987,6 +1988,24 @@ function usePersonLang(lang) {
   if (lang === state.lang) return;
   if (!state.langRestore) state.langRestore = state.lang;
   setLang(lang, true);
+}
+
+/**
+ * ระหว่างสแกน (r15): ส่งใบหน้าตั้งต้นไปถามเซิร์ฟเวอร์ว่าคนนี้ใช้ภาษาอะไร แล้วสลับภาษาชั่วคราวทันที
+ * - ทำเบื้องหลัง ไม่ทำให้การสแกนช้าลง ถ้าเน็ตช้า/ผิดพลาด ก็แค่ไม่สลับ (ผลลัพธ์ตอนท้ายยังสลับให้เหมือนเดิม)
+ * - ถ้าผู้ใช้กดธงเปลี่ยนภาษาเองระหว่างรอ จะไม่สลับทับ
+ * - ถ้ากลับหน้าหลัก showView() จะคืนภาษาเดิมของเครื่องให้เอง
+ */
+function guessPersonLang(s) {
+  if (s.mode !== 'checkin' || !s.refDescriptor) return;
+  const langAtStart = state.lang;
+  api('guessLang', { descriptor: s.refDescriptor })
+    .then(res => {
+      if (state.scan !== s || !s.running) return;          // สแกนจบ/ยกเลิกไปแล้ว
+      if (state.lang !== langAtStart) return;              // ผู้ใช้เปลี่ยนภาษาเองแล้ว
+      usePersonLang(res && res.lang);
+    })
+    .catch(e => console.warn('guessLang', e && e.message));
 }
 
 function showResult(ok, title, sub, rows, icon, alt) {
