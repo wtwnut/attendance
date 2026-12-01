@@ -404,6 +404,8 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <h2 id="result-title"></h2>
       <div class="muted" id="result-sub"></div>
       <div class="result-details" id="result-details"></div>
+      <!-- ปุ่มทางเลือก (เช่น "เปลี่ยนเป็นเลิกงาน" เมื่อกดเข้างานซ้ำ) แสดงเฉพาะบางกรณี -->
+      <button class="btn block" id="btn-result-alt" hidden style="margin-bottom:10px;font-size:1.15em;padding:16px;background:#dc2626;color:#fff;font-weight:700"></button>
       <button class="btn primary block" id="btn-result-home">กลับหน้าหลัก</button>
       <div class="muted small" id="result-countdown" style="margin-top:10px"></div>
     </div>
@@ -522,12 +524,14 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '20.11-r11',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '01.12-r12',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   BOTTOM_GAP_PX: 16,          // เว้นขอบล่างของหน้าจอ (px) กันแถบเมนูเบราว์เซอร์บัง
   BOTTOM_GAP_SAMSUNG_PX: 64,  // Samsung Internet (แถบเมนูล่างสูงประมาณ 56px) ถ้ายังบังให้เพิ่ม
   BOTTOM_GAP_INAPP_PX: 48,    // เปิดจากในแอป LINE / Facebook
   REGISTER_SAMPLES: 3,        // จำนวนภาพตัวอย่างใบหน้าตอนลงทะเบียน (กดถ่ายเองทีละภาพ)
-  REG_EAR_MIN: 0.2,           // ค่าการเปิดตาขั้นต่ำตอนถ่ายลงทะเบียน (ต่ำกว่านี้ = หลับตา/กะพริบ)
+  REG_EAR_MIN: 0.2,
+  MOUTH_CLOSED_MAX: 0.35,     // ค่าอ้าปากสูงสุดที่ยังถือว่าหุบปาก (รูปหลักฐานตอนลงเวลา)
+  CAPTURE_RELAX_MS: 5000,     // รอถ่ายรูปหลักฐานเกินกี่ ms แล้วไม่ตรวจเรื่องปาก (เผื่อใส่หน้ากาก/ผ้าปิดปาก)           // ค่าการเปิดตาขั้นต่ำตอนถ่ายลงทะเบียน (ต่ำกว่านี้ = หลับตา/กะพริบ)
   REG_PITCH_MIN: 0.22,        // ช่วงองศาเงย/ก้มที่ยอมรับ (หน้าตรงประมาณ 0.35-0.40)
   REG_PITCH_MAX: 0.55,        //   ต่ำกว่า MIN = เงยหน้า, สูงกว่า MAX = ก้มหน้า ถ้าเตือนบ่อยเกินให้ขยายช่วงนี้
   // ภารกิจตรวจคนจริง (ระบบจะสุ่มลำดับทุกครั้ง) เลือกใส่ได้ตามต้องการ:
@@ -590,7 +594,11 @@ function api(action, payload) {
     }).then(r => { if (!r.ok) throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ (' + r.status + ')'); return r.json(); });
   }
   return p.then(res => {
-    if (!res || res.ok !== true) throw new Error((res && res.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
+    if (!res || res.ok !== true) {
+      const err = new Error((res && res.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
+      err.code = (res && res.code) || '';
+      throw err;
+    }
     return res.data;
   });
 }
@@ -1047,6 +1055,7 @@ const SCAN_HINTS = [
   ['ดีมาก! หันกลับมามองตรง',         '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ'],
   ['ดีมาก! กลับมามองตรง',           '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ'],
   ['ดีมาก! หุบปาก',                 '👍', 'ကောင်းပါတယ်! ပါးစပ် ပိတ်ပါ'],
+  ['หุบปากตามปกติ',                 '🤐', 'ပါးစပ်ကို ပုံမှန် ပိတ်ထားပါ'],
   ['ดีมาก! ลืมตา',                  '👍', 'ကောင်းပါတယ်! မျက်လုံး ဖွင့်ပါ'],
   ['เงยหน้าขึ้น หรือก้มหน้าลง',       '↕️', 'ခေါင်းကို မော့ (သို့) ငုံ့ ပါ'],
   ['เงยหน้าขึ้นเล็กน้อย',            '⬆️', 'ခေါင်းကို နည်းနည်း မော့ပါ'],
@@ -1157,6 +1166,13 @@ const MY_RULES = [
   // ---------- หน้าผลลัพธ์ ----------
   [/^บันทึก(เข้างาน|เลิกงาน)สำเร็จ$/, m => myTr(m[1]) + ' မှတ်တမ်း အောင်မြင်ပါသည်'],
   ['บันทึกไม่สำเร็จ', 'မှတ်တမ်း မအောင်မြင်ပါ'],
+  ['คุณเข้างานอยู่แล้ว', 'အလုပ်ဝင်ပြီးသား ဖြစ်ပါသည်'],
+  ['ยังไม่ได้กดเข้างาน', 'အလုပ်ဝင် မနှိပ်ရသေးပါ'],
+  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 "အလုပ်ဆင်း" အဖြစ် ပြောင်းမည်'],
+  ['กำลังบันทึกเลิกงาน...', 'အလုပ်ဆင်း မှတ်နေသည်...'],
+  [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — $2 တွင် အလုပ်ဝင်ပြီးပါပြီ (အလုပ်ဆင်း မနှိပ်ရသေး) — အိမ်ပြန်မည်ဆိုလျှင် အောက်က အနီရောင်ခလုတ်ကို နှိပ်ပါ'],
+  [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — ယနေ့ အလုပ်ဝင် မှတ်တမ်း မရှိသဖြင့် အလုပ်ဆင်း မမှတ်ပါ — ခေါင်းဆောင်ကို အကြောင်းကြားပါ'],
+  [/^ระบบไม่แน่ใจว่าเป็นใคร.*$/, 'မည်သူဖြစ်သည် မသေချာပါ — ဦးထုပ်/မျက်မှန် ချွတ်ပြီး လင်းသောနေရာတွင် ကင်မရာကို တည့်တည့်ကြည့်၍ ပြန်စကင်ဖတ်ပါ'],
   ['ลงทะเบียนไม่สำเร็จ', 'စာရင်းသွင်း မအောင်မြင်ပါ'],
   ['ระบุตำแหน่งไม่ได้', 'တည်နေရာ မသိရပါ'],
   ['สัญญาณ GPS ไม่แม่นยำพอ', 'GPS မတိကျပါ'],
@@ -1500,10 +1516,11 @@ async function handleFrame(s, dets) {
   }
 
   if (s.phase === 'capture') {
-    const eyesOpen = s.earBase === null || a.ear > s.earBase * 0.75;
-    // ตรวจว่าหุบปากเฉพาะเมื่อมีภารกิจอ้าปาก (กันค้างกรณีใส่หน้ากาก/ผ้าปิดปาก)
-    const mouthClosed = s.challenges.indexOf('MOUTH') < 0 || a.mar < 0.25;
-    if (!isFrontal(a) || !eyesOpen || !mouthClosed) { s.stable = 0; setRing('warn'); setInstruction('มองตรงเข้ากล้องตามปกติ'); return; }
+    // รูปหลักฐานต้องเห็นหน้าชัด: ลืมตา หุบปาก หน้าตรง ไม่เงย/ไม่ก้ม (กันรูปหลับตา/หาว/เห็นไม่เต็มหน้า)
+    if (!s.captureSince) s.captureSince = Date.now();
+    const relax = Date.now() - s.captureSince > CONFIG.CAPTURE_RELAX_MS;   // รอนานเกิน ผ่อนเรื่องปาก (เผื่อใส่หน้ากาก)
+    const why = captureProblem(a, s, relax);
+    if (why) { s.stable = 0; setRing('warn'); setInstruction(why); return; }
     s.stable++;
     setRing('ok');
     setInstruction('ค้างไว้... กำลังยืนยันตัวตน');
@@ -1511,16 +1528,30 @@ async function handleFrame(s, dets) {
     s.busy = true;
     setRing('busy');
     const canvas = snapshot(video);
-    const desc = await computeDescriptor(canvas);
+    // ตรวจภาพนิ่งซ้ำ: ถ้ากะพริบ/อ้าปากตอนถ่ายพอดี ให้ถ่ายใหม่อัตโนมัติ
+    const det = await detectStill(canvas);
     s.busy = false;
     s.stable = 0;
-    if (!desc) return;
+    if (!det) return;
+    if (captureProblem(analyzeFace(det, canvas), s, Date.now() - s.captureSince > CONFIG.CAPTURE_RELAX_MS)) return;
+    const desc = Array.from(det.descriptor).map(x => Math.round(x * 100000) / 100000);
     if (s.refDescriptor && euclid(desc, s.refDescriptor) > CONFIG.SAME_FACE_MAX_DIST) {
       closeScanner();
       return showResult(false, 'ตรวจพบความผิดปกติ', 'ใบหน้าระหว่างการสแกนไม่ใช่คนเดียวกัน กรุณาสแกนใหม่');
     }
     return submitCheckIn(s, desc, canvas);
   }
+}
+
+/** ตรวจคุณภาพรูปหลักฐานตอนลงเวลา (คืนข้อความแนะนำ หรือ '' ถ้าผ่าน) */
+function captureProblem(a, s, relax) {
+  if (!isFrontal(a)) return 'มองตรงเข้ากล้อง';
+  if (a.pitch < CONFIG.REG_PITCH_MIN) return 'ก้มหน้าลงเล็กน้อย (ตอนนี้เงยหน้าอยู่)';
+  if (a.pitch > CONFIG.REG_PITCH_MAX) return 'เงยหน้าขึ้นเล็กน้อย (ตอนนี้ก้มหน้าอยู่)';
+  const earRef = s.earBase || 0;
+  if (a.ear < CONFIG.REG_EAR_MIN || (earRef && a.ear < earRef * 0.75)) return 'ลืมตาตามปกติ';
+  if (!relax && a.mar > CONFIG.MOUTH_CLOSED_MAX) return 'หุบปากตามปกติ';
+  return '';
 }
 
 /** ผ่านภารกิจปัจจุบันแล้ว ไปภารกิจถัดไป (หรือขั้นยืนยันตัวตน) */
@@ -1750,47 +1781,66 @@ async function submitCheckIn(s, descriptor, canvas) {
   setRing('busy');
   setInstruction('กำลังบันทึกเวลา...');
   const pos = state.pos;
-  const photo = makePhoto(canvas, [
-    TYPES[s.type].label + ' • ' + thaiDateTime(),
+  const stamp = type => makePhoto(canvas, [
+    TYPES[type].label + ' • ' + thaiDateTime(),
     s.offsite ? 'นอกพื้นที่ (ใกล้ ' + s.loc.nearestName + ' ' + fmtDist(s.loc.distance) + ')'
       : s.loc.loc.name + ' (ห่าง ' + fmtDist(s.loc.distance) + ')',
     'GPS ' + pos.lat.toFixed(6) + ', ' + pos.lng.toFixed(6) + ' ±' + Math.round(pos.acc) + 'm'
   ]);
+  const payload = type => ({
+    type, descriptor,
+    lat: pos.lat, lng: pos.lng, accuracy: pos.acc,
+    photo: stamp(type),
+    liveness: s.challenges.length > 0,
+    offsite: !!s.offsite,
+    userAgent: navigator.userAgent.slice(0, 200)
+  });
   try {
-    const res = await api('checkIn', {
-      type: s.type,
-      descriptor,
-      lat: pos.lat, lng: pos.lng, accuracy: pos.acc,
-      photo,
-      liveness: s.challenges.length > 0,
-      offsite: !!s.offsite,
-      userAgent: navigator.userAgent.slice(0, 200)
-    });
+    const res = await api('checkIn', payload(s.type));
     closeScanner();
-    const late = res.lateMinutes > 0;
-    showResult(true, 'บันทึก' + TYPES[res.type].label + 'สำเร็จ', 'คุณ' + res.employeeName, [
-      // เลิกงาน: แสดงยอดรวมของวันทำงาน (ทุกรอบรวมกัน หักพักแล้ว)
-      ...(res.type === 'CLOCK_OUT' && res.dayWorkMinutes != null ? [
-        ['⏱️ เวลาปกติวันนี้', fmtMinutes(res.dayWorkMinutes) + (res.dayBreakMinutes ? ' (หักพัก ' + fmtMinutes(res.dayBreakMinutes) + ')' : '')],
-        ['🌙 OT วันนี้', res.dayOtMinutes > 0 ? fmtMinutes(res.dayOtMinutes) : '-']
-      ] : []),
-      ['ประเภท', res.typeLabel],
-      ['วันที่', formatThaiDate(res.date)],
-      ['เวลา', res.time + ' น.'],
-      ...(res.offsite ? [
-        ['สถานที่', 'นอกพื้นที่ (ใกล้ ' + res.nearestName + ' ห่าง ' + fmtDist(res.distance) + ')'],
-        ['พิกัดที่บันทึก', '<a href="' + esc(res.mapLink) + '" target="_blank" rel="noopener">🗺️ ดูบนแผนที่</a>', true]
-      ] : [
-        ['สถานที่', res.locationName],
-        ['ระยะห่าง', fmtDist(res.distance) + ' (รัศมี ' + res.radius + ' ม.)']
-      ]),
-      ['สถานะ', '<span class="chip ' + (late || /ก่อนเวลา|ไม่พบ|ตรวจสอบ/.test(res.status) ? 'red' : (res.otMinutes > 0 ? 'violet' : 'green')) + '">' + esc(res.status) + '</span>', true],
-      ['รูปถ่ายหลักฐาน', res.photoSaved ? 'บันทึกแล้ว' : '-']
-    ], late ? '⏰' : '✅');
+    showCheckInSuccess(res);
   } catch (e) {
     closeScanner();
+    if (e.code === 'OPEN_SESSION' && s.type === 'CLOCK_IN') {
+      // กดเข้างานซ้ำ: ไม่บันทึก แล้วเสนอให้เปลี่ยนเป็นเลิกงาน (ใช้ใบหน้าที่สแกนไปแล้ว ไม่ต้องสแกนใหม่)
+      return showResult(false, 'คุณเข้างานอยู่แล้ว', e.message + ' — ถ้าจะกลับบ้าน กดปุ่มสีแดงด้านล่าง', [], '', {
+        label: '🔴 เปลี่ยนเป็น "เลิกงาน"',
+        onClick: async () => {
+          $('#btn-result-alt').disabled = true;
+          showLoading('กำลังบันทึกเลิกงาน...');
+          try { showCheckInSuccess(await api('checkIn', payload('CLOCK_OUT'))); }
+          catch (e2) { showResult(false, 'บันทึกไม่สำเร็จ', e2.message); }
+          finally { hideLoading(); }
+        }
+      });
+    }
+    if (e.code === 'NO_CLOCK_IN') return showResult(false, 'ยังไม่ได้กดเข้างาน', e.message);
     showResult(false, 'บันทึกไม่สำเร็จ', e.message);
   }
+}
+
+/** แสดงผลบันทึกเวลาสำเร็จ */
+function showCheckInSuccess(res) {
+  const late = res.lateMinutes > 0;
+  showResult(true, 'บันทึก' + TYPES[res.type].label + 'สำเร็จ', 'คุณ' + res.employeeName, [
+    // เลิกงาน: แสดงยอดรวมของวันทำงาน (ทุกรอบรวมกัน หักพักแล้ว)
+    ...(res.type === 'CLOCK_OUT' && res.dayWorkMinutes != null ? [
+      ['⏱️ เวลาปกติวันนี้', fmtMinutes(res.dayWorkMinutes) + (res.dayBreakMinutes ? ' (หักพัก ' + fmtMinutes(res.dayBreakMinutes) + ')' : '')],
+      ['🌙 OT วันนี้', res.dayOtMinutes > 0 ? fmtMinutes(res.dayOtMinutes) : '-']
+    ] : []),
+    ['ประเภท', res.typeLabel],
+    ['วันที่', formatThaiDate(res.date)],
+    ['เวลา', res.time + ' น.'],
+    ...(res.offsite ? [
+      ['สถานที่', 'นอกพื้นที่ (ใกล้ ' + res.nearestName + ' ห่าง ' + fmtDist(res.distance) + ')'],
+      ['พิกัดที่บันทึก', '<a href="' + esc(res.mapLink) + '" target="_blank" rel="noopener">🗺️ ดูบนแผนที่</a>', true]
+    ] : [
+      ['สถานที่', res.locationName],
+      ['ระยะห่าง', fmtDist(res.distance) + ' (รัศมี ' + res.radius + ' ม.)']
+    ]),
+    ['สถานะ', '<span class="chip ' + (late || /ก่อนเวลา|ไม่พบ|ตรวจสอบ/.test(res.status) ? 'red' : (res.otMinutes > 0 ? 'violet' : 'green')) + '">' + esc(res.status) + '</span>', true],
+    ['รูปถ่ายหลักฐาน', res.photoSaved ? 'บันทึกแล้ว' : '-']
+  ], late ? '⏰' : '✅');
 }
 
 async function submitRegister(s) {
@@ -1823,8 +1873,11 @@ async function submitRegister(s) {
 /* =====================================================================
  * หน้าผลลัพธ์
  * ===================================================================*/
-function showResult(ok, title, sub, rows, icon) {
+function showResult(ok, title, sub, rows, icon, alt) {
   clearResultTimer();
+  // ปุ่มทางเลือก: alt = { label, onClick }
+  const ab = $('#btn-result-alt');
+  ab.hidden = !alt; ab.textContent = alt ? alt.label : ''; ab.onclick = alt ? alt.onClick : null; ab.disabled = false;
   $('#result-icon').innerHTML = ok ? ICONS.check : ICONS.fail;
   $('#result-icon').classList.toggle('ok', !!ok);
   $('#result-icon').classList.toggle('fail', !ok);
