@@ -524,7 +524,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '01.12-r12',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '01.12-r13',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   BOTTOM_GAP_PX: 16,          // เว้นขอบล่างของหน้าจอ (px) กันแถบเมนูเบราว์เซอร์บัง
   BOTTOM_GAP_SAMSUNG_PX: 64,  // Samsung Internet (แถบเมนูล่างสูงประมาณ 56px) ถ้ายังบังให้เพิ่ม
   BOTTOM_GAP_INAPP_PX: 48,    // เปิดจากในแอป LINE / Facebook
@@ -561,7 +561,7 @@ const TYPES = {
 };
 
 const state = {
-  init: null, serverOffset: 0, lang: 'th',
+  init: null, serverOffset: 0, lang: 'th', langRestore: null,
   pos: null, gpsError: null, gpsWatch: null,
   modelsPromise: null, stream: null, scan: null,
   adminToken: null, adminData: null, prevView: 'home', resultTimer: null
@@ -597,6 +597,7 @@ function api(action, payload) {
     if (!res || res.ok !== true) {
       const err = new Error((res && res.error) || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์');
       err.code = (res && res.code) || '';
+      err.lang = (res && res.lang) || '';   // ภาษาของพนักงานที่สแกน (เซิร์ฟเวอร์ดูจากคอลัมน์สัญชาติ)
       throw err;
     }
     return res.data;
@@ -686,6 +687,8 @@ function bindUI() {
 }
 
 function showView(name) {
+  // ออกจากหน้าผลลัพธ์ ➜ คืนภาษาที่เครื่องเลือกไว้ (ถ้าเพิ่งสลับเป็นภาษาของพนักงานชั่วคราว)
+  if (name !== 'result' && state.langRestore) { const l = state.langRestore; state.langRestore = null; setLang(l, true); }
   $$('.view').forEach(v => v.classList.remove('active'));
   $('#view-' + name).classList.add('active');
   window.scrollTo(0, 0);
@@ -1293,9 +1296,17 @@ function i18nApplyTree(root) {
 }
 function i18nApplyAll() { I18N_ROOTS.forEach(sel => i18nApplyTree($(sel))); }
 
-function setLang(lang) {
+/**
+ * สลับภาษาไทย/พม่า
+ * temp = true: สลับชั่วคราว (ไม่จำลงเครื่อง) ใช้ตอนแสดงผลเป็นภาษาของพนักงานที่สแกน
+ *   เพราะมือถือ 1 เครื่องอาจใช้ร่วมกันทั้งคนไทยและคนพม่า
+ */
+function setLang(lang, temp) {
   state.lang = lang === 'my' ? 'my' : 'th';
-  try { localStorage.setItem('faceatt_lang', state.lang); } catch (e) { /* โหมดส่วนตัว: ไม่จำก็ได้ */ }
+  if (!temp) {
+    state.langRestore = null;   // ผู้ใช้กดเลือกเอง = ใช้ภาษานี้ต่อไป
+    try { localStorage.setItem('faceatt_lang', state.lang); } catch (e) { /* โหมดส่วนตัว: ไม่จำก็ได้ */ }
+  }
   document.documentElement.setAttribute('data-lang', state.lang);
   const b = $('#btn-lang');
   if (b) {
@@ -1801,6 +1812,7 @@ async function submitCheckIn(s, descriptor, canvas) {
     showCheckInSuccess(res);
   } catch (e) {
     closeScanner();
+    usePersonLang(e.lang);   // รู้ตัวคนสแกนแล้ว ➜ แจ้งเตือนเป็นภาษาของเขา
     if (e.code === 'OPEN_SESSION' && s.type === 'CLOCK_IN') {
       // กดเข้างานซ้ำ: ไม่บันทึก แล้วเสนอให้เปลี่ยนเป็นเลิกงาน (ใช้ใบหน้าที่สแกนไปแล้ว ไม่ต้องสแกนใหม่)
       return showResult(false, 'คุณเข้างานอยู่แล้ว', e.message + ' — ถ้าจะกลับบ้าน กดปุ่มสีแดงด้านล่าง', [], '', {
@@ -1809,7 +1821,7 @@ async function submitCheckIn(s, descriptor, canvas) {
           $('#btn-result-alt').disabled = true;
           showLoading('กำลังบันทึกเลิกงาน...');
           try { showCheckInSuccess(await api('checkIn', payload('CLOCK_OUT'))); }
-          catch (e2) { showResult(false, 'บันทึกไม่สำเร็จ', e2.message); }
+          catch (e2) { usePersonLang(e2.lang); showResult(false, 'บันทึกไม่สำเร็จ', e2.message); }
           finally { hideLoading(); }
         }
       });
@@ -1821,6 +1833,7 @@ async function submitCheckIn(s, descriptor, canvas) {
 
 /** แสดงผลบันทึกเวลาสำเร็จ */
 function showCheckInSuccess(res) {
+  usePersonLang(res.lang);   // แสดงผลเป็นภาษาของพนักงาน (ไทย/พม่า ตามสัญชาติในฐานข้อมูล)
   const late = res.lateMinutes > 0;
   showResult(true, 'บันทึก' + TYPES[res.type].label + 'สำเร็จ', 'คุณ' + res.employeeName, [
     // เลิกงาน: แสดงยอดรวมของวันทำงาน (ทุกรอบรวมกัน หักพักแล้ว)
@@ -1873,6 +1886,17 @@ async function submitRegister(s) {
 /* =====================================================================
  * หน้าผลลัพธ์
  * ===================================================================*/
+/**
+ * แสดงหน้าผลลัพธ์เป็นภาษาของพนักงานที่สแกน (lang มาจากเซิร์ฟเวอร์: 'th' / 'my' / '' = ไม่ทราบ)
+ * ถ้าต่างจากภาษาที่เครื่องเลือกไว้ จะสลับชั่วคราว แล้วคืนค่าเดิมเมื่อกลับหน้าหลัก
+ */
+function usePersonLang(lang) {
+  if (lang !== 'th' && lang !== 'my') return;
+  if (lang === state.lang) return;
+  if (!state.langRestore) state.langRestore = state.lang;
+  setLang(lang, true);
+}
+
 function showResult(ok, title, sub, rows, icon, alt) {
   clearResultTimer();
   // ปุ่มทางเลือก: alt = { label, onClick }
