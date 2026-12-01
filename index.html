@@ -71,6 +71,11 @@
   .cam-ring.ok{border-color:#22c55e;box-shadow:inset 0 0 30px rgba(34,197,94,.45)}
   .cam-ring.warn{border-color:#f59e0b}
   .cam-ring.busy{border-color:#60a5fa;animation:pulse 1s infinite}
+  /* ตัวเลขนับถอยหลังช่วงล่างของกรอบกล้อง (r14) — ไม่ทับดวงตา คนสแกนจะได้เห็นว่าตัวเองลืมตาอยู่ */
+  .cam-count{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+    padding-bottom:4%;line-height:1;font-size:min(20vw,84px);font-weight:800;color:#fff;text-shadow:0 0 18px rgba(0,0,0,.65),0 2px 4px rgba(0,0,0,.6);opacity:.85}
+  .cam-count.tick{animation:countPop .35s ease-out}
+  @keyframes countPop{0%{transform:scale(1.35);opacity:.3}100%{transform:scale(1);opacity:.85}}
   @keyframes pulse{50%{box-shadow:inset 0 0 40px rgba(96,165,250,.6)}}
   .scan-instruction{text-align:center;font-size:20px;font-weight:600;padding:8px 20px;min-height:66px}
   .scan-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 16px}
@@ -378,6 +383,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <video id="video" autoplay muted playsinline></video>
       <div class="cam-ring" id="cam-ring"></div>
       <div class="cam-flash" id="cam-flash"></div>
+      <div class="cam-count hidden" id="cam-count" data-noi18n></div>
     </div>
   </div>
   <div class="scan-instruction" id="scan-instruction" data-noi18n>กำลังเตรียมกล้อง...</div>
@@ -524,7 +530,13 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '01.12-r13',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '01.12-r14',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
+  // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
+  // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
+  CAPTURE_COUNTDOWN_MS: 3000, // เวลานับถอยหลัง (ms)
+  BLUR_MIN_SHARPNESS: 15,     // ความคมขั้นต่ำของใบหน้า ต่ำกว่านี้ = ภาพเบลอ ให้ค้างใหม่ (ภาพปกติ ~30-1800, เบลอมาก ~2-10)
+  BLUR_RELAX_MS: 8000,        // ถ้ายังเบลอเกินเวลานี้ ยอมใช้ภาพที่คมที่สุดที่มี (ไม่ให้ค้างสแกนไม่จบ เช่น ที่มืด)
   BOTTOM_GAP_PX: 16,          // เว้นขอบล่างของหน้าจอ (px) กันแถบเมนูเบราว์เซอร์บัง
   BOTTOM_GAP_SAMSUNG_PX: 64,  // Samsung Internet (แถบเมนูล่างสูงประมาณ 56px) ถ้ายังบังให้เพิ่ม
   BOTTOM_GAP_INAPP_PX: 48,    // เปิดจากในแอป LINE / Facebook
@@ -968,7 +980,8 @@ async function openScanner(opts) {
     earBase: null, earSamples: [], eyeClosed: false, closedFrames: 0, turned: false,
     mouthOpenFrames: 0, mouthOpened: false,
     samples: [], photo: null, nextSampleAt: 0,
-    shots: [], ready: false, readyMsg: '', earMax: 0
+    shots: [], ready: false, readyMsg: '', earMax: 0,
+    cdStart: 0, cdShown: 0, best: null, blurSince: 0, blurMsgUntil: 0   // นับถอยหลังก่อนถ่าย (r14)
   };
   state.scan = s;
   setupShotBar(s);
@@ -1007,6 +1020,7 @@ async function openScanner(opts) {
 
 function closeScanner() {
   if (state.scan) { state.scan.running = false; clearTimeout(state.scan.timer); }
+  showCount(0);
   $('#view-scan').classList.remove('registering');
   $('#shot-bar').classList.add('hidden');
   state.scan = null;
@@ -1071,6 +1085,8 @@ const SCAN_HINTS = [
   ['ตรวจการกะพริบตาไม่สำเร็จ',       '🔄', 'ခေါင်းလှည့်ခြင်းဖြင့် စစ်ဆေးပါမည်'],
   ['มองตรงเข้ากล้อง',               '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ'],
   ['ค้างไว้... กำลังยืนยันตัวตน',      '⏳', 'မလှုပ်ပါနှင့် — စစ်ဆေးနေသည်'],
+  ['ค้างไว้ มองกล้อง ลืมตา',          '✋', 'မလှုပ်ပါနှင့် — ကင်မရာကို ကြည့်ပြီး မျက်လုံး ဖွင့်ထားပါ'],
+  ['ภาพไม่ชัด',                     '📱', 'ဓာတ်ပုံ မကြည်ပါ — ဖုန်းကို ငြိမ်ငြိမ် ကိုင်ပြီး မလှုပ်ပါနှင့်'],
   ['พร้อมแล้ว',                     '📸', 'အသင့်ဖြစ်ပြီ — ဓာတ်ပုံရိုက် ခလုတ်ကို နှိပ်ပါ'],
   ['มองกล้องตรงๆ แล้วรอให้ปุ่ม',      '⚪', 'ကင်မရာကို ကြည့်ပြီး ခလုတ် အဖြူရောင် ဖြစ်သည်အထိ စောင့်ပါ'],
   ['ถ่ายครบ',                      '✅', 'ဓာတ်ပုံ ပြည့်ပြီ — စစ်ပြီး သိမ်းပါ'],
@@ -1340,7 +1356,53 @@ function initLang() {
   setLang(saved);
 }
 
-function setRing(cls) { $('#cam-ring').className = 'cam-ring' + (cls ? ' ' + cls : ''); }
+function setRing(cls) {
+  $('#cam-ring').className = 'cam-ring' + (cls ? ' ' + cls : '');
+  // ทุกครั้งที่กรอบเป็นสีเตือน (หน้าหลุด/หลับตา/หันออก ฯลฯ) = การค้างหน้าขาดตอน ➜ นับถอยหลังใหม่
+  if (cls === 'warn' && state.scan) holdReset(state.scan);
+  if (cls !== 'ok') showCount(0);
+}
+
+/** ตัวเลขนับถอยหลังกลางกล้อง (0 = ซ่อน) */
+function showCount(n) {
+  const el = $('#cam-count');
+  if (!el) return;
+  if (!n) { el.classList.add('hidden'); el.textContent = ''; return; }
+  if (el.textContent !== String(n)) {
+    el.textContent = n;
+    el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');   // เล่นแอนิเมชันทุกครั้งที่เลขเปลี่ยน
+  }
+  el.classList.remove('hidden');
+}
+
+/** ยกเลิกการนับถอยหลังที่กำลังนับอยู่ (เริ่มนับใหม่เมื่อหน้าพร้อมอีกครั้ง) */
+function holdReset(s) {
+  s.cdStart = 0; s.cdShown = 0; s.best = null;
+}
+
+/**
+ * ความคมของใบหน้า (ยิ่งมากยิ่งคม) — วัดจากความแรงของขอบภาพ (Laplacian variance) บริเวณกลางใบหน้า
+ * ย่อใบหน้าเป็น 128x128 ก่อน เพื่อให้เทียบกันได้ไม่ว่าหน้าจะใกล้หรือไกล
+ * ภาพเบลอ (มือสั่น/ขยับ/โฟกัสไม่เข้า) ค่าจะต่ำมาก และทำให้ลายเซ็นใบหน้าเพี้ยน ➜ จำหน้าไม่ผ่าน/จำผิดคน
+ */
+function faceSharpness(src, box) {
+  const N = 128;
+  const c = faceSharpness.c || (faceSharpness.c = document.createElement('canvas'));
+  c.width = c.height = N;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const m = 0.15;   // ตัดขอบ 15% ออก (ผม/พื้นหลัง) ใช้เฉพาะตา จมูก ปาก
+  g.drawImage(src, box.x + box.width * m, box.y + box.height * m, box.width * (1 - 2 * m), box.height * (1 - 2 * m), 0, 0, N, N);
+  const d = g.getImageData(0, 0, N, N).data;
+  const L = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) L[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  let s1 = 0, s2 = 0, n = 0;
+  for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) {
+    const i = y * N + x, v = 4 * L[i] - L[i - 1] - L[i + 1] - L[i - N] - L[i + N];
+    s1 += v; s2 += v * v; n++;
+  }
+  const mean = s1 / n;
+  return s2 / n - mean * mean;
+}
 
 async function scanLoop() {
   const s = state.scan;
@@ -1532,13 +1594,43 @@ async function handleFrame(s, dets) {
     const relax = Date.now() - s.captureSince > CONFIG.CAPTURE_RELAX_MS;   // รอนานเกิน ผ่อนเรื่องปาก (เผื่อใส่หน้ากาก)
     const why = captureProblem(a, s, relax);
     if (why) { s.stable = 0; setRing('warn'); setInstruction(why); return; }
-    s.stable++;
+    // ใบหน้าพร้อมแล้ว ➜ นับถอยหลัง 3-2-1 ให้ค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่คมที่สุดไว้ใช้ (r14)
+    // (ถ้าระหว่างนับมีปัญหา เช่น หลับตา/หันออก/หน้าหลุดกรอบ setRing('warn') จะสั่งเริ่มนับใหม่ให้เอง)
+    const now = Date.now();
+    if (!s.cdStart) { s.cdStart = now; s.best = null; s.cdShown = 0; }
+    const frame = snapshot(video);
+    const sharp = faceSharpness(frame, dets[0].detection.box);
+    if (!s.best || sharp > s.best.sharp) s.best = { canvas: frame, sharp: sharp };
     setRing('ok');
-    setInstruction('ค้างไว้... กำลังยืนยันตัวตน');
-    if (s.stable < 2) return;
+    const left = CONFIG.CAPTURE_COUNTDOWN_MS - (now - s.cdStart);
+    if (left > 0) {
+      const n = Math.ceil(left / 1000);
+      showCount(n);
+      if (now < s.blurMsgUntil) {        // เพิ่งเจอภาพเบลอ แสดงคำเตือนค้างไว้สักครู่
+        setInstruction('📱 ภาพไม่ชัด — ถือมือถือนิ่งๆ แล้วค้างไว้อีกครั้ง');
+        s.cdShown = 0;
+      } else if (n !== s.cdShown) {
+        setInstruction('✋ ค้างไว้ มองกล้อง ลืมตา<br><span class="small">(' + n + ' วินาที)</span>', true);
+        s.cdShown = n;
+      }
+      return;
+    }
+    // นับครบแล้ว: ถ้าภาพที่คมที่สุดยังเบลอ ให้ค้างใหม่อีกรอบ (แต่ไม่เกิน BLUR_RELAX_MS จะได้ไม่ค้างสแกนไม่จบ)
+    const best = s.best;
+    holdReset(s);
+    if (best.sharp < CONFIG.BLUR_MIN_SHARPNESS) {
+      if (!s.blurSince) s.blurSince = now;
+      if (now - s.blurSince < CONFIG.BLUR_RELAX_MS) {
+        s.blurMsgUntil = now + 2000;
+        showCount(0);
+        setInstruction('📱 ภาพไม่ชัด — ถือมือถือนิ่งๆ แล้วค้างไว้อีกครั้ง');
+        return;
+      }
+    }
     s.busy = true;
     setRing('busy');
-    const canvas = snapshot(video);
+    setInstruction('ค้างไว้... กำลังยืนยันตัวตน');
+    const canvas = best.canvas;              // ใช้เฟรมที่คมที่สุด ทั้งเทียบใบหน้าและเป็นรูปหลักฐาน
     // ตรวจภาพนิ่งซ้ำ: ถ้ากะพริบ/อ้าปากตอนถ่ายพอดี ให้ถ่ายใหม่อัตโนมัติ
     const det = await detectStill(canvas);
     s.busy = false;
@@ -1571,7 +1663,7 @@ function nextChallenge(s) {
   s.challengeStartAt = Date.now();
   s.eyeClosed = false; s.closedFrames = 0; s.turned = false; s.sawOpen = false;
   s.mouthOpenFrames = 0; s.mouthOpened = false;
-  if (s.idx >= s.challenges.length) s.phase = 'capture';
+  if (s.idx >= s.challenges.length) { s.phase = 'capture'; holdReset(s); }
   renderSteps();
 }
 
