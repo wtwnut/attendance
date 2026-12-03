@@ -514,7 +514,8 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
             <div class="field"><label for="sal-emp">พนักงาน</label>
               <select id="sal-emp"><option value="">ทุกคน (พนักงานรายเดือน)</option></select></div>
           </div>
-          <button class="btn primary block" id="btn-salary">📄 สร้าง PDF สรุปเงินเดือน</button>
+          <button class="btn primary block" id="btn-salary-web">🖨️ เปิดรายงานแบบหน้าเว็บ (บันทึก PDF จากเบราว์เซอร์)</button>
+          <button class="btn block" id="btn-salary" style="margin-top:8px">📄 สร้าง PDF จาก Google Sheets (แบบเดิม เก็บเข้า Drive)</button>
           <p class="small muted" style="margin-bottom:0">เงินเดือนจากไฟล์ฐานข้อมูลพนักงาน (จ่ายเต็มเดือน) • ค่า OT ต่อชั่วโมง = เงินเดือน ÷ 30 ÷ 8 × 1.5 ปัดขึ้นเป็นบาท • แสดงวันมาทำงานและมาสายไว้ตรวจสอบ • เลือกรายคนได้ จะได้ PDF ของคนนั้นพร้อมรายละเอียดรายวัน</p>
         </div>
         <div id="salary-result" style="margin-top:14px"></div>
@@ -552,7 +553,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '03.12-r19',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '03.12-r20',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -723,6 +724,7 @@ function bindUI() {
   $('#btn-payroll').addEventListener('click', makePayroll);
   $('#btn-payroll-web').addEventListener('click', openPayrollWeb);
   $('#btn-salary').addEventListener('click', makeSalary);
+  $('#btn-salary-web').addEventListener('click', openSalaryWeb);
   $('#location-list').addEventListener('click', onLocationListClick);
   $('#employee-list').addEventListener('click', onEmployeeListClick);
   $('#employee-list').addEventListener('change', onEmployeeListChange);
@@ -2575,21 +2577,22 @@ async function openPayrollWeb() {
   }
 }
 
-function buildPayrollWebHtml(d) {
-  const NAVY = '#1f3864', BAND = '#d9e1f2', LIGHT = '#e9eef7', ZEB = '#f5f7fb', LINE = '#bfc9d9', SUB = '#4b5874';
-  const PC = ['#dbeafe', '#fef3c7', '#dcfce7', '#fce7f3', '#ede9fe', '#ffedd5', '#e0f2fe', '#f1f5f9'];
-  const m = x => x ? Number(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
-  const n = x => { x = Math.round((Number(x) || 0) * 100) / 100; return String(x); };
-  const rows = d.rows, P = d.projects.length ? d.projects : ['-'], M = rows.length, multi = d.projects.length > 1;
-  const nW = d.warnings.length;
-  // ความสูงแถวหน้า 1 ปรับตามจำนวนคน + ไซต์ ให้จบในหน้าเดียว
-  const rh = Math.max(17, Math.min(26, Math.floor(430 / (M + P.length + 5))));
-  const fs = rh >= 22 ? 13.5 : (rh >= 19 ? 12.5 : 11.5);
-  const head = `${esc(d.company)} &nbsp;•&nbsp; งวด ${esc(d.label)}`;
-  const css = `
+/* ส่วนที่ใช้ร่วมกันของรายงานแบบหน้าเว็บ (ค่าแรงรายวัน + เงินเดือน) — สีแบบ A */
+const WEBR = { NAVY: '#1f3864', BAND: '#d9e1f2', LIGHT: '#e9eef7', ZEB: '#f5f7fb', LINE: '#bfc9d9', SUB: '#4b5874',
+  PC: ['#dbeafe', '#fef3c7', '#dcfce7', '#fce7f3', '#ede9fe', '#ffedd5', '#e0f2fe', '#f1f5f9'] };
+const webMoney = x => x ? Number(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
+const webNum = x => { x = Math.round((Number(x) || 0) * 100) / 100; return String(x); };
+
+/** แถบปุ่มด้านบน (ไม่ออกใน PDF) */
+const webToolbar = () => `<div class=bar><button class=p onclick="window.print()">🖨️ บันทึก PDF / พิมพ์</button><button onclick="window.close()">ปิด</button>
+<span>ในหน้าต่างพิมพ์: ปลายทาง = "บันทึกเป็น PDF" • กระดาษ A4 แนวนอน • ปิด "หัวกระดาษและท้ายกระดาษ" • ขนาด 100% • ถ้าสีตารางไม่ขึ้น ให้เปิด "กราฟิกพื้นหลัง" ในการตั้งค่าเพิ่มเติม</span></div>`;
+
+function webReportCss(rh, fs) {
+  const { NAVY, BAND, LIGHT, ZEB, LINE, SUB } = WEBR;
+  return `
 @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap');
 @page{size:A4 landscape;margin:10mm 8mm}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:Sarabun,sans-serif;color:#111827;margin:0;font-size:13.5px;background:#e5e7eb}
 .bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #d1d5db;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bar button{font:inherit;font-weight:600;padding:8px 16px;border-radius:8px;border:1px solid ${NAVY};background:#fff;color:${NAVY};cursor:pointer}
@@ -2621,10 +2624,84 @@ tr.t td.last{background:${NAVY} !important;color:#fff}
 .badge{position:absolute;top:0;right:0;background:#fdecea;color:#b91c1c;border:1px solid #e57373;padding:4px 14px;font-weight:600;font-size:13px}
 @media screen{.badge{top:6mm;right:6mm}}
 .sec{font-weight:700;color:${NAVY};margin:12px 0 4px;display:flex;justify-content:space-between} .sec span{font-weight:400;font-size:11.5px;color:#15803d}
+.grid{table-layout:fixed}
 .grid td{font-size:12px;padding:1px 2px;height:17px;text-align:center}
 .grid th{font-size:11.5px;padding:1px 2px}
 .note{font-size:11.5px;color:${SUB};margin-top:8px}
 `;
+}
+
+/** หน้ารายการต้องตรวจสอบ หน้าละ 22 รายการ (คืนค่า '' ถ้าไม่มี) — pageNo = เลขหน้าก่อนหน้านี้ */
+function webWarnPages(warnings, head, pageNo) {
+  const { SUB } = WEBR;
+  let pageW = '';
+  const nW = warnings.length;
+  const PER = 22;
+  for (let s = 0; s < nW; s += PER) {
+    pageNo++;
+    const part = warnings.slice(s, s + PER).map((w, i) => {
+      const mm = String(w).match(/^(.+?) วันที่ (\d{1,2}\/\d{1,2}\/\d{4}(?: - \d{1,2}\/\d{1,2}\/\d{4})?): (.+)$/) || String(w).match(/^(.+?): (.+)$/);
+      const who = mm ? mm[1] : '', when = mm && mm.length === 4 ? mm[2] : '', what = mm ? mm[mm.length - 1] : w;
+      return `<tr class="${(s + i) % 2 ? 'z' : ''}"><td class=c>${s + i + 1}</td><td><b>${esc(who)}</b></td><td class=c>${esc(when)}</td><td style="color:#b91c1c">${esc(what)}</td></tr>`;
+    }).join('');
+    pageW += `<div class=page><h1 style="color:#b91c1c">รายการที่ต้องตรวจสอบก่อนจ่าย (${nW} รายการ)${s ? ' — ต่อ' : ''}</h1>
+<div class=band>${head}</div><br>
+<table class=sum><colgroup><col style=width:6%><col style=width:18%><col style=width:20%><col></colgroup>
+<tr><th>ลำดับ</th><th>พนักงาน</th><th>วันที่</th><th>ปัญหาที่พบ</th></tr>${part}</table>
+${s + PER >= nW ? '<div class=note>วิธีแก้: หน้าแอดมิน &gt; รายงาน &gt; เลือกวันที่ &gt; แก้เวลา / เพิ่มเวลา แล้วเปิดรายงานใหม่อีกครั้ง • "ไม่พบบันทึกเข้างาน" = กดเลิกงานโดยไม่ได้กดเข้างาน • "ไม่ได้กดเลิกงาน" = กดเข้างานซ้ำ หรือลืมกดเลิกงาน</div>' : ''}
+<div class=pn>${pageNo}</div></div>`;
+  }
+
+  return pageW;
+}
+
+/** ตารางลงเวลารายวัน (วัน + OT ชม. ต่อคน) ระบายสีตามไซต์เมื่อมีหลายไซต์ */
+function webGridPage(d, head, pageNo, staff, sumName) {
+  const { BAND, ZEB, LINE, SUB, PC } = WEBR, n = webNum;
+  const rows = d.rows, M = rows.length, multi = d.projects.length > 1;
+  const DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+  const dinfo = d.dates.map(ymd => { const [y, mo, dd] = ymd.split('-').map(Number); return { ymd, day: dd, dow: new Date(y, mo - 1, dd).getDay() }; });
+  const sunBg = x => x.dow === 0 && !multi ? `background:${BAND};` : '';
+  let gRows = '';
+  rows.forEach((r, i) => {
+    const z = i % 2 ? ` style="background:${ZEB}"` : '';
+    const cellD = dinfo.map(x => {
+      const v = r.dayByDate[x.ymd], loc = r.locByDate[x.ymd], k = multi && loc ? d.projects.indexOf(loc) : -1;
+      return `<td style="${k >= 0 ? 'background:' + PC[k % PC.length] + ';' : sunBg(x)}">${v ? n(v) : (v === 0 ? 0 : '')}</td>`;
+    }).join('');
+    const cellO = dinfo.map(x => {
+      const v = r.otByDate[x.ymd], loc = r.otLocByDate[x.ymd], k = multi && loc ? d.projects.indexOf(loc) : -1;
+      return `<td style="color:#2f5597;${k >= 0 ? 'background:' + PC[k % PC.length] + ';' : sunBg(x)}">${v ? n(v / 60) : ''}</td>`;
+    }).join('');
+    const star = r.manual ? ' *' : '';
+    gRows += `<tr${z}><td rowspan=2 style="color:${SUB}">${esc(r.id)}</td><td rowspan=2 style="text-align:left;padding-left:6px">${esc(r.name)}</td><td style="font-size:11px;color:${SUB}">วัน${star}</td>${cellD}<td class=tt>${n(r.totalDays)}</td></tr>
+<tr${z}><td style="font-size:11px;color:#2f5597">OT ชม.${star}</td>${cellO}<td class=tt style="color:#2f5597">${n(r.totalOt)}</td></tr>`;
+  });
+  const cnt = dinfo.map(x => rows.filter(r => r.dayByDate[x.ymd] > 0).length);
+  return `<div class=page><h1>ตารางลงเวลารายวัน</h1>
+<div class=band>${head} &nbsp;•&nbsp; ${staff} ${M} คน</div><br>
+<table class=grid><colgroup><col style=width:6%><col style=width:9%><col style=width:6%>${dinfo.map(() => '<col>').join('')}<col style=width:5%></colgroup>
+<tr><th rowspan=2>รหัส</th><th rowspan=2>ชื่อ</th><th rowspan=2></th>${dinfo.map(x => `<th style="${x.dow === 0 ? 'color:#fbbf24' : ''}">${x.day}</th>`).join('')}<th rowspan=2>รวม</th></tr>
+<tr>${dinfo.map(x => `<th class=s style="${x.dow === 0 ? 'color:#d97706;font-weight:700' : ''}">${DOW[x.dow]}</th>`).join('')}</tr>
+${gRows}
+<tr class=t><td colspan=3 style="text-align:right">จำนวนคนที่มาทำงาน</td>${cnt.map(c => `<td>${c || ''}</td>`).join('')}<td></td></tr></table>
+${multi ? `<div class=note>สีช่อง = ไซต์งาน: ${d.projects.map((p, k) => `<span style="display:inline-block;width:10px;height:10px;background:${PC[k % PC.length]};border:1px solid ${LINE};margin:0 4px 0 10px"></span>${esc(p)}`).join('')}</div>` : ''}
+<div class=note>วัน: 1 = เต็มวัน, 0.5 = ครึ่งวัน, 0 = มาแต่ทำงานไม่ถึง 4 ชม., ว่าง = ไม่มีบันทึก • หัวคอลัมน์สีเหลือง = วันอาทิตย์${rows.some(r => r.manual) ? ' • * = รวมยอดจากตารางเช็คมือ (ไม่มีรายวัน ดูหน้า "ต้องตรวจสอบ")' : ''} • ยอด "รวม" ตรงกับ${sumName}</div>
+<div class=pn>${pageNo}</div></div>`;
+
+}
+
+function buildPayrollWebHtml(d) {
+  const { NAVY, BAND, LIGHT, ZEB, LINE, SUB, PC } = WEBR;
+  const m = x => x ? Number(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '-';
+  const n = x => { x = Math.round((Number(x) || 0) * 100) / 100; return String(x); };
+  const rows = d.rows, P = d.projects.length ? d.projects : ['-'], M = rows.length, multi = d.projects.length > 1;
+  const nW = d.warnings.length;
+  // ความสูงแถวหน้า 1 ปรับตามจำนวนคน + ไซต์ ให้จบในหน้าเดียว
+  const rh = Math.max(17, Math.min(26, Math.floor(430 / (M + P.length + 5))));
+  const fs = rh >= 22 ? 13.5 : (rh >= 19 ? 12.5 : 11.5);
+  const head = `${esc(d.company)} &nbsp;•&nbsp; งวด ${esc(d.label)}`;
+  const css = webReportCss(rh, fs);
   // ---------- หน้า 1: สรุปค่าแรง ----------
   let p1 = '', tDays = 0, tPay = 0, tOt = 0, tOtPay = 0;
   rows.forEach((r, i) => {
@@ -2665,55 +2742,12 @@ ${pRows}
 <div class=pn>1</div></div>`;
 
   let pageNo = 1;
-  // ---------- หน้า 2: ต้องตรวจสอบ (เฉพาะงวดที่มี) — แบ่งหน้าละ 22 รายการ ----------
-  let pageW = '';
-  const PER = 22;
-  for (let s = 0; s < nW; s += PER) {
-    pageNo++;
-    const part = d.warnings.slice(s, s + PER).map((w, i) => {
-      const mm = String(w).match(/^(.+?) วันที่ (\d{1,2}\/\d{1,2}\/\d{4}(?: - \d{1,2}\/\d{1,2}\/\d{4})?): (.+)$/) || String(w).match(/^(.+?): (.+)$/);
-      const who = mm ? mm[1] : '', when = mm && mm.length === 4 ? mm[2] : '', what = mm ? mm[mm.length - 1] : w;
-      return `<tr class="${(s + i) % 2 ? 'z' : ''}"><td class=c>${s + i + 1}</td><td><b>${esc(who)}</b></td><td class=c>${esc(when)}</td><td style="color:#b91c1c">${esc(what)}</td></tr>`;
-    }).join('');
-    pageW += `<div class=page><h1 style="color:#b91c1c">รายการที่ต้องตรวจสอบก่อนจ่าย (${nW} รายการ)${s ? ' — ต่อ' : ''}</h1>
-<div class=band>${head}</div><br>
-<table class=sum><colgroup><col style=width:6%><col style=width:18%><col style=width:20%><col></colgroup>
-<tr><th>ลำดับ</th><th>พนักงาน</th><th>วันที่</th><th>ปัญหาที่พบ</th></tr>${part}</table>
-${s + PER >= nW ? '<div class=note>วิธีแก้: หน้าแอดมิน &gt; รายงาน &gt; เลือกวันที่ &gt; แก้เวลา / เพิ่มเวลา แล้วเปิดรายงานใหม่อีกครั้ง • "ไม่พบบันทึกเข้างาน" = กดเลิกงานโดยไม่ได้กดเข้างาน • "ไม่ได้กดเลิกงาน" = กดเข้างานซ้ำ หรือลืมกดเลิกงาน</div>' : ''}
-<div class=pn>${pageNo}</div></div>`;
-  }
+  // ---------- หน้า 2: ต้องตรวจสอบ (เฉพาะงวดที่มี) ----------
+  const pageW = webWarnPages(d.warnings, head, pageNo); pageNo += Math.ceil(nW / 22);
 
   // ---------- ตารางลงเวลารายวัน ----------
   pageNo++;
-  const DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
-  const dinfo = d.dates.map(ymd => { const [y, mo, dd] = ymd.split('-').map(Number); return { ymd, day: dd, dow: new Date(y, mo - 1, dd).getDay() }; });
-  const sunBg = x => x.dow === 0 && !multi ? `background:${BAND};` : '';
-  let gRows = '';
-  rows.forEach((r, i) => {
-    const z = i % 2 ? ` style="background:${ZEB}"` : '';
-    const cellD = dinfo.map(x => {
-      const v = r.dayByDate[x.ymd], loc = r.locByDate[x.ymd], k = multi && loc ? d.projects.indexOf(loc) : -1;
-      return `<td style="${k >= 0 ? 'background:' + PC[k % PC.length] + ';' : sunBg(x)}">${v ? n(v) : (v === 0 ? 0 : '')}</td>`;
-    }).join('');
-    const cellO = dinfo.map(x => {
-      const v = r.otByDate[x.ymd], loc = r.otLocByDate[x.ymd], k = multi && loc ? d.projects.indexOf(loc) : -1;
-      return `<td style="color:#2f5597;${k >= 0 ? 'background:' + PC[k % PC.length] + ';' : sunBg(x)}">${v ? n(v / 60) : ''}</td>`;
-    }).join('');
-    const star = r.manual ? ' *' : '';
-    gRows += `<tr${z}><td rowspan=2 style="color:${SUB}">${esc(r.id)}</td><td rowspan=2 style="text-align:left;padding-left:6px">${esc(r.name)}</td><td style="font-size:11px;color:${SUB}">วัน${star}</td>${cellD}<td class=tt>${n(r.totalDays)}</td></tr>
-<tr${z}><td style="font-size:11px;color:#2f5597">OT ชม.${star}</td>${cellO}<td class=tt style="color:#2f5597">${n(r.totalOt)}</td></tr>`;
-  });
-  const cnt = dinfo.map(x => rows.filter(r => r.dayByDate[x.ymd] > 0).length);
-  const pageG = `<div class=page><h1>ตารางลงเวลารายวัน</h1>
-<div class=band>${head} &nbsp;•&nbsp; พนักงานรายวัน ${M} คน</div><br>
-<table class=grid><colgroup><col style=width:6%><col style=width:9%><col style=width:6%>${dinfo.map(() => '<col>').join('')}<col style=width:5%></colgroup>
-<tr><th rowspan=2>รหัส</th><th rowspan=2>ชื่อ</th><th rowspan=2></th>${dinfo.map(x => `<th style="${x.dow === 0 ? 'color:#fbbf24' : ''}">${x.day}</th>`).join('')}<th rowspan=2>รวม</th></tr>
-<tr>${dinfo.map(x => `<th class=s style="${x.dow === 0 ? 'color:#d97706;font-weight:700' : ''}">${DOW[x.dow]}</th>`).join('')}</tr>
-${gRows}
-<tr class=t><td colspan=3 style="text-align:right">จำนวนคนที่มาทำงาน</td>${cnt.map(c => `<td>${c || ''}</td>`).join('')}<td></td></tr></table>
-${multi ? `<div class=note>สีช่อง = ไซต์งาน: ${d.projects.map((p, k) => `<span style="display:inline-block;width:10px;height:10px;background:${PC[k % PC.length]};border:1px solid ${LINE};margin:0 4px 0 10px"></span>${esc(p)}`).join('')}</div>` : ''}
-<div class=note>วัน: 1 = เต็มวัน, 0.5 = ครึ่งวัน, 0 = มาแต่ทำงานไม่ถึง 4 ชม., ว่าง = ไม่มีบันทึก • หัวคอลัมน์สีเหลือง = วันอาทิตย์${rows.some(r => r.manual) ? ' • * = รวมยอดจากตารางเช็คมือ (ไม่มีรายวัน ดูหน้า "ต้องตรวจสอบ")' : ''} • ยอด "รวม" ตรงกับหน้าสรุปค่าแรง</div>
-<div class=pn>${pageNo}</div></div>`;
+  const pageG = webGridPage(d, head, pageNo, 'พนักงานรายวัน', 'หน้าสรุปค่าแรง');
 
   // ---------- แยกตามโปรเจกต์ (เฉพาะงวดที่มีตั้งแต่ 2 ไซต์) ----------
   let pageP = '';
@@ -2740,9 +2774,111 @@ ${multi ? `<div class=note>สีช่อง = ไซต์งาน: ${d.proje
 
   return `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=1180">
 <title>${esc(d.fileName)}</title><style>${css}</style></head><body>
-<div class=bar><button class=p onclick="window.print()">🖨️ บันทึก PDF / พิมพ์</button><button onclick="window.close()">ปิด</button>
-<span>ในหน้าต่างพิมพ์: ปลายทาง = "บันทึกเป็น PDF" • กระดาษ A4 แนวนอน • ปิด "หัวกระดาษและท้ายกระดาษ" • ขนาด 100% (ค่าเริ่มต้น)</span></div>
+${webToolbar()}
 ${page1}${pageW}${pageG}${pageP}</body></html>`;
+}
+
+/* ---------- สรุปเงินเดือนแบบหน้าเว็บ (แบบ A) → บันทึก PDF จากเบราว์เซอร์ ----------
+ * ข้อมูลจาก action salaryData (คำนวณเหมือน PDF จากชีต) • หน้า: สรุป → ต้องตรวจสอบ → ตารางรายวัน (ถ้าหลายคน) → รายละเอียดรายคน คนละ 1 หน้า */
+async function openSalaryWeb() {
+  const v = $('#sal-month').value;
+  if (!v) return toast('กรุณาเลือกเดือน', 'err');
+  const [year, month] = v.split('-').map(Number);
+  const w = window.open('', '_blank');
+  if (!w) return toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — กรุณาอนุญาตป็อปอัปสำหรับเว็บนี้', 'err', 6000);
+  w.document.write('<meta charset="utf-8"><p style="font-family:sans-serif;padding:24px">กำลังคำนวณเงินเดือน...</p>');
+  try {
+    const d = await api('salaryData', { token: state.adminToken, year, month, employeeId: $('#sal-emp').value });
+    w.document.open(); w.document.write(buildSalaryWebHtml(d)); w.document.close();
+  } catch (e) {
+    w.close();
+    if (!handleAuthError(e)) toast(e.message, 'err', 6000);
+  }
+}
+
+function buildSalaryWebHtml(d) {
+  const { NAVY, BAND, ZEB, SUB } = WEBR, m = webMoney, n = webNum;
+  const rows = d.rows, M = rows.length, nW = d.warnings.length;
+  const rh = Math.max(17, Math.min(26, Math.floor(400 / (M + 3))));
+  const fs = rh >= 22 ? 13.5 : (rh >= 19 ? 12.5 : 11.5);
+  const head = `${esc(d.company)} &nbsp;•&nbsp; เดือน ${esc(d.label)}`;
+  const css = webReportCss(rh, fs) + `
+.det td{font-size:12px;padding:0 5px;height:15.5px;text-align:center;line-height:1.15}
+.det th{font-size:12px;padding:1px 4px}
+.det td.l{text-align:left} .det tr.sun td{background:${BAND}}
+.det tr.t td{height:18px}
+.kpis.d{grid-template-columns:1fr 1fr 1.5fr 1.5fr;margin-bottom:4px} .kpis.d .k b{font-size:17px}
+.sub{font-size:11.5px;color:${SUB};margin-bottom:4px}`;
+  const zero = x => m(x) === '-' ? '0.00' : m(x);
+
+  // ---------- หน้า 1: สรุปเงินเดือน ----------
+  let p1 = '', tDays = 0, tLate = 0, tSal = 0, tOt = 0, tOtPay = 0, tAll = 0;
+  rows.forEach((r, i) => {
+    const ot = r.noOt ? 0 : r.totalOt;
+    tDays += r.totalDays; tLate += r.lateCount; tSal += r.salary; tOt += ot; tOtPay += r.otPay; tAll += r.total;
+    p1 += `<tr class="${i % 2 ? 'z' : ''}"><td class=c>${esc(r.id)}</td><td>${esc(r.name)}</td><td class=c>${n(r.totalDays)}</td><td class=c>${r.lateCount || 0}</td><td class="r m">${m(r.salary)}</td><td class=gap></td>
+      <td class=c>${n(ot)}</td><td class=c>${r.noOt ? 'ไม่คิด OT' : r.otRate}</td><td class="r m">${m(r.otPay)}</td><td class=gap></td><td class="r tt">${m(r.total)}</td></tr>`;
+  });
+  const noOt = rows.filter(r => r.noOt).map(r => r.name);
+  const cols = '<colgroup><col style=width:8%><col style=width:15%><col style=width:9.7%><col style=width:9.7%><col style=width:12.9%><col style=width:1.8%><col style=width:7.4%><col style=width:8.7%><col style=width:12.9%><col style=width:1.8%><col style=width:14.4%></colgroup>';
+  let pageNo = 1;
+  const page1 = `<div class=page>
+${nW ? `<div class=badge>⚠ ต้องตรวจสอบ ${nW} รายการ (ดูหน้า 2)</div>` : ''}
+<h1>สรุปเงินเดือนพนักงานรายเดือน</h1>
+<div class=band>${head} &nbsp;•&nbsp; จ่ายสิ้นเดือน</div>
+<div class=calc>ค่าที่ใช้คำนวณ: ชม.ปกติ/วัน <b>${d.regHours}</b> &nbsp; อัตรา OT (เท่า) <b>${d.otMul}</b> &nbsp; วันต่อเดือน <b>${d.daysPerMonth}</b> &nbsp;•&nbsp; บาท/ชม. OT = เงินเดือน ÷ ${d.daysPerMonth} ÷ ชม.ปกติ × อัตรา OT ปัดขึ้น • สร้างเมื่อ ${esc(d.created)}</div>
+<div class=kpis><div class=k><span>พนักงาน</span><b>${M} คน</b></div><div class=k><span>รวมเงินเดือน</span><b>${zero(tSal)}</b></div><div class=k><span>รวมค่า OT</span><b>${zero(tOtPay)}</b></div><div class="k tot"><span>รวมที่ต้องจ่าย</span><b>${zero(tAll)}</b></div></div>
+<table class=sum>${cols}
+<tr><th colspan=2>พนักงาน</th><th colspan=3>เงินเดือน</th><th class=gap></th><th colspan=3>ค่าล่วงเวลา (OT)</th><th class=gap></th><th>รวมจ่าย</th></tr>
+<tr><th class=s>รหัส</th><th class=s>ชื่อ</th><th class=s>วันมาทำงาน</th><th class=s>มาสาย (ครั้ง)</th><th class=s>เงินเดือน</th><th class=gap></th><th class=s>ชม.</th><th class=s>บาท/ชม.</th><th class=s>เป็นเงิน</th><th class=gap></th><th class=s>บาท</th></tr>
+${p1}
+<tr class=t><td></td><td class=r>รวมทั้งหมด</td><td class=c>${n(tDays)}</td><td class=c>${tLate}</td><td class=r>${m(tSal)}</td><td class=gap></td><td class=c>${n(tOt)}</td><td></td><td class=r>${m(tOtPay)}</td><td class=gap></td><td class="r last">${m(tAll)}</td></tr></table>
+<div class=note>เงินเดือนจ่ายเต็มเดือน • วันมาทำงาน / มาสาย แสดงไว้ตรวจสอบ ไม่ได้หัก${noOt.length ? ' • ไม่คิด OT: ' + esc(noOt.join(', ')) : ''} • หน้าถัดไป = ${M > 1 ? 'ตารางลงเวลารายวัน และ' : ''}รายละเอียดรายวันของแต่ละคน • ที่มา: ระบบลงเวลา + ไฟล์ฐานข้อมูลพนักงาน</div>
+<div class=pn>1</div></div>`;
+
+  // ---------- หน้า 2: ต้องตรวจสอบ ----------
+  const pageW = webWarnPages(d.warnings, head, pageNo); pageNo += Math.ceil(nW / 22);
+
+  // ---------- ตารางลงเวลารายวัน (เฉพาะเมื่อมีหลายคน) ----------
+  let pageG = '';
+  if (!d.single && M > 1) { pageNo++; pageG = webGridPage(d, head, pageNo, 'พนักงานรายเดือน', 'หน้าสรุปเงินเดือน'); }
+
+  // ---------- รายละเอียดรายคน คนละ 1 หน้า ----------
+  const DOW = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+  const hm = min => { if (!min) return ''; const h = Math.floor(min / 60), mm = Math.round(min % 60); return h + ':' + ('0' + mm).slice(-2); };
+  let pageD = '';
+  rows.forEach(x => {
+    pageNo++;
+    let body = '', tOtD = 0, tLateD = 0;
+    d.dates.forEach((ymd, i) => {
+      const [y, mo, dd] = ymd.split('-').map(Number), dow = new Date(y, mo - 1, dd).getDay();
+      const ot = x.otByDate[ymd] ? Math.round(x.otByDate[ymd] / 60 * 100) / 100 : 0, late = x.lateByDate[ymd] || 0;
+      tOtD += ot; tLateD += late;
+      const notes = (x.notesByDate[ymd] || []).slice();
+      if ((x.roundsByDate[ymd] || 0) > 1) notes.unshift(x.roundsByDate[ymd] + ' รอบ');
+      body += `<tr class="${dow === 0 ? 'sun' : (i % 2 ? 'z' : '')}"><td>${dd}/${('0' + mo).slice(-2)}</td><td style="${dow === 0 ? 'color:#d97706;font-weight:700' : ''}">${DOW[dow]}</td>
+<td>${esc(x.firstIn[ymd] || '')}</td><td>${esc(x.lastOut[ymd] || '')}</td><td>${hm(x.regByDate[ymd])}</td><td>${hm(x.breakByDate[ymd])}</td>
+<td style="color:#2f5597;font-weight:700">${ot || ''}</td><td style="color:#b91c1c">${late || ''}</td>
+<td class=l>${esc((x.locsByDate[ymd] || []).join(', '))}</td><td class=l style="color:#b45309">${esc(notes.join(' • '))}</td></tr>`;
+    });
+    const sub = [x.position, x.fullName].filter(Boolean).map(esc).join(' &nbsp;•&nbsp; ');
+    pageD += `<div class=page><h1>รายละเอียดการทำงาน — ${esc(x.name)} (${esc(x.id)})</h1>
+<div class=band>${head}${sub ? ' &nbsp;•&nbsp; ' + sub : ''}</div>
+<div class="kpis d"><div class=k><span>วันมาทำงาน</span><b>${n(x.totalDays)} วัน</b></div><div class=k><span>เงินเดือน</span><b>${zero(x.salary)}</b></div>
+<div class=k><span>${x.noOt ? 'OT ' + n(x.totalOt) + ' ชม. (ไม่คิด OT)' : 'OT ' + n(x.totalOt) + ' ชม. × ' + x.otRate + ' บาท'}</span><b>${zero(x.otPay)}</b></div><div class="k tot"><span>รวมจ่าย</span><b>${zero(x.total)}</b></div></div>
+<div class=sub>มาสาย ${x.lateCount} ครั้ง รวม ${x.lateMin} นาที • เวลาปกติรวม ${hm(x.regMin) || '0:00'} ชม.${x.manual ? ' • รวมยอดจากตารางเช็คมือ ' + n(x.manual.days) + ' วัน / OT ' + n(x.manual.ot) + ' ชม. (ไม่มีรายวัน)' : ''}</div>
+<table class=det><colgroup><col style=width:7%><col style=width:4.5%><col style=width:7%><col style=width:7%><col style=width:7.5%><col style=width:6.5%><col style=width:7%><col style=width:8%><col style=width:20%><col></colgroup>
+<tr><th>วันที่</th><th>วัน</th><th>เข้า</th><th>ออก</th><th>ชม.ปกติ</th><th>พัก</th><th>OT ชม.</th><th>สาย (นาที)</th><th>สถานที่</th><th>หมายเหตุ</th></tr>
+${body}
+<tr class=t><td>รวม</td><td></td><td></td><td></td><td>${hm(x.regMin)}</td><td></td><td>${n(tOtD)}</td><td>${tLateD || ''}</td><td></td><td></td></tr></table>
+<div class=note style="margin-top:3px">เข้า = สแกนเข้างานครั้งแรกของวัน • ออก = สแกนเลิกงานครั้งสุดท้าย • ชม.ปกติหลังหักพัก • แถวสีฟ้า = วันอาทิตย์ • สร้างเมื่อ ${esc(d.created)}</div>
+<div class=pn>${pageNo}</div></div>`;
+  });
+
+  return `<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=1180">
+<title>${esc(d.fileName)}</title><style>${css}</style></head><body>
+${webToolbar()}
+${page1}${pageW}${pageG}${pageD}</body></html>`;
 }
 
 /* ---------- สรุปเงินเดือน (พนักงานรายเดือน) ---------- */
