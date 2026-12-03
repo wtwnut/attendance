@@ -553,7 +553,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '03.12-r21',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '03.12-r22',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -2812,27 +2812,31 @@ function buildSalaryWebHtml(d) {
   const zero = x => m(x) === '-' ? '0.00' : m(x);
 
   // ---------- หน้า 1: สรุปเงินเดือน ----------
-  let p1 = '', tDays = 0, tLate = 0, tSal = 0, tOt = 0, tOtPay = 0, tAll = 0;
+  let p1 = '', tDays = 0, tLate = 0, tSal = 0, tOt = 0, tOtPay = 0, tAll = 0, tSso = 0, tTax = 0, tNet = 0, nSso = 0;
   rows.forEach((r, i) => {
     const ot = r.noOt ? 0 : r.totalOt;
     tDays += r.totalDays; tLate += r.lateCount; tSal += r.salary; tOt += ot; tOtPay += r.otPay; tAll += r.total;
+    tSso += r.sso || 0; tTax += r.tax || 0; tNet += r.net || 0; if (r.sso) nSso++;
     p1 += `<tr class="${i % 2 ? 'z' : ''}"><td class=c>${esc(r.id)}</td><td>${esc(r.name)}</td><td class=c>${n(r.totalDays)}</td><td class=c>${r.lateCount || 0}</td><td class="r m">${m(r.salary)}</td><td class=gap></td>
-      <td class=c>${n(ot)}</td><td class=c>${r.noOt ? 'ไม่คิด OT' : r.otRate}</td><td class="r m">${m(r.otPay)}</td><td class=gap></td><td class="r tt">${m(r.total)}</td></tr>`;
+      <td class=c>${n(ot)}</td><td class=c>${r.noOt ? 'ไม่คิด' : r.otRate}</td><td class="r m">${m(r.otPay)}</td><td class=gap></td><td class="r m">${m(r.total)}</td><td class=gap></td><td class=r style="color:#b91c1c">${m(r.sso)}</td><td class=r style="color:#b91c1c">${m(r.tax)}</td><td class=gap></td><td class="r tt">${m(r.net)}</td></tr>`;
   });
   const noOt = rows.filter(r => r.noOt).map(r => r.name);
-  const cols = '<colgroup><col style=width:8%><col style=width:15%><col style=width:9.7%><col style=width:9.7%><col style=width:12.9%><col style=width:1.8%><col style=width:7.4%><col style=width:8.7%><col style=width:12.9%><col style=width:1.8%><col style=width:14.4%></colgroup>';
+  const cols = '<colgroup><col style=width:6%><col style=width:10.5%><col style=width:7%><col style=width:6.5%><col style=width:9.5%><col style=width:1.2%><col style=width:5%><col style=width:6.2%><col style=width:8.5%><col style=width:1.2%><col style=width:9.5%><col style=width:1.2%><col style=width:8.3%><col style=width:8.3%><col style=width:1.2%><col style=width:9.9%></colgroup>';
   let pageNo = 1;
   const page1 = `<div class=page>
 ${nW ? `<div class=badge>⚠ ต้องตรวจสอบ ${nW} รายการ (ดูหน้า 2)</div>` : ''}
 <h1>สรุปเงินเดือนพนักงานรายเดือน</h1>
 <div class=band>${head} &nbsp;•&nbsp; จ่ายสิ้นเดือน</div>
 <div class=calc>ค่าที่ใช้คำนวณ: ชม.ปกติ/วัน <b>${d.regHours}</b> &nbsp; อัตรา OT (เท่า) <b>${d.otMul}</b> &nbsp; วันต่อเดือน <b>${d.daysPerMonth}</b> &nbsp;•&nbsp; บาท/ชม. OT = เงินเดือน ÷ ${d.daysPerMonth} ÷ ชม.ปกติ × อัตรา OT ปัดขึ้น • สร้างเมื่อ ${esc(d.created)}</div>
-<div class=kpis><div class=k><span>พนักงาน</span><b>${M} คน</b></div><div class=k><span>รวมเงินเดือน</span><b>${zero(tSal)}</b></div><div class=k><span>รวมค่า OT</span><b>${zero(tOtPay)}</b></div><div class="k tot"><span>รวมที่ต้องจ่าย</span><b>${zero(tAll)}</b></div></div>
+<div class=kpis style="grid-template-columns:1fr 1.4fr 1.4fr 1.4fr 1.4fr 1.5fr"><div class=k><span>พนักงาน</span><b>${M} คน</b></div><div class=k><span>รวมเงินเดือน</span><b>${zero(tSal)}</b></div><div class=k><span>รวมค่า OT</span><b>${zero(tOtPay)}</b></div><div class=k><span>รวมเงินได้</span><b>${zero(tAll)}</b></div><div class=k><span>รวมหัก (ปกส. + ภาษี)</span><b style="color:#b91c1c">${zero(tSso + tTax)}</b></div><div class="k tot"><span>รวมจ่ายสุทธิ</span><b>${zero(tNet)}</b></div></div>
 <table class=sum>${cols}
-<tr><th colspan=2>พนักงาน</th><th colspan=3>เงินเดือน</th><th class=gap></th><th colspan=3>ค่าล่วงเวลา (OT)</th><th class=gap></th><th>รวมจ่าย</th></tr>
-<tr><th class=s>รหัส</th><th class=s>ชื่อ</th><th class=s>วันมาทำงาน</th><th class=s>มาสาย (ครั้ง)</th><th class=s>เงินเดือน</th><th class=gap></th><th class=s>ชม.</th><th class=s>บาท/ชม.</th><th class=s>เป็นเงิน</th><th class=gap></th><th class=s>บาท</th></tr>
+<tr><th colspan=2>พนักงาน</th><th colspan=3>เงินเดือน</th><th class=gap></th><th colspan=3>ค่าล่วงเวลา (OT)</th><th class=gap></th><th>รวมเงินได้</th><th class=gap></th><th colspan=2>รายการหัก</th><th class=gap></th><th>รับสุทธิ</th></tr>
+<tr><th class=s>รหัส</th><th class=s>ชื่อ</th><th class=s>วันมาทำงาน</th><th class=s>สาย (ครั้ง)</th><th class=s>เงินเดือน</th><th class=gap></th><th class=s>ชม.</th><th class=s>บาท/ชม.</th><th class=s>เป็นเงิน</th><th class=gap></th><th class=s>บาท</th><th class=gap></th><th class=s>ประกันสังคม</th><th class=s>ภาษี ณ ที่จ่าย</th><th class=gap></th><th class=s>บาท</th></tr>
 ${p1}
-<tr class=t><td></td><td class=r>รวมทั้งหมด</td><td class=c>${n(tDays)}</td><td class=c>${tLate}</td><td class=r>${m(tSal)}</td><td class=gap></td><td class=c>${n(tOt)}</td><td></td><td class=r>${m(tOtPay)}</td><td class=gap></td><td class="r last">${m(tAll)}</td></tr></table>
+<tr class=t><td></td><td class=r>รวมทั้งหมด</td><td class=c>${n(tDays)}</td><td class=c>${tLate}</td><td class=r>${m(tSal)}</td><td class=gap></td><td class=c>${n(tOt)}</td><td></td><td class=r>${m(tOtPay)}</td><td class=gap></td><td class=r>${m(tAll)}</td><td class=gap></td><td class=r>${m(tSso)}</td><td class=r>${m(tTax)}</td><td class=gap></td><td class="r last">${m(tNet)}</td></tr></table>
+<div class=sec>สำหรับยื่นแบบ</div>
+<div class=note style="margin-top:0">ประกันสังคม (สปส.1-10) ${nSso} คน: ลูกจ้าง <b>${zero(tSso)}</b> + นายจ้าง <b>${zero(tSso)}</b> = <b>${zero(tSso * 2)}</b> บาท (อัตรา ${d.ssoRate}% เพดานค่าจ้าง ${Number(d.ssoCap).toLocaleString('en-US')} บาท) • ภาษีหัก ณ ที่จ่าย (ภ.ง.ด.1) รวม <b>${zero(tTax)}</b> บาท
+<br>ภาษีคิดแบบประมาณทั้งปี: (เงินเดือน × 12) − ค่าใช้จ่าย 50% ไม่เกิน 100,000 − ส่วนตัว 60,000 − ประกันสังคมทั้งปี − ลดหย่อนอื่นในฐานข้อมูลพนักงาน แล้ว ÷ 12 • ภาษีของ OT หักครบในเดือนที่จ่าย • ควรให้นักบัญชีตรวจก่อนยื่น</div>
 <div class=note>เงินเดือนจ่ายเต็มเดือน • วันมาทำงาน / มาสาย แสดงไว้ตรวจสอบ ไม่ได้หัก${noOt.length ? ' • ไม่คิด OT: ' + esc(noOt.join(', ')) : ''} • หน้าถัดไป = ${M > 1 ? 'ตารางลงเวลารายวัน และ' : ''}รายละเอียดรายวันของแต่ละคน • ที่มา: ระบบลงเวลา + ไฟล์ฐานข้อมูลพนักงาน</div>
 <div class=pn>1</div></div>`;
 
@@ -2871,8 +2875,8 @@ ${p1}
     pageD += `<div class=page><h1>รายละเอียดการทำงาน — ${esc(x.name)} (${esc(x.id)})</h1>
 <div class=band>${head}${sub ? ' &nbsp;•&nbsp; ' + sub : ''}</div>
 <div class="kpis d"><div class=k><span>วันมาทำงาน</span><b>${n(x.totalDays)} วัน</b></div><div class=k><span>เงินเดือน</span><b>${zero(x.salary)}</b></div>
-<div class=k><span>${x.noOt ? 'OT ' + n(x.totalOt) + ' ชม. (ไม่คิด OT)' : 'OT ' + n(x.totalOt) + ' ชม. × ' + x.otRate + ' บาท'}</span><b>${zero(x.otPay)}</b></div><div class="k tot"><span>รวมจ่าย</span><b>${zero(x.total)}</b></div></div>
-<div class=sub>มาสาย ${x.lateCount} ครั้ง รวม ${x.lateMin} นาที • เวลาปกติรวม ${hm(x.regMin) || '0:00'} ชม.${x.manual ? ' • รวมยอดจากตารางเช็คมือ ' + n(x.manual.days) + ' วัน / OT ' + n(x.manual.ot) + ' ชม. (ไม่มีรายวัน)' : ''}</div>
+<div class=k><span>${x.noOt ? 'OT ' + n(x.totalOt) + ' ชม. (ไม่คิด OT)' : 'OT ' + n(x.totalOt) + ' ชม. × ' + x.otRate + ' บาท'}</span><b>${zero(x.otPay)}</b></div><div class="k tot"><span>รับสุทธิ</span><b>${zero(x.net)}</b></div></div>
+<div class=sub>รวมเงินได้ ${zero(x.total)} − ประกันสังคม ${zero(x.sso)} − ภาษี ณ ที่จ่าย ${zero(x.tax)} = <b>${zero(x.net)}</b> • มาสาย ${x.lateCount} ครั้ง รวม ${x.lateMin} นาที • เวลาปกติรวม ${hm(x.regMin) || '0:00'} ชม.${x.manual ? ' • รวมยอดจากตารางเช็คมือ ' + n(x.manual.days) + ' วัน / OT ' + n(x.manual.ot) + ' ชม. (ไม่มีรายวัน)' : ''}</div>
 <table class=det><colgroup><col style=width:7%><col style=width:4.5%><col style=width:7%><col style=width:7%><col style=width:7.5%><col style=width:6.5%><col style=width:7%><col style=width:8%><col style=width:20%><col></colgroup>
 <tr><th>วันที่</th><th>วัน</th><th>เข้า</th><th>ออก</th><th>ชม.ปกติ</th><th>พัก</th><th>OT ชม.</th><th>สาย (นาที)</th><th>สถานที่</th><th>หมายเหตุ</th></tr>
 ${body}
@@ -2926,8 +2930,9 @@ async function makeSalary() {
           <div class="item" style="padding:9px 12px"><div class="item-top">
             <div><div class="item-title">${esc(x.name)} <span class="item-sub">(${esc(x.id)})</span></div>
               <div class="item-sub">เงินเดือน ${n(x.salary)} • OT ${h1(x.otHours)} ชม. × ${x.otRate} = ${n(x.otPay)}</div>
-              <div class="item-sub">มาทำงาน ${h1(x.days)} วัน • มาสาย ${x.lateCount} ครั้ง (${x.lateMin} นาที)</div></div>
-            <b>${n(x.total)}</b></div></div>`).join('')}
+              <div class="item-sub">มาทำงาน ${h1(x.days)} วัน • มาสาย ${x.lateCount} ครั้ง (${x.lateMin} นาที)</div>
+              <div class="item-sub">หักประกันสังคม ${n(x.sso)} • ภาษี ณ ที่จ่าย ${n(x.tax)}</div></div>
+            <div style="text-align:right"><b>${n(x.net)}</b><div class="item-sub">สุทธิ</div></div></div></div>`).join('')}
         </div>
       </div>`;
     toast('สร้าง PDF เรียบร้อย', 'ok');
