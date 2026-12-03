@@ -551,7 +551,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '03.12-r18',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '03.12-r18b',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -2636,7 +2636,7 @@ function renderLogs(logs, date) {
         <span class="chip ${t.chip}">${t.icon} ${esc(t.label)}</span>
       </div>
       <div class="item-actions" style="align-items:center">
-        <span class="chip ${bad ? 'red' : (l.otMinutes > 0 ? 'violet' : 'green')}">${esc(l.status)}</span>
+        <span class="chip ${voided ? 'gray' : bad ? 'red' : (l.otMinutes > 0 ? 'violet' : 'green')}">${esc(l.status)}</span>
         ${l.photoUrl ? `<a class="small" href="${esc(l.photoUrl)}" target="_blank" rel="noopener">🖼️ รูปหลักฐาน</a>` : ''}
         ${noGps ? '' : `<a class="small" href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">🗺️ พิกัด</a>`}
       </div>
