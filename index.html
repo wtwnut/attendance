@@ -67,6 +67,8 @@
   .cam-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px}
   .cam-frame{position:relative;width:min(76vw,330px);aspect-ratio:3/4;border-radius:50%;overflow:hidden;background:#111827}
   .cam-frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .cam-frame video.nomirror{transform:none}   /* กล้องหลัง: แสดงภาพตามจริง ไม่กลับด้าน (r16) */
+  #btn-cam-switch.hidden{visibility:hidden}   /* ซ่อนแต่ยังกันที่ไว้ ให้ชื่อหัวข้ออยู่กลางเหมือนเดิม */
   .cam-ring{position:absolute;inset:0;border-radius:50%;border:5px solid rgba(255,255,255,.35);transition:border-color .2s,box-shadow .2s}
   .cam-ring.ok{border-color:#22c55e;box-shadow:inset 0 0 30px rgba(34,197,94,.45)}
   .cam-ring.warn{border-color:#f59e0b}
@@ -376,7 +378,8 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   <div class="scan-header">
     <button class="icon-btn svg-ic" id="btn-scan-cancel" aria-label="ยกเลิก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="scan-title" id="scan-title">สแกนใบหน้า</div>
-    <div style="width:40px"></div>
+    <!-- สลับกล้องหน้า/หลัง: แสดงเฉพาะตอนลงทะเบียนใบหน้า (แอดมินถ่ายให้พนักงานด้วยกล้องหลังได้) (r16) -->
+    <button class="icon-btn svg-ic hidden" id="btn-cam-switch" aria-label="สลับกล้อง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M15.5 12.5a3.5 3.5 0 0 1-6.2 2.2"/><path d="M8.5 12.5a3.5 3.5 0 0 1 6.2-2.2"/><path d="M14.7 8.6v1.8h-1.8M9.3 16.4v-1.8h1.8"/></svg></button>
   </div>
   <div class="cam-wrap">
     <div class="cam-frame">
@@ -530,7 +533,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '01.12-r15',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '01.12-r16',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -905,23 +908,34 @@ function loadMediaPipe() {
   return state.mpPromise;
 }
 
-async function startCamera() {
+/**
+ * เปิดกล้อง: facing = 'user' (กล้องหน้า, ค่าเริ่มต้น) หรือ 'environment' (กล้องหลัง ใช้ตอนแอดมินลงทะเบียนให้พนักงาน)
+ * ใช้ ideal แทน exact: ถ้าเครื่องไม่มีกล้องที่ขอ (เช่น คอมพิวเตอร์) จะได้กล้องที่มีแทน ไม่ error
+ */
+async function startCamera(facing) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     throw new Error('เบราว์เซอร์นี้ไม่รองรับกล้อง กรุณาเปิดด้วย Chrome หรือ Safari (ต้องเป็นลิงก์ https)');
   }
+  facing = facing === 'environment' ? 'environment' : 'user';
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
+      video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false
     });
   } catch (e) {
     if (e.name === 'NotAllowedError' || e.name === 'SecurityError') throw new Error('ไม่ได้รับอนุญาตให้ใช้กล้อง — กรุณาเปิดสิทธิ์กล้องให้เบราว์เซอร์แล้วลองใหม่');
-    if (e.name === 'NotFoundError') throw new Error('ไม่พบกล้องหน้าบนอุปกรณ์นี้');
+    if (e.name === 'NotFoundError') throw new Error('ไม่พบกล้องบนอุปกรณ์นี้');
     if (e.name === 'NotReadableError') throw new Error('กล้องถูกใช้งานโดยแอปอื่นอยู่ กรุณาปิดแอปนั้นแล้วลองใหม่');
     throw e;
   }
   state.stream = stream;
+  // กล้องที่ได้จริง (บางเครื่องบอกได้ ถ้าไม่บอกถือตามที่ขอ): กล้องหน้าแสดงแบบกระจก กล้องหลังแสดงตามจริง
+  let got = '';
+  try { got = (stream.getVideoTracks()[0].getSettings() || {}).facingMode || ''; } catch (e) { /* ไม่รองรับ */ }
+  state.facing = got === 'environment' || got === 'user' ? got : facing;
+  state.mirror = state.facing !== 'environment';
   const v = $('#video');
+  v.classList.toggle('nomirror', !state.mirror);
   v.srcObject = stream;
   await v.play().catch(() => {});
   // รอจน video พร้อม
@@ -1002,7 +1016,8 @@ async function openScanner(opts) {
   showView('scan');
 
   try {
-    await Promise.all([loadModels(), startCamera()]);
+    // ลงเวลา = กล้องหน้าเสมอ (พนักงานสแกนเอง) / ลงทะเบียน = กล้องที่ใช้ครั้งล่าสุดบนเครื่องนี้ (r16)
+    await Promise.all([loadModels(), startCamera(s.mode === 'register' ? regFacing() : 'user')]);
     if (s.challenges.indexOf('BLINK') >= 0) {
       setInstruction('กำลังเตรียมระบบตรวจกะพริบตา...');
       s.mp = await Promise.race([loadMediaPipe(), sleep(CONFIG.MP_WAIT_MS).then(() => null)]);
@@ -1023,8 +1038,36 @@ function closeScanner() {
   showCount(0);
   $('#view-scan').classList.remove('registering');
   $('#shot-bar').classList.add('hidden');
+  $('#btn-cam-switch').classList.add('hidden');
   state.scan = null;
   stopCamera();
+}
+
+/* ---------- เลือกกล้องหน้า/หลัง ตอนลงทะเบียนใบหน้า (r16) ---------- */
+function regFacing() {
+  try { return localStorage.getItem('faceatt_reg_cam') === 'environment' ? 'environment' : 'user'; }
+  catch (e) { return 'user'; }
+}
+
+/** สลับกล้องระหว่างลงทะเบียน: ปิดกล้องเดิม เปิดอีกตัว แล้วจำไว้ใช้ครั้งต่อไป (ภาพที่ถ่ายไว้แล้วยังอยู่) */
+async function switchCamera(s) {
+  if (state.scan !== s || s.busy || s.phase === 'submit') return;
+  const next = state.facing === 'environment' ? 'user' : 'environment';
+  s.busy = true;                       // ระหว่างสลับ หยุดตรวจหน้าและปุ่มถ่ายไว้ก่อน
+  setReady(s, false, 'กำลังสลับกล้อง...');
+  stopCamera();
+  try {
+    await startCamera(next);
+    try { localStorage.setItem('faceatt_reg_cam', state.facing); } catch (e) { /* โหมดส่วนตัว: ไม่จำก็ได้ */ }
+    toast(state.facing === 'environment' ? 'ใช้กล้องหลัง' : 'ใช้กล้องหน้า');
+  } catch (e) {
+    toast(e.message, 'err');
+    try { await startCamera(state.facing === 'environment' ? 'environment' : 'user'); } catch (e2) { /* เปิดกล้องเดิมไม่ได้ */ }
+  }
+  if (state.scan !== s) { stopCamera(); return; }   // ผู้ใช้ปิดหน้าสแกนไประหว่างสลับ
+  s.busy = false;
+  s.stable = 0;
+  s.earMax = 0;                        // ค่าลืมตาวัดใหม่กับกล้องตัวใหม่
 }
 
 function renderSteps() {
@@ -1173,6 +1216,8 @@ const MY_RULES = [
   ['ยืนยันตัวตน', 'အတည်ပြု'], ['อ้าปาก', 'ပါးစပ်ဟ'], ['หันซ้าย', 'ဘယ်လှည့်'], ['หันขวา', 'ညာလှည့်'],
   ['เงย/ก้มหน้า', 'မော့/ငုံ့'],
   ['ถ่ายใหม่ทั้งหมด', 'အားလုံး ပြန်ရိုက်'], ['บันทึกใบหน้า', 'မျက်နှာ သိမ်းမည်'],
+  ['ใช้กล้องหลัง', 'နောက်ကင်မရာ သုံးနေသည်'], ['ใช้กล้องหน้า', 'ရှေ့ကင်မရာ သုံးနေသည်'],   // สลับกล้อง (r16)
+  ['กำลังสลับกล้อง...', 'ကင်မရာ ပြောင်းနေသည်...'], ['ไม่พบกล้องบนอุปกรณ์นี้', 'ဤဖုန်းတွင် ကင်မရာ မတွေ့ပါ'],
   [/^ภาพที่ (\d+) จาก (\d+)$/, 'ဓာတ်ပုံ $1 / $2'],
   [/^\((\d+) วินาที\)$/, '($1 စက္ကန့်)'],
   [/^ตรวจดูภาพด้านล่าง.*$/, 'အောက်က ဓာတ်ပုံများ စစ်ပါ — မကြည်လျှင် ပုံကို နှိပ်ပြီး ပြန်ရိုက်ပါ'],
@@ -1735,7 +1780,9 @@ function setupShotBar(s) {
   const reg = s.mode === 'register';
   $('#view-scan').classList.toggle('registering', reg);
   $('#shot-bar').classList.toggle('hidden', !reg);
+  $('#btn-cam-switch').classList.toggle('hidden', !reg);
   if (!reg) return;
+  $('#btn-cam-switch').onclick = () => switchCamera(s);
   $('#btn-shutter').onclick = () => takeShot(s);
   $('#btn-shot-reset').onclick = () => { s.shots = []; renderShots(s); };
   $('#btn-shot-save').onclick = () => {
@@ -1833,7 +1880,7 @@ function faceThumb(canvas, box) {
   const side = Math.min(w, hh);
   const c = document.createElement('canvas'); c.width = S; c.height = S;
   const ctx = c.getContext('2d');
-  ctx.translate(S, 0); ctx.scale(-1, 1);
+  if (state.mirror !== false) { ctx.translate(S, 0); ctx.scale(-1, 1); }   // กล้องหน้า = กลับด้านเหมือนกระจก, กล้องหลัง = ภาพตามจริง
   ctx.drawImage(canvas, x + (w - side) / 2, y + (hh - side) / 2, side, side, 0, 0, S, S);
   return c.toDataURL('image/jpeg', 0.8);
 }
@@ -1862,7 +1909,7 @@ function makePhoto(canvas, lines) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
-  ctx.translate(W, 0); ctx.scale(-1, 1);              // กลับด้านให้เหมือนที่ผู้ใช้เห็น
+  if (state.mirror !== false) { ctx.translate(W, 0); ctx.scale(-1, 1); }   // กลับด้านให้เหมือนที่ผู้ใช้เห็น (กล้องหลังไม่ต้องกลับ)
   ctx.drawImage(canvas, 0, 0, W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const lh = 18, pad = 8, bh = lines.length * lh + pad * 2;
