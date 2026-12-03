@@ -553,7 +553,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '03.12-r20',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '03.12-r21',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -2860,6 +2860,12 @@ ${p1}
 <td>${esc(x.firstIn[ymd] || '')}</td><td>${esc(x.lastOut[ymd] || '')}</td><td>${hm(x.regByDate[ymd])}</td><td>${hm(x.breakByDate[ymd])}</td>
 <td style="color:#2f5597;font-weight:700">${ot || ''}</td><td style="color:#b91c1c">${late || ''}</td>
 <td class=l>${esc((x.locsByDate[ymd] || []).join(', '))}</td><td class=l style="color:#b45309">${esc(notes.join(' • '))}</td></tr>`;
+    });
+    // ยอดจากตารางเช็คมือ (ไม่มีรายวัน) — แสดงเป็นแถวแยกก่อนแถวรวม ให้ยอดรวม OT ตรงกับหน้าสรุป
+    ((x.manual && x.manual.items) || []).forEach(it => {
+      tOtD += it.ot || 0;
+      body += `<tr style="background:#fff7e6"><td>เช็คมือ</td><td></td><td></td><td></td><td></td><td></td><td style="color:#2f5597;font-weight:700">${it.ot ? n(it.ot) : ''}</td><td></td>
+<td class=l>${esc(it.loc)}</td><td class=l style="color:#b45309">ตารางเช็คมือ ${esc(it.label)}${it.days ? ' • ' + n(it.days) + ' วัน' : ''}</td></tr>`;
     });
     const sub = [x.position, x.fullName].filter(Boolean).map(esc).join(' &nbsp;•&nbsp; ');
     pageD += `<div class=page><h1>รายละเอียดการทำงาน — ${esc(x.name)} (${esc(x.id)})</h1>
