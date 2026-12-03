@@ -68,7 +68,16 @@
   .cam-frame{position:relative;width:min(76vw,330px);aspect-ratio:3/4;border-radius:50%;overflow:hidden;background:#111827}
   .cam-frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .cam-frame video.nomirror{transform:none}   /* กล้องหลัง: แสดงภาพตามจริง ไม่กลับด้าน (r16) */
-  #btn-cam-switch.hidden{visibility:hidden}   /* ซ่อนแต่ยังกันที่ไว้ ให้ชื่อหัวข้ออยู่กลางเหมือนเดิม */
+  #btn-cam-switch.hidden{visibility:hidden}
+  /* แถบวัดระยะใบหน้า (r17) — ซ่อนแบบกันที่ไว้ หน้าจอจะได้ไม่กระตุก */
+  .dist-gauge{flex-shrink:0;display:flex;align-items:center;gap:8px;width:min(84vw,340px);margin:0 auto;padding-top:6px;font-size:13px;color:rgba(255,255,255,.85)}
+  .dist-gauge.hidden{visibility:hidden}
+  .dg-lbl{flex-shrink:0;font-weight:600}
+  .dg-track{position:relative;flex:1;height:18px;border-radius:99px;background:rgba(245,158,11,.5)}
+  .dg-ok{position:absolute;top:0;bottom:0;border-radius:99px;background:#22c55e;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .dg-ok span{font-size:11px;font-weight:700;color:#052e12;white-space:nowrap}
+  .dg-dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:4px solid #16a34a;box-shadow:0 1px 4px rgba(0,0,0,.5);transition:left .15s}
+  .dg-dot.bad{border-color:#f59e0b}   /* ซ่อนแต่ยังกันที่ไว้ ให้ชื่อหัวข้ออยู่กลางเหมือนเดิม */
   .cam-ring{position:absolute;inset:0;border-radius:50%;border:5px solid rgba(255,255,255,.35);transition:border-color .2s,box-shadow .2s}
   .cam-ring.ok{border-color:#22c55e;box-shadow:inset 0 0 30px rgba(34,197,94,.45)}
   .cam-ring.warn{border-color:#f59e0b}
@@ -389,6 +398,12 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <div class="cam-count hidden" id="cam-count" data-noi18n></div>
     </div>
   </div>
+  <!-- แถบวัดระยะใบหน้า (r17): ไกล ◀ พอดี ▶ ใกล้ -->
+  <div class="dist-gauge hidden" id="dist-gauge" aria-hidden="true">
+    <span class="dg-lbl">ไกล</span>
+    <div class="dg-track"><div class="dg-ok" id="dg-ok"><span>พอดี</span></div><div class="dg-dot" id="dg-dot"></div></div>
+    <span class="dg-lbl">ใกล้</span>
+  </div>
   <div class="scan-instruction" id="scan-instruction" data-noi18n>กำลังเตรียมกล้อง...</div>
   <div class="scan-steps" id="scan-steps"></div>
   <!-- ลงทะเบียนใบหน้า: กดถ่ายเองเมื่อพร้อม (ซ่อนในโหมดลงเวลา) -->
@@ -533,7 +548,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '01.12-r16',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '01.12-r17',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -547,6 +562,12 @@ const CONFIG = {
   REG_EAR_MIN: 0.2,
   MOUTH_CLOSED_MAX: 0.35,     // ค่าอ้าปากสูงสุดที่ยังถือว่าหุบปาก (รูปหลักฐานตอนลงเวลา)
   CAPTURE_RELAX_MS: 5000,     // รอถ่ายรูปหลักฐานเกินกี่ ms แล้วไม่ตรวจเรื่องปาก (เผื่อใส่หน้ากาก/ผ้าปิดปาก)           // ค่าการเปิดตาขั้นต่ำตอนถ่ายลงทะเบียน (ต่ำกว่านี้ = หลับตา/กะพริบ)
+  // ---- ระยะใบหน้า (r17): ความกว้างหน้า ÷ ด้านสั้นของภาพ (0.47 ≈ หน้ากว้างครึ่งภาพ) ----
+  // ตั้งจากรูปสแกนจริง 1-3 ธ.ค. 69: ส่วนใหญ่อยู่ 0.36-0.70 ค่ากลาง ~0.47; รูปลงทะเบียนที่ไกลเกินคือ 0.33-0.35
+  DIST_REG_MIN: 0.36, DIST_REG_MAX: 0.70,     // ลงทะเบียน (เข้มกว่า เพราะเป็นรูปต้นแบบ)
+  DIST_SCAN_MIN: 0.30, DIST_SCAN_MAX: 0.75,   // สแกนเข้า/เลิกงาน
+  DIST_HARD_MIN: 0.24, DIST_HARD_MAX: 0.85,   // ขอบสุดที่ยอมได้ (ใช้ตอนหันหน้า และหลังผ่อนผัน)
+  DIST_RELAX_MS: 6000,                        // ลงเวลา: ถ้าอยู่นอกช่วงพอดีนานเกินนี้ ผ่อนให้ใช้ขอบสุดแทน
   REG_PITCH_MIN: 0.22,        // ช่วงองศาเงย/ก้มที่ยอมรับ (หน้าตรงประมาณ 0.35-0.40)
   REG_PITCH_MAX: 0.55,        //   ต่ำกว่า MIN = เงยหน้า, สูงกว่า MAX = ก้มหน้า ถ้าเตือนบ่อยเกินให้ขยายช่วงนี้
   // ภารกิจตรวจคนจริง (ระบบจะสุ่มลำดับทุกครั้ง) เลือกใส่ได้ตามต้องการ:
@@ -1039,6 +1060,7 @@ function closeScanner() {
   $('#view-scan').classList.remove('registering');
   $('#shot-bar').classList.add('hidden');
   $('#btn-cam-switch').classList.add('hidden');
+  showDistGauge(null);
   state.scan = null;
   stopCamera();
 }
@@ -1216,6 +1238,7 @@ const MY_RULES = [
   ['ยืนยันตัวตน', 'အတည်ပြု'], ['อ้าปาก', 'ပါးစပ်ဟ'], ['หันซ้าย', 'ဘယ်လှည့်'], ['หันขวา', 'ညာလှည့်'],
   ['เงย/ก้มหน้า', 'မော့/ငုံ့'],
   ['ถ่ายใหม่ทั้งหมด', 'အားလုံး ပြန်ရိုက်'], ['บันทึกใบหน้า', 'မျက်နှာ သိမ်းမည်'],
+  ['ไกล', 'ဝေး'], ['ใกล้', 'နီး'], ['พอดี', 'သင့်တော်'],   // แถบวัดระยะ (r17)
   ['ใช้กล้องหลัง', 'နောက်ကင်မရာ သုံးနေသည်'], ['ใช้กล้องหน้า', 'ရှေ့ကင်မရာ သုံးနေသည်'],   // สลับกล้อง (r16)
   ['กำลังสลับกล้อง...', 'ကင်မရာ ပြောင်းနေသည်...'], ['ไม่พบกล้องบนอุปกรณ์นี้', 'ဤဖုန်းတွင် ကင်မရာ မတွေ့ပါ'],
   [/^ภาพที่ (\d+) จาก (\d+)$/, 'ဓာတ်ပုံ $1 / $2'],
@@ -1405,10 +1428,52 @@ function setRing(cls) {
   $('#cam-ring').className = 'cam-ring' + (cls ? ' ' + cls : '');
   // ทุกครั้งที่กรอบเป็นสีเตือน (หน้าหลุด/หลับตา/หันออก ฯลฯ) = การค้างหน้าขาดตอน ➜ นับถอยหลังใหม่
   if (cls === 'warn' && state.scan) holdReset(state.scan);
+  // ลงทะเบียน: กรอบสีเตือน (ไกล/ใกล้เกิน หน้าไม่อยู่กลาง ฯลฯ) = ยังไม่พร้อม ปิดปุ่มถ่ายด้วย (r17)
+  if (cls === 'warn' && state.scan && state.scan.mode === 'register' && state.scan.ready) {
+    state.scan.ready = false;
+    const b = $('#btn-shutter'); if (b) b.disabled = true;
+  }
   if (cls !== 'ok') showCount(0);
 }
 
 /** ตัวเลขนับถอยหลังกลางกล้อง (0 = ซ่อน) */
+/* ---------- ระยะใบหน้า ใกล้-ไกล (r17) ---------- */
+/** ช่วงขนาดใบหน้าที่ "พอดี" ตามงานที่ทำอยู่ [ต่ำสุด, สูงสุด] */
+function distRange(s, inChallenge) {
+  const C = CONFIG;
+  if (s.mode === 'register') return [C.DIST_REG_MIN, C.DIST_REG_MAX];
+  if (inChallenge || s.distRelaxed) return [C.DIST_HARD_MIN, C.DIST_HARD_MAX];   // ตอนหันหน้า หน้าดูแคบลง จึงใช้ขอบสุด
+  return [C.DIST_SCAN_MIN, C.DIST_SCAN_MAX];
+}
+/** คืนข้อความแนะนำ ถ้าไกล/ใกล้เกิน ('' = พอดี) */
+function distProblem(size, r) {
+  if (size < r[0]) return 'ขยับเข้าใกล้กล้องอีกนิด';
+  if (size > r[1]) return 'ถอยห่างจากกล้องเล็กน้อย';
+  return '';
+}
+/** ลงเวลา: ถ้าอยู่นอกช่วงพอดีนานเกิน DIST_RELAX_MS ผ่อนให้ใช้ขอบสุดแทน (กันสแกนไม่จบ เช่น แขนสั้น/ที่แคบ) */
+function trackDistRelax(s, bad) {
+  if (s.mode !== 'checkin' || s.distRelaxed) return;
+  if (!bad) { s.distBadSince = 0; return; }
+  if (!s.distBadSince) s.distBadSince = Date.now();
+  else if (Date.now() - s.distBadSince > CONFIG.DIST_RELAX_MS) s.distRelaxed = true;
+}
+/** แถบวัดระยะใต้กล้อง: จุดขาวเลื่อนตามขนาดใบหน้า ช่วงเขียว = พอดี (size = null ซ่อนแถบ) */
+function showDistGauge(size, r) {
+  const g = $('#dist-gauge');
+  if (!g) return;
+  if (size == null) { g.classList.add('hidden'); return; }
+  const lo = Math.log(0.15), hi = Math.log(1.0);                      // สเกล log: ระยะใกล้-ไกลรู้สึกเท่าๆ กัน
+  const pos = v => Math.max(0, Math.min(1, (Math.log(v) - lo) / (hi - lo))) * 100;
+  const ok = $('#dg-ok');
+  ok.style.left = pos(r[0]) + '%';
+  ok.style.width = (pos(r[1]) - pos(r[0])) + '%';
+  const dot = $('#dg-dot');
+  dot.style.left = pos(size) + '%';
+  dot.classList.toggle('bad', size < r[0] || size > r[1]);
+  g.classList.remove('hidden');
+}
+
 function showCount(n) {
   const el = $('#cam-count');
   if (!el) return;
@@ -1521,14 +1586,18 @@ async function handleFrame(s, dets) {
   if (s.busy) return;
   const video = $('#video');
 
-  if (!dets.length) { s.stable = 0; setRing('warn'); setInstruction('ไม่พบใบหน้า — มองกล้องและอยู่ในที่มีแสงสว่าง'); return; }
-  if (dets.length > 1) { s.stable = 0; setRing('warn'); setInstruction('พบมากกว่า 1 ใบหน้า กรุณาสแกนทีละคน'); return; }
+  if (!dets.length) { s.stable = 0; showDistGauge(null); setRing('warn'); setInstruction('ไม่พบใบหน้า — มองกล้องและอยู่ในที่มีแสงสว่าง'); return; }
+  if (dets.length > 1) { s.stable = 0; showDistGauge(null); setRing('warn'); setInstruction('พบมากกว่า 1 ใบหน้า กรุณาสแกนทีละคน'); return; }
 
   const a = analyzeFace(dets[0], video);
   const inChallenge = s.phase === 'challenge';
 
-  if (a.size < 0.22) { s.stable = 0; setRing('warn'); setInstruction('ขยับเข้าใกล้กล้องอีกนิด'); return; }
-  if (a.size > 0.9) { s.stable = 0; setRing('warn'); setInstruction('ถอยห่างจากกล้องเล็กน้อย'); return; }
+  // ระยะใบหน้า (r17): แสดงแถบวัดระยะทุกเฟรม แล้วตรวจว่าอยู่ในช่วงพอดีไหม
+  const range = distRange(s, inChallenge);
+  showDistGauge(a.size, range);
+  const far = distProblem(a.size, range);
+  if (!inChallenge) trackDistRelax(s, !!far);
+  if (far) { s.stable = 0; setRing('warn'); setInstruction(far); return; }
   if (!inChallenge && !a.centered) { s.stable = 0; setRing('warn'); setInstruction('จัดใบหน้าให้อยู่กลางกรอบ'); return; }
 
   // ---------------- โหมดลงทะเบียน: ตรวจท่าหน้า แล้วเปิดปุ่มถ่าย ----------------
@@ -1694,6 +1763,8 @@ async function handleFrame(s, dets) {
 
 /** ตรวจคุณภาพรูปหลักฐานตอนลงเวลา (คืนข้อความแนะนำ หรือ '' ถ้าผ่าน) */
 function captureProblem(a, s, relax) {
+  const far = distProblem(a.size, distRange(s, false));   // ระยะพอดี (r17)
+  if (far) return far;
   if (!isFrontal(a)) return 'มองตรงเข้ากล้อง';
   if (a.pitch < CONFIG.REG_PITCH_MIN) return 'ก้มหน้าลงเล็กน้อย (ตอนนี้เงยหน้าอยู่)';
   if (a.pitch > CONFIG.REG_PITCH_MAX) return 'เงยหน้าขึ้นเล็กน้อย (ตอนนี้ก้มหน้าอยู่)';
@@ -1760,6 +1831,8 @@ function handleBlinkMP(s, res) {
  *   - แตะภาพตัวอย่างเพื่อลบแล้วถ่ายใหม่ได้ ครบ 3 ภาพแล้วกด "บันทึกใบหน้า"
  * ===================================================================*/
 function regProblem(a, earMax) {
+  const far = distProblem(a.size, [CONFIG.DIST_REG_MIN, CONFIG.DIST_REG_MAX]);   // ภาพนิ่งต้องระยะพอดีด้วย (r17)
+  if (far) return far;
   if (a.yaw <= 0.38 || a.yaw >= 0.62) return 'หันหน้าตรงเข้ากล้อง (อย่าหันข้าง)';
   if (a.pitch < CONFIG.REG_PITCH_MIN) return 'ก้มหน้าลงเล็กน้อย (ตอนนี้เงยหน้าอยู่)';
   if (a.pitch > CONFIG.REG_PITCH_MAX) return 'เงยหน้าขึ้นเล็กน้อย (ตอนนี้ก้มหน้าอยู่)';
