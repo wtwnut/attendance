@@ -136,6 +136,8 @@
   .chip.green{background:#dcfce7;color:#15803d} .chip.red{background:#fee2e2;color:#b91c1c}
   .chip.amber{background:#fef3c7;color:#b45309} .chip.violet{background:#ede9fe;color:#6d28d9}
   .chip.gray{background:#eef0f5;color:#555}
+  .item.voided{opacity:.55} .item.voided .item-title{text-decoration:line-through}
+  .edit-stamp{margin-top:6px;padding:6px 9px;border-radius:9px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;line-height:1.45}
   .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
   .toolbar .field{margin:0;flex:1}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
@@ -522,6 +524,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
           <div class="field"><input type="date" id="log-date"></div>
           <button class="btn primary" id="btn-load-logs">ดูข้อมูล</button>
         </div>
+        <button class="btn block" id="btn-add-log" style="margin-bottom:12px">＋ เพิ่มเวลาเข้า/เลิกงาน (แอดมิน)</button>
         <div class="stats" id="log-stats"></div>
         <div class="list" id="log-list"></div>
       </div>
@@ -548,7 +551,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '01.12-r17',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '03.12-r18',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -714,6 +717,8 @@ function bindUI() {
   $('#btn-change-pin').addEventListener('click', changePin);
   $('#btn-add-employee').addEventListener('click', () => openEmployeeForm(null));
   $('#btn-load-logs').addEventListener('click', () => loadLogs($('#log-date').value));
+  $('#btn-add-log').addEventListener('click', () => openLogForm(null));
+  $('#log-list').addEventListener('click', onLogListClick);
   $('#btn-payroll').addEventListener('click', makePayroll);
   $('#btn-salary').addEventListener('click', makeSalary);
   $('#location-list').addEventListener('click', onLocationListClick);
@@ -2606,6 +2611,7 @@ async function loadLogs(date) {
 }
 
 function renderLogs(logs, date) {
+  state.logs = logs; state.logsDate = date;
   const count = t => logs.filter(l => l.type === t).length;
   const late = logs.filter(l => l.lateMinutes > 0).length;
   $('#log-stats').innerHTML = `
@@ -2614,26 +2620,120 @@ function renderLogs(logs, date) {
     <div class="stat"><b>${fmtHours(logs.reduce((t, l) => t + (l.workMinutes || 0), 0))}</b><span>ชม.ปกติรวม</span></div>
     <div class="stat"><b style="color:var(--violet)">${fmtHours(logs.reduce((t, l) => t + (l.otMinutes || 0), 0))}</b><span>OT รวม (ชม.)</span></div>`;
   $('#log-list').innerHTML = logs.length ? logs.map(l => {
-    const t = TYPES[l.type] || { label: l.type, chip: 'gray', icon: '•' };
+    const voided = /^VOID_/.test(l.type);
+    const t = TYPES[l.type] || { label: voided ? 'ยกเลิกแล้ว' : l.type, chip: 'gray', icon: '⊘' };
     const bad = l.lateMinutes > 0 || l.earlyMinutes > 0 || /ไม่พบ|ไม่ถึง|ตรวจสอบ/.test(l.status);
+    const noGps = !l.lat && !l.lng;
     return `
-    <div class="item">
+    <div class="item${voided ? ' voided' : ''}">
       <div class="item-top">
         <div>
           <div class="item-title">${esc(l.time.slice(0, 5))} น. • ${esc(l.employeeName)}</div>
-          <div class="item-sub">${l.locationName === 'นอกพื้นที่'
-            ? '<span class="chip amber">📍 นอกพื้นที่</span> ห่างสถานที่ใกล้สุด ' + fmtDist(l.distance)
-            : '📍 ' + esc(l.locationName) + ' (ห่าง ' + fmtDist(l.distance) + ')'}</div>
+          <div class="item-sub">${l.date !== date ? '📅 ' + esc(formatThaiDate(l.date)) + ' • ' : ''}${l.locationName === 'นอกพื้นที่'
+            ? '<span class="chip amber">📍 นอกพื้นที่</span>' + (noGps ? '' : ' ห่างสถานที่ใกล้สุด ' + fmtDist(l.distance))
+            : '📍 ' + esc(l.locationName) + (noGps ? '' : ' (ห่าง ' + fmtDist(l.distance) + ')')}</div>
         </div>
         <span class="chip ${t.chip}">${t.icon} ${esc(t.label)}</span>
       </div>
       <div class="item-actions" style="align-items:center">
         <span class="chip ${bad ? 'red' : (l.otMinutes > 0 ? 'violet' : 'green')}">${esc(l.status)}</span>
         ${l.photoUrl ? `<a class="small" href="${esc(l.photoUrl)}" target="_blank" rel="noopener">🖼️ รูปหลักฐาน</a>` : ''}
-        <a class="small" href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">🗺️ พิกัด</a>
+        ${noGps ? '' : `<a class="small" href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">🗺️ พิกัด</a>`}
       </div>
+      ${l.editedAt ? `<div class="edit-stamp">✍️ ${esc(l.editedBy || 'แอดมิน')} แก้ไขล่าสุด ${esc(l.editedAt)} น.<br>${esc(l.editNote).split(' | ').join('<br>')}</div>` : ''}
+      ${voided ? '' : `<div class="item-actions">
+        <button class="btn sm" data-act="edit-log" data-id="${esc(l.logId)}">✏️ แก้เวลา</button>
+        <button class="btn sm danger" data-act="void-log" data-id="${esc(l.logId)}">🗑️ ยกเลิกรายการ</button>
+      </div>`}
     </div>`;
   }).join('') : '<div class="empty">ไม่มีข้อมูลการลงเวลาในวันที่ ' + esc(formatThaiDate(date)) + '</div>';
+}
+
+/* ---------- แอดมินเพิ่ม / แก้ / ยกเลิกเวลา ----------
+ * ทุกการแก้ไขต้องใส่เหตุผล เซิร์ฟเวอร์ประทับตรา "แอดมิน วันที่ เวลา" + เวลาเดิมไว้ในรายการ
+ * แล้วคำนวณชั่วโมงทำงาน/OT ของวันนั้นใหม่ให้อัตโนมัติ */
+function onLogListClick(ev) {
+  const b = ev.target.closest('button[data-act]');
+  if (!b) return;
+  const log = (state.logs || []).find(x => x.logId === b.dataset.id);
+  if (!log) return;
+  if (b.dataset.act === 'edit-log') openLogForm(log);
+  else if (b.dataset.act === 'void-log') openVoidForm(log);
+}
+
+function openLogForm(log) {
+  const d = state.adminData || {};
+  const isNew = !log;
+  const emps = (d.employees || []).filter(e => e.inMaster !== false && (e.active || (log && e.id === log.employeeId)));
+  const locs = (d.locations || []);
+  const date = log ? log.date : ($('#log-date').value || d.today);
+  const time = log ? log.time.slice(0, 5) : '';
+  const type = log ? log.type : 'CLOCK_IN';
+  const locId = log ? log.locationId : ((locs.find(l => l.active) || {}).id || '');
+  openModal(`
+    <h3>${isNew ? '＋ เพิ่มเวลาเข้า/เลิกงาน' : '✏️ แก้เวลา: ' + esc(log.employeeName)}</h3>
+    ${isNew ? `<div class="field"><label>พนักงาน *</label><select id="lg-emp"><option value="">— เลือกพนักงาน —</option>
+      ${emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('')}</select></div>`
+      : `<p class="small muted" style="margin-top:-6px">เดิม: ${esc(TYPES[log.type] ? TYPES[log.type].label : log.type)} ${esc(formatThaiDate(log.date))} ${esc(log.time.slice(0, 5))} น. • ${esc(log.locationName)}</p>`}
+    <div class="field"><label>ประเภท *</label><select id="lg-type">
+      <option value="CLOCK_IN" ${type === 'CLOCK_IN' ? 'selected' : ''}>เข้างาน</option>
+      <option value="CLOCK_OUT" ${type === 'CLOCK_OUT' ? 'selected' : ''}>เลิกงาน</option></select></div>
+    <div class="row2">
+      <div class="field"><label>วันที่ *</label><input type="date" id="lg-date" value="${esc(date)}" max="${esc(d.today || '')}"></div>
+      <div class="field"><label>เวลา *</label><input type="time" id="lg-time" value="${esc(time)}"></div>
+    </div>
+    <div class="field"><label>สถานที่ *</label><select id="lg-loc">
+      ${locs.map(l => `<option value="${esc(l.id)}" ${l.id === locId ? 'selected' : ''}>${esc(l.name)}${l.active ? '' : ' (ปิดใช้งาน)'}</option>`).join('')}
+      <option value="OFFSITE" ${locId === 'OFFSITE' ? 'selected' : ''}>นอกพื้นที่</option></select></div>
+    <div class="field"><label>เหตุผล * (บันทึกไว้ในรายการ)</label><input id="lg-reason" maxlength="200" placeholder="เช่น ลืมสแกนเข้างาน, กดปุ่มผิด, หัวหน้ายืนยันเวลาจริง"></div>
+    <p class="small muted">ระบบจะประทับตรา "แอดมิน + วันเวลาที่แก้" และเก็บเวลาเดิมไว้ แล้วคำนวณชั่วโมงทำงาน/OT ของวันนั้นใหม่ • กะกลางคืนหลังเที่ยงคืน ให้ใส่วันที่จริงของเวลานั้น</p>
+    <div class="modal-actions"><button class="btn" id="lg-cancel">ยกเลิก</button><button class="btn primary" id="lg-save">💾 บันทึก</button></div>
+  `);
+  $('#lg-cancel').onclick = closeModal;
+  $('#lg-save').onclick = async () => {
+    const payload = {
+      token: state.adminToken,
+      logId: log ? log.logId : '',
+      employeeId: isNew ? $('#lg-emp').value : log.employeeId,
+      type: $('#lg-type').value,
+      date: $('#lg-date').value,
+      time: $('#lg-time').value,
+      locationId: $('#lg-loc').value,
+      reason: $('#lg-reason').value.trim()
+    };
+    if (!payload.employeeId) return toast('กรุณาเลือกพนักงาน', 'err');
+    if (!payload.date || !payload.time) return toast('กรุณาใส่วันที่และเวลา', 'err');
+    if (!payload.reason) return toast('กรุณาใส่เหตุผล', 'err');
+    showLoading('กำลังบันทึกและคำนวณเวลาใหม่...');
+    try {
+      const r = await api('adminSaveLog', payload);
+      closeModal();
+      toast('บันทึกแล้ว: ' + r.status, 'ok', 5000);
+      await loadLogs(r.workDate || state.logsDate);
+      if (r.workDate) $('#log-date').value = r.workDate;
+    } catch (e) { hideLoading(); if (!handleAuthError(e)) toast(e.message, 'err', 8000); }
+  };
+}
+
+function openVoidForm(log) {
+  openModal(`
+    <h3>🗑️ ยกเลิกรายการนี้?</h3>
+    <p class="muted">${esc(log.employeeName)} • ${esc(TYPES[log.type] ? TYPES[log.type].label : log.type)} ${esc(formatThaiDate(log.date))} ${esc(log.time.slice(0, 5))} น.<br>
+      รายการจะไม่ถูกลบ แต่ขึ้นว่า "ยกเลิกโดยแอดมิน" และไม่นำไปคิดเวลา (ถ้าจะยกเลิกทั้งคู่ ให้ยกเลิกเลิกงานก่อน แล้วค่อยยกเลิกเข้างาน)</p>
+    <div class="field"><label>เหตุผล *</label><input id="lg-reason" maxlength="200" placeholder="เช่น สแกนซ้ำ, ระบบจำผิดคน"></div>
+    <div class="modal-actions"><button class="btn" id="lg-cancel">ไม่ยกเลิก</button><button class="btn danger" id="lg-save">ยืนยันยกเลิก</button></div>
+  `);
+  $('#lg-cancel').onclick = closeModal;
+  $('#lg-save').onclick = async () => {
+    const reason = $('#lg-reason').value.trim();
+    if (!reason) return toast('กรุณาใส่เหตุผล', 'err');
+    showLoading('กำลังยกเลิกและคำนวณเวลาใหม่...');
+    try {
+      await api('adminVoidLog', { token: state.adminToken, logId: log.logId, reason });
+      closeModal(); toast('ยกเลิกรายการแล้ว', 'ok');
+      await loadLogs(state.logsDate);
+    } catch (e) { hideLoading(); if (!handleAuthError(e)) toast(e.message, 'err', 8000); }
+  };
 }
 
 /* =====================================================================
