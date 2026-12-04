@@ -133,6 +133,9 @@
   .admin-header{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--card);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
   .admin-title{flex:1;font-weight:700;font-size:17px}
   .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+  /* เมนูแอดมิน 6 แท็บ: วาง 2 แถว แถวละ 3 เห็นครบทุกแท็บ ไม่ต้องเลื่อนข้าง (r26) */
+  #admin-tabs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+  #admin-tabs .tab{padding:9px 4px;text-align:center;white-space:nowrap}
   .tab{flex-shrink:0;border:none;background:#e7e9f3;color:var(--text);padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px}
   .tab.active{background:var(--primary);color:#fff}
   .list{display:flex;flex-direction:column;gap:10px}
@@ -487,6 +490,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
         <button class="tab" data-tab="employees">👥 พนักงาน</button>
         <button class="tab" data-tab="logs">📋 รายงาน</button>
         <button class="tab" data-tab="payroll">💰 ค่าแรง</button>
+        <button class="tab" data-tab="system">⚙️ ตั้งค่าระบบ</button>
       </div>
 
       <div class="tab-panel" id="tab-locations">
@@ -494,11 +498,30 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
         <div class="list" id="location-list"></div>
       </div>
 
+      <!-- ค่าตั้งแบ่งเป็นกลุ่มตาม SETTING_GROUPS — ปุ่มบันทึกปุ่มใดก็บันทึกทุกช่องพร้อมกัน -->
       <div class="tab-panel hidden" id="tab-settings">
         <div class="card">
-          <h3 style="margin-top:0">ตั้งค่าเวลางานและเกณฑ์</h3>
-          <form id="settings-form"></form>
-          <button class="btn primary block" id="btn-save-settings">💾 บันทึกการตั้งค่า</button>
+          <h3 style="margin-top:0">เวลางานและ OT</h3>
+          <form class="settings-form" id="settings-form-work"></form>
+          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+        </div>
+      </div>
+
+      <div class="tab-panel hidden" id="tab-system">
+        <div class="card">
+          <h3 style="margin-top:0">บริษัท ภาษา และสีของหน้าลงเวลา</h3>
+          <form class="settings-form" id="settings-form-look"></form>
+          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin-top:0">การสแกนใบหน้าและตำแหน่ง</h3>
+          <form class="settings-form" id="settings-form-scan"></form>
+          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h3 style="margin-top:0">ข้อมูลระบบ</h3>
+          <form class="settings-form" id="settings-form-data"></form>
+          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
         </div>
         <div class="card" style="margin-top:14px">
           <h3 style="margin-top:0">เปลี่ยน PIN ผู้ดูแล</h3>
@@ -557,7 +580,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '04.12-r25',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '05.12-r26',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -843,7 +866,7 @@ function bindUI() {
   $('#btn-admin-logout').addEventListener('click', adminLogout);
   $$('#admin-tabs .tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
   $('#btn-add-location').addEventListener('click', () => openLocationForm(null));
-  $('#btn-save-settings').addEventListener('click', saveSettings);
+  $$('.btn-save-settings').forEach(b => b.addEventListener('click', saveSettings));
   $('#btn-change-pin').addEventListener('click', changePin);
   $('#btn-add-employee').addEventListener('click', () => openEmployeeForm(null));
   $('#btn-load-logs').addEventListener('click', () => loadLogs($('#log-date').value));
@@ -2643,7 +2666,7 @@ async function adminLogin() {
     state.adminToken = res.token;
     try { sessionStorage.setItem(ADMIN_TOKEN_KEY, res.token); } catch (e) { }
     hideLoading();
-    if (res.isDefaultPin) toast('⚠️ คุณยังใช้ PIN เริ่มต้น กรุณาเปลี่ยนที่แท็บ "เวลางาน"', 'err', 6000);
+    if (res.isDefaultPin) toast('⚠️ คุณยังใช้ PIN เริ่มต้น กรุณาเปลี่ยนที่แท็บ "ตั้งค่าระบบ"', 'err', 6000);
     await loadAdmin();
   } catch (e) { hideLoading(); toast(e.message, 'err'); }
 }
@@ -2797,7 +2820,7 @@ const SETTING_LABELS = {
   EMPLOYEE_DB: 'ไฟล์ฐานข้อมูลพนักงาน (ลิงก์หรือ ID)', OT_RATE: 'อัตรา OT (เท่า)',
   COMPANY_NAME: 'ชื่อบริษัท', WORK_START: 'เวลาเข้างานมาตรฐาน', WORK_END: 'เวลาเลิกงานมาตรฐาน',
   LATE_GRACE_MIN: 'ผ่อนผันมาสาย (นาที)', DAY_TOLERANCE_MIN: 'ผ่อนผันตอนนับวันทำงาน (นาที)', OT_MIN_MINUTES: 'OT ขั้นต่ำ (นาที)', OT_ROUND_MIN: 'ปัดเศษ OT (นาที)', OT_MAX_MINUTES: 'เพดาน OT ต่อวัน (นาที)', REGULAR_WORK_MIN: 'เวลาทำงานปกติต่อวัน (นาที)', DAY_CUTOFF: 'เวลาตัดรอบวันทำงาน',
-  FACE_MATCH_THRESHOLD: 'เกณฑ์ความเหมือนใบหน้า', MAX_GPS_ACCURACY_M: 'ความคลาดเคลื่อน GPS สูงสุด (ม.)',
+  FACE_MATCH_THRESHOLD: 'เกณฑ์ความเหมือนใบหน้า', FACE_MATCH_MARGIN: 'ระยะห่างกันจำผิดคน', MAX_GPS_ACCURACY_M: 'ความคลาดเคลื่อน GPS สูงสุด (ม.)',
   DEFAULT_RADIUS_M: 'รัศมีเริ่มต้น (ม.)', DUPLICATE_BLOCK_MIN: 'กันบันทึกซ้ำภายใน (นาที)',
   LIVENESS_ENABLED: 'ตรวจคนจริง (กะพริบตา/หันหน้า)', SAVE_PHOTO: 'บันทึกรูปถ่ายหลักฐาน', TIMEZONE: 'เขตเวลา',
   LANG_MAIN: 'ภาษาหลักของหน้าลงเวลา', LANG_SUB: 'ภาษารอง (ตัวเล็กใต้ภาษาหลัก / ปุ่มธงสลับภาษา)',
@@ -2819,8 +2842,19 @@ function langSelectHtml(id, value, allowNone) {
   return '<select id="' + id + '">' + opts.join('') + '</select>';
 }
 
+/* กลุ่มของค่าตั้ง (ค่าที่ไม่อยู่ในรายการ = กลุ่ม "ข้อมูลระบบ") */
+const SETTING_GROUPS = {
+  work: ['WORK_START', 'WORK_END', 'LATE_GRACE_MIN', 'REGULAR_WORK_MIN', 'DAY_TOLERANCE_MIN', 'DAY_CUTOFF', 'OT_MIN_MINUTES', 'OT_ROUND_MIN', 'OT_MAX_MINUTES', 'OT_RATE'],
+  look: ['COMPANY_NAME', 'LANG_MAIN', 'LANG_SUB', 'THEME'],
+  scan: ['FACE_MATCH_THRESHOLD', 'FACE_MATCH_MARGIN', 'LIVENESS_ENABLED', 'MAX_GPS_ACCURACY_M', 'DEFAULT_RADIUS_M', 'DUPLICATE_BLOCK_MIN', 'SAVE_PHOTO']
+};
+function settingGroup(key) {
+  return Object.keys(SETTING_GROUPS).find(g => SETTING_GROUPS[g].includes(key)) || 'data';
+}
+
 function renderSettings() {
-  $('#settings-form').innerHTML = state.adminData.settings.map(s => {
+  const html = { work: [], look: [], scan: [], data: [] };
+  state.adminData.settings.forEach(s => {
     const id = 'set-' + s.key;
     let input;
     if (s.type === 'time') input = `<input type="time" id="${id}" value="${esc(s.value)}">`;
@@ -2830,12 +2864,13 @@ function renderSettings() {
     else if (s.type === 'theme') input = themeSelectHtml(id, s.value);
     else if (s.type === 'float') input = `<input type="number" step="0.01" ${s.key === 'FACE_MATCH_THRESHOLD' ? 'min="0.3" max="0.7"' : 'min="0"'} id="${id}" value="${esc(s.value)}">`;
     else input = `<input id="${id}" value="${esc(s.value)}">`;
-    return `<div class="field" data-key="${esc(s.key)}"><label for="${id}">${esc(SETTING_LABELS[s.key] || s.key)}</label>${input}<div class="desc">${esc(s.description)}</div></div>`;
-  }).join('');
+    html[settingGroup(s.key)].push(`<div class="field" data-key="${esc(s.key)}"><label for="${id}">${esc(SETTING_LABELS[s.key] || s.key)}</label>${input}<div class="desc">${esc(s.description)}</div></div>`);
+  });
+  Object.keys(html).forEach(g => { $('#settings-form-' + g).innerHTML = html[g].join('') || '<p class="small muted">ไม่มีค่าตั้งในกลุ่มนี้</p>'; });
 }
 
 async function saveSettings() {
-  const items = $$('#settings-form .field').map(f => ({ key: f.dataset.key, value: $('input,select', f).value }));
+  const items = $$('.settings-form .field').map(f => ({ key: f.dataset.key, value: $('input,select', f).value }));
   const lm = items.find(i => i.key === 'LANG_MAIN'), ls = items.find(i => i.key === 'LANG_SUB');
   if (lm && ls && ls.value && ls.value === lm.value) return toast('ภาษารองต้องไม่ซ้ำกับภาษาหลัก (หรือเลือก "ไม่มีภาษารอง")', 'err');
   showLoading('กำลังบันทึกการตั้งค่า...');
