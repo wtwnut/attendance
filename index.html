@@ -15,7 +15,10 @@
 <style>
   :root{
     --bg:#f2f4fa; --card:#fff; --text:#1c2333; --muted:#6b7385; --border:#e5e8f1;
-    --primary:#1f3864; --primary-2:#2f5597; --green:#16a34a; --red:#dc2626; --amber:#d97706; --violet:#7c3aed; --blue:#2563eb;
+    /* ธีมสีของบริษัท (r25) ค่าตั้งต้น = กรมท่า • หน้าเว็บเปลี่ยนค่าเหล่านี้ตาม THEME ที่ตั้งในหน้าแอดมิน (ดู applyTheme) */
+    --th:#1f3864; --th-2:#2a4b88; --th-4:#2f5597; --th-soft:#d9e1f2; --th-bg:#f3f5fa; --th-rgb:31,56,100;
+    --th-pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cpath%20fill%3D%22%2324427a%22%20d%3D%22M0%20300L180%200h90L90%20300z%22/%3E%3Cpath%20fill%3D%22%232a4b88%22%20d%3D%22M220%20300L400%2040v120L320%20300z%22/%3E%3Cpath%20fill%3D%22%231b315c%22%20d%3D%22M300%200h100v60z%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%232f5597%22%20stroke-width%3D%2210%22/%3E%3C/svg%3E");
+    --primary:var(--th); --primary-2:var(--th-4); --green:#16a34a; --red:#dc2626; --amber:#d97706; --violet:#7c3aed; --blue:#2563eb;
     --radius:18px; --shadow:0 6px 24px rgba(30,41,80,.08);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -40,7 +43,7 @@
   .icon-btn.dark{background:#eef0f7;color:var(--text)}
   .home-main{margin-top:-48px}
   .loc-card{display:flex;gap:12px;align-items:center}
-  .loc-icon{width:46px;height:46px;border-radius:14px;background:#d9e1f2;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .loc-icon{width:46px;height:46px;border-radius:14px;background:var(--th-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
   .loc-card.ok .loc-icon{background:#dcfce7} .loc-card.bad .loc-icon{background:#fee2e2}
   .loc-body{flex:1;min-width:0}
   .loc-title{font-weight:600}
@@ -97,7 +100,7 @@
   .scan-instruction{text-align:center;font-size:20px;font-weight:600;padding:8px 20px;min-height:66px}
   .scan-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 16px}
   .step{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.75)}
-  .step.current{background:#1f3864;color:#fff}
+  .step.current{background:var(--th);color:#fff}
   .step.done{background:#16a34a;color:#fff}
   .scan-meta{text-align:center;font-size:13px;opacity:.7;padding:12px 16px calc(20px + env(safe-area-inset-bottom))}
 
@@ -251,42 +254,49 @@ html body #view-home .action-btn .a-label{display:block}
 html body #view-scan .scan-instruction{display:block;text-align:center}
 html body #view-scan .scan-instruction .small{display:block;font-weight:400;opacity:.75}
 html body #view-scan .scan-instruction .ins-emo{display:block;font-size:max(26px,calc(var(--u)*4.2));line-height:1.15;margin-bottom:calc(var(--u)*.3)}
-html body #view-scan .scan-instruction .ins-th{display:block}
-html body #view-scan .scan-instruction .ins-mm{display:block;font-family:'Noto Sans Myanmar','Myanmar Text','Padauk',sans-serif;font-weight:600;font-size:max(14px,calc(var(--u)*2.1));line-height:1.6;color:#fde68a;margin-top:calc(var(--u)*.2)}
+html body #view-scan .scan-instruction .ins-main{display:block}
+/* ภาษารอง (r25): ฟอนต์ตามภาษา มาจากกฎ [lang=..] ด้านล่าง */
+html body #view-scan .scan-instruction .ins-alt{display:block;font-weight:600;font-size:max(14px,calc(var(--u)*2.1));line-height:1.6;color:#fde68a;margin-top:calc(var(--u)*.2)}
 
-html body{background:#f3f5fa}
-html body #view-home .hero{background:#1f3864 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cpath%20fill%3D%22%2324427a%22%20d%3D%22M0%20300L180%200h90L90%20300z%22/%3E%3Cpath%20fill%3D%22%232a4b88%22%20d%3D%22M220%20300L400%2040v120L320%20300z%22/%3E%3Cpath%20fill%3D%22%231b315c%22%20d%3D%22M300%200h100v60z%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%232f5597%22%20stroke-width%3D%2210%22/%3E%3C/svg%3E") center/cover no-repeat;color:#fff}
+html body{background:var(--th-bg)}
+html body #view-home .hero{background:var(--th) var(--th-pat) center/cover no-repeat;color:#fff}
 html body #view-home .clock{font-weight:700}
 html body #view-home .icon-btn{background:rgba(255,255,255,.14);color:#fff}
-html body .card{border:1px solid #e2e7f1;box-shadow:0 6px 20px rgba(31,56,100,.08)}
-html body #view-home .loc-icon{background:#d9e1f2;color:#1f3864}
+html body .card{border:1px solid #e2e7f1;box-shadow:0 6px 20px rgba(var(--th-rgb),.08)}
+html body #view-home .loc-icon{background:var(--th-soft);color:var(--th)}
 html body #view-home .loc-card.ok .loc-icon{background:#dcfce7;color:#15803d}
 html body #view-home .loc-card.ok .loc-title{color:#15803d}
 html body #view-home .action-btn{box-shadow:none;border-radius:20px}
-html body #view-home .t-CLOCK_IN{background:#1f3864;color:#fff}
-html body #view-home .t-CLOCK_OUT{background:#fff;color:#1f3864;border:2px solid #1f3864}
+html body #view-home .t-CLOCK_IN{background:var(--th);color:#fff}
+html body #view-home .t-CLOCK_OUT{background:#fff;color:var(--th);border:2px solid var(--th)}
 /* สีปุ่มตามความหมายสากล: เข้างาน = เขียว (เข้า/เริ่ม) • เลิกงาน = แดง (ออก/หยุด) ดูจากสีอย่างเดียวก็แยกได้ */
 html body #view-home .t-CLOCK_IN .a-icon{background:#16a34a;color:#fff;box-shadow:0 0 0 calc(var(--u)*1) rgba(22,163,74,.25)}
 html body #view-home .t-CLOCK_OUT .a-icon{background:#dc2626;color:#fff;box-shadow:0 0 0 calc(var(--u)*1) rgba(220,38,38,.18)}
-html body #view-home .action-btn .a-mm{display:block;font-family:'Noto Sans Myanmar','Myanmar Text','Padauk',sans-serif;font-weight:600;font-size:max(14px,calc(var(--u)*2.2));line-height:1.5;margin-top:calc(var(--u)*.2)}
-html body #view-home .t-CLOCK_IN .a-mm{color:#86efac}
-html body #view-home .t-CLOCK_OUT .a-mm{color:#dc2626}
-html body .scan-view{background:#1f3864 url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Cpath%20fill%3D%22%2324427a%22%20d%3D%22M0%20300L180%200h90L90%20300z%22/%3E%3Cpath%20fill%3D%22%232a4b88%22%20d%3D%22M220%20300L400%2040v120L320%20300z%22/%3E%3Cpath%20fill%3D%22%231b315c%22%20d%3D%22M300%200h100v60z%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%232f5597%22%20stroke-width%3D%2210%22/%3E%3C/svg%3E") center/cover no-repeat}
-html body .cam-frame{background:#2a4b88}
+html body #view-home .action-btn .a-alt{display:block;font-weight:600;font-size:max(14px,calc(var(--u)*2.2));line-height:1.5;margin-top:calc(var(--u)*.2)}
+html body #view-home .t-CLOCK_IN .a-alt{color:rgba(255,255,255,.9)}
+html body #view-home .t-CLOCK_OUT .a-alt{color:#dc2626}
+html body #view-home .action-btn .a-alt:empty{display:none}
+/* ฟอนต์ตามภาษา (r25) — ใช้กับภาษารอง และทั้งหน้าเมื่อเลือกภาษานั้นเป็นภาษาที่แสดง */
+[lang="my"]{font-family:'Noto Sans Myanmar','Myanmar Text','Padauk',sans-serif}
+[lang="km"]{font-family:'Noto Sans Khmer','Khmer OS','Khmer UI',sans-serif}
+[lang="lo"]{font-family:'Noto Sans Lao','Phetsarath OT','Lao UI',sans-serif}
+[lang="th"],[lang="en"]{font-family:'Noto Sans Thai',system-ui,sans-serif}
+html body .scan-view{background:var(--th) var(--th-pat) center/cover no-repeat}
+html body .cam-frame{background:var(--th-2)}
 /* กรอบวงรีรอบหน้า: แดง = ยังไม่พร้อม / เขียว = พร้อมถ่าย / ฟ้ากะพริบ = กำลังตรวจ-บันทึก */
 html body .cam-ring.warn{border-color:#ef4444;box-shadow:0 0 0 6px rgba(239,68,68,.25)}
 html body .cam-ring.ok{border-color:#22c55e;box-shadow:0 0 0 6px rgba(34,197,94,.3),inset 0 0 30px rgba(34,197,94,.35)}
 html body .cam-ring.busy{border-color:#3b82f6;animation:ringBlink .7s ease-in-out infinite}
 @keyframes ringBlink{0%,100%{border-color:#3b82f6;box-shadow:0 0 0 6px rgba(59,130,246,.35)}50%{border-color:rgba(59,130,246,.25);box-shadow:0 0 0 2px rgba(59,130,246,.08)}}
-html body .step{background:rgba(255,255,255,.14);color:#d9e1f2}
-html body .step.current{background:#f59e0b;color:#1f3864}
-html body .step.done{background:#d9e1f2;color:#1f3864}
-html body #view-result{background:#f3f5fa}
-html body #view-result .result-icon{background:#d9e1f2;color:#1f3864}
-html body #view-result .btn.primary{background:#1f3864}
+html body .step{background:rgba(255,255,255,.14);color:var(--th-soft)}
+html body .step.current{background:#f59e0b;color:var(--th)}
+html body .step.done{background:var(--th-soft);color:var(--th)}
+html body #view-result{background:var(--th-bg)}
+html body #view-result .result-icon{background:var(--th-soft);color:var(--th)}
+html body #view-result .btn.primary{background:var(--th)}
 
   /* ---- ปุ่มเข้างาน/เลิกงาน แบบไทล์คู่ ยืดเต็มช่อง (ปรับตามสัดส่วนจอเอง) ---- */
-  #view-home{--in:#1f3864;--inFg:#ffffff;--out:#ffffff;--outFg:#1f3864;--outBd:#1f3864;--acc:#f59e0b;--soft:#d9e1f2;--ink:#1f3864;--muted:#5b6b8c;--card:#ffffff;--outPill:#d9e1f2;--outPillFg:#1f3864}
+  #view-home{--in:var(--th);--inFg:#ffffff;--out:#ffffff;--outFg:var(--th);--outBd:var(--th);--acc:#f59e0b;--soft:var(--th-soft);--ink:var(--th);--muted:#5b6b8c;--card:#ffffff;--outPill:var(--th-soft);--outPillFg:var(--th)}
   #view-home .action-btn .a-time{display:none}
 html body #view-home .action-btn{box-shadow:none}
 html body #view-home .action-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto;align-content:center;gap:calc(var(--u)*2)}
@@ -338,10 +348,11 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   #view-home .action-btn{min-height:0;overflow:hidden}
   #view-home .lang-btn{flex-direction:column;gap:2px;padding:0}
   #view-home .lang-btn svg{width:74%;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
-  html[data-lang="my"] #view-home .action-btn .a-mm{display:none}
   html[data-lang="my"] body{font-family:'Noto Sans Myanmar','Noto Sans Thai',system-ui,sans-serif}
-  html[data-lang="my"] #view-scan .scan-instruction .ins-mm.main{color:#fff;font-size:max(17px,calc(var(--u)*2.6));line-height:1.6;margin-top:0}
-  html[data-lang="my"] #view-scan .scan-instruction .ins-th.sub{font-size:max(13px,calc(var(--u)*1.8));font-weight:500;opacity:.75;margin-top:calc(var(--u)*.2)}
+  html[data-lang="km"] body{font-family:'Noto Sans Khmer','Khmer OS','Noto Sans Thai',system-ui,sans-serif}
+  html[data-lang="lo"] body{font-family:'Noto Sans Lao','Phetsarath OT','Noto Sans Thai',system-ui,sans-serif}
+  /* อักษรพม่าตัวเล็กอ่านยาก: เมื่อแสดงภาษาพม่าเป็นภาษาหลัก ให้บรรทัดหลักใหญ่ขึ้น */
+  html[data-lang="my"] #view-scan .scan-instruction .ins-main{color:#fff;font-size:max(17px,calc(var(--u)*2.6));line-height:1.6;margin-top:0}
 
   /* ข้อความ GPS ไม่ให้หน่วยหล่นบรรทัด */
   #view-home .loc-detail .nw{white-space:nowrap}
@@ -365,7 +376,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <div class="hero-btns">
         <button class="icon-btn svg-ic" id="btn-admin" aria-label="ผู้ดูแลระบบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/><circle cx="12" cy="12" r="6.5"/></svg></button>
         <!-- ปุ่มเปลี่ยนภาษา: แสดงธงของภาษาที่จะเปลี่ยนไป -->
-        <button class="icon-btn lang-btn" id="btn-lang" aria-label="ဗမာဘာသာ (Myanmar)"></button>
+        <button class="icon-btn lang-btn" id="btn-lang" aria-label="" style="display:none"></button>
       </div>
     </div>
     <div class="clock" id="clock-time" data-noi18n>--:--:--</div>
@@ -389,8 +400,8 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
 
     <h3 class="section-title">เลือกประเภทการลงเวลา</h3>
     <div class="action-grid">
-      <button class="action-btn t-CLOCK_IN" data-type="CLOCK_IN"><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg></span><span class="a-text"><span class="a-label">เข้างาน</span><span class="a-sub">Clock-in</span><span class="a-mm" lang="my">အလုပ်ဝင်</span><span class="a-time" id="time-in"></span></span></button>
-      <button class="action-btn t-CLOCK_OUT" data-type="CLOCK_OUT"><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M16 16l4-4-4-4"/><path d="M20 12H10"/></svg></span><span class="a-text"><span class="a-label">เลิกงาน</span><span class="a-sub">Clock-out</span><span class="a-mm" lang="my">အလုပ်ဆင်း</span><span class="a-time" id="time-out"></span></span></button>
+      <button class="action-btn t-CLOCK_IN" data-type="CLOCK_IN"><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg></span><span class="a-text"><span class="a-label">เข้างาน</span><span class="a-alt" data-noi18n data-th="เข้างาน"></span><span class="a-time" id="time-in"></span></span></button>
+      <button class="action-btn t-CLOCK_OUT" data-type="CLOCK_OUT"><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M16 16l4-4-4-4"/><path d="M20 12H10"/></svg></span><span class="a-text"><span class="a-label">เลิกงาน</span><span class="a-alt" data-noi18n data-th="เลิกงาน"></span><span class="a-time" id="time-out"></span></span></button>
     </div>
     <p class="hint">ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา<br>เข้า-ออกได้หลายรอบ • เกิน 8 ชม./วัน (หักพัก) คิด OT อัตโนมัติ <span id="app-ver" style="opacity:.55;white-space:nowrap"></span></p>
   </main>
@@ -546,7 +557,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '04.12-r24',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '04.12-r25',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -713,7 +724,7 @@ const TYPES = {
 };
 
 const state = {
-  init: null, serverOffset: 0, lang: 'th', langRestore: null,
+  init: null, serverOffset: 0, lang: 'th', langRestore: null, langMain: 'th', langSub: '',
   pos: null, gpsError: null, gpsWatch: null,
   modelsPromise: null, stream: null, scan: null,
   adminToken: null, adminData: null, prevView: 'home', resultTimer: null
@@ -796,6 +807,7 @@ document.addEventListener('DOMContentLoaded', boot);
 
 async function boot() {
   bindUI();
+  initTheme();
   initLang();
   startClock();
   // รหัสบริษัท (?c=) ต้องรู้ก่อนเรียกเซิร์ฟเวอร์ — รหัสผิดให้หยุดที่กล่องแจ้งเตือน ไม่ขอ GPS ไม่เรียกเซิร์ฟเวอร์
@@ -804,6 +816,8 @@ async function boot() {
   try {
     const d = await api('init');
     state.init = d;
+    applyLangConfig.apply(null, langPairFromInit(d));   // ภาษาหลัก/รองของบริษัท (r25)
+    applyTheme(themeFromInit(d));                       // ธีมสีของบริษัท (r25)
     state.serverOffset = d.serverTime - Date.now();
     $('#company-name').textContent = d.companyName || 'ระบบลงเวลาทำงาน';
     document.title = 'ลงเวลา | ' + (d.companyName || '');
@@ -844,6 +858,8 @@ function bindUI() {
 function showView(name) {
   // ออกจากหน้าผลลัพธ์ ➜ คืนภาษาที่เครื่องเลือกไว้ (ถ้าเพิ่งสลับเป็นภาษาของพนักงานชั่วคราว)
   if (name !== 'result' && state.langRestore) { const l = state.langRestore; state.langRestore = null; setLang(l, true); }
+  // ออกจากหน้าแอดมิน ➜ คืนธีมที่บันทึกไว้ (เผื่อแอดมินเลือกดูตัวอย่างสีแล้วไม่ได้กดบันทึก)
+  if (name !== 'admin' && document.documentElement.dataset.theme) initTheme();
   $$('.view').forEach(v => v.classList.remove('active'));
   $('#view-' + name).classList.add('active');
   window.scrollTo(0, 0);
@@ -857,7 +873,7 @@ function startClock() {
   const tick = () => {
     const d = nowServer();
     $('#clock-time').textContent = d.toLocaleTimeString('th-TH', { hour12: false, timeZone: CONFIG.TZ });
-    $('#clock-date').textContent = d.toLocaleDateString(state.lang === 'my' ? MY_LOCALE : 'th-TH',
+    $('#clock-date').textContent = d.toLocaleDateString(state.lang === 'my' ? MY_LOCALE : (LANGS[state.lang] || LANGS.th).locale,
       { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: CONFIG.TZ });
   };
   window.tickClock = tick;
@@ -1235,85 +1251,84 @@ function renderSteps() {
   $('#scan-steps').innerHTML = steps.map(x => '<span class="step ' + x.st + '">' + esc(x.label) + '</span>').join('');
 }
 
+/* LANG-BEGIN (ชุดทดสอบดึงโค้ดช่วงนี้ไปรัน อย่าลบบรรทัดนี้) */
+/* =====================================================================
+ * ภาษาของหน้าพนักงาน (หน้าแรก / สแกน / ผลลัพธ์ / แจ้งเตือน) — r25
+ *   - แต่ละบริษัทตั้ง "ภาษาหลัก" + "ภาษารอง" เองได้ที่หน้า Admin > ตั้งค่า (LANG_MAIN / LANG_SUB ในแท็บ Work_Settings)
+ *       ภาษาหลัก = ตัวใหญ่ • ภาษารอง = ตัวเล็กใต้ปุ่มเข้างาน/เลิกงาน และใต้คำแนะนำตอนสแกน
+ *       ปุ่มธงสลับไปมาระหว่าง 2 ภาษานี้ • ไม่มีภาษารอง = แสดงภาษาเดียว และซ่อนปุ่มธง
+ *   - ข้อความต้นฉบับบนหน้าจอเป็นภาษาไทยเสมอ ภาษาอื่นแปลอัตโนมัติจากตาราง *_RULES
+ *       ข้อความที่ไม่มีในตาราง จะยังเป็นภาษาไทย (ไม่หาย) — เพิ่มคำแปลได้ที่ตาราง
+ *   - หน้า Admin คงเป็นภาษาไทย
+ *   - วิธีเปิดภาษาใหม่ (เขมร km / ลาว lo วางโครงไว้แล้ว แต่ยังไม่มีคำแปล จึงยังเลือกไม่ได้)
+ *       1) ใส่คำแปลใน KM_RULES / LO_RULES ให้ครบทุกแถวเหมือน MY_RULES และคอลัมน์ที่ 5 (km) / 6 (lo) ของ SCAN_HINTS
+ *       2) เปลี่ยน ready เป็น true ใน LANGS ด้านล่าง
+ *       3) เพิ่มรหัสภาษาใน ATT_LANGS ของ Code.gs แล้ว deploy
+ *       ชุดทดสอบ (ตั้งค่าลูกค้าใหม่/test/run-tests.mjs) ตรวจว่าภาษาที่ ready มีคำแปลครบทุกแถว
+ * ===================================================================*/
+const LANGS = {
+  th: { label: 'ไทย', native: 'ภาษาไทย', locale: 'th-TH', ready: true },
+  en: { label: 'อังกฤษ', native: 'English', locale: 'en-GB', ready: true },
+  my: { label: 'พม่า', native: 'ဗမာဘာသာ (Myanmar)', locale: 'my-MM', ready: true },
+  km: { label: 'เขมร (กัมพูชา)', native: 'ភាសាខ្មែរ (Khmer)', locale: 'km-KH', ready: false },
+  lo: { label: 'ลาว', native: 'ພາສາລາວ (Lao)', locale: 'lo-LA', ready: false }
+};
+const langReady = (l) => !!(LANGS[l] && LANGS[l].ready);
+
+/** ค่าภาษาหลัก/รองที่บริษัทตั้ง → [หลัก, รอง] ที่ใช้ได้จริง (รอง '' = ไม่มีภาษารอง) */
+function normLangPair(main, sub) {
+  const m = langReady(main) ? main : 'th';
+  const s = langReady(sub) && sub !== m ? sub : '';
+  return [m, s];
+}
+
 /* ---------------------------------------------------------------------
- * คำแนะนำตอนสแกน: แสดง อีโมจิ + ภาษาไทย + ภาษาพม่า อัตโนมัติ
+ * คำแนะนำตอนสแกน: [ภาษาไทย (ขึ้นต้นตรงกัน), อีโมจิ, พม่า, อังกฤษ, (เขมร), (ลาว)]
  * จับคู่จากข้อความภาษาไทยที่ขึ้นต้นตรงกัน (เรียงคำยาวไว้ก่อน)
  * ต้องการแก้คำแปล / อีโมจิ แก้ที่ตารางนี้ที่เดียว
  * -------------------------------------------------------------------*/
 const SCAN_HINTS = [
-  ['กำลังเปิดกล้อง',                '📷', 'ကင်မရာ ဖွင့်နေသည်... ခဏစောင့်ပါ'],
-  ['กำลังเตรียมระบบ',               '⏳', 'ခဏစောင့်ပါ...'],
-  ['ไม่พบใบหน้า',                   '🔍', 'မျက်နှာ မတွေ့ပါ — ကင်မရာကို ကြည့်ပါ'],
-  ['พบมากกว่า 1 ใบหน้า',            '👥', 'တစ်ယောက်ချင်း စကင်ဖတ်ပါ'],
-  ['ขยับเข้าใกล้กล้อง',              '🤳', 'ကင်မရာနှင့် နီးနီးကပ်ပါ'],
-  ['ถอยห่างจากกล้อง',               '↩️', 'ကင်မရာမှ နည်းနည်း ဝေးဝေးနေပါ'],
-  ['จัดใบหน้าให้อยู่กลางกรอบ',        '🎯', 'မျက်နှာကို ဘောင်အလယ်မှာ ထားပါ'],
-  ['พบใบหน้าแล้ว',                  '✋', 'မျက်နှာ တွေ့ပြီ — မလှုပ်ပါနှင့်'],
-  ['หันหน้าไปทาง ซ้าย',              '⬅️', 'ဘယ်ဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ'],
-  ['หันหน้าไปทาง ขวา',              '➡️', 'ညာဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ'],
-  ['หันหน้าไปด้านซ้ายหรือขวา',        '↔️', 'ခေါင်းကို ဘယ် (သို့) ညာ နည်းနည်း လှည့်ပါ'],
-  ['หันหน้าตรงเข้ากล้อง',            '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ'],
-  ['ดีมาก! หันกลับมามองตรง',         '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ'],
-  ['ดีมาก! กลับมามองตรง',           '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ'],
-  ['ดีมาก! หุบปาก',                 '👍', 'ကောင်းပါတယ်! ပါးစပ် ပိတ်ပါ'],
-  ['หุบปากตามปกติ',                 '🤐', 'ပါးစပ်ကို ပုံမှန် ပိတ်ထားပါ'],
-  ['ดีมาก! ลืมตา',                  '👍', 'ကောင်းပါတယ်! မျက်လုံး ဖွင့်ပါ'],
-  ['เงยหน้าขึ้น หรือก้มหน้าลง',       '↕️', 'ခေါင်းကို မော့ (သို့) ငုံ့ ပါ'],
-  ['เงยหน้าขึ้นเล็กน้อย',            '⬆️', 'ခေါင်းကို နည်းနည်း မော့ပါ'],
-  ['ก้มหน้าลงเล็กน้อย',              '⬇️', 'ခေါင်းကို နည်းနည်း ငုံ့ပါ'],
-  ['อ้าปาก',                       '👄', 'ပါးစပ်ကို ကျယ်ကျယ် ဟပါ'],
-  ['ลืมตามองกล้อง',                 '👁️', 'မျက်လုံးဖွင့်ပြီး ကင်မရာကို ကြည့်ပါ'],
-  ['ลืมตาตามปกติ',                  '👁️', 'မျက်လုံးကို ပုံမှန် ဖွင့်ထားပါ'],
-  ['หลับตา',                       '😌', 'မျက်လုံးမှိတ်ပြီး ပြန်ဖွင့်ပါ'],
-  ['กะพริบตา',                     '😉', 'မျက်တောင် ၁-၂ ကြိမ် ခတ်ပါ'],
-  ['ตรวจการกะพริบตาไม่สำเร็จ',       '🔄', 'ခေါင်းလှည့်ခြင်းဖြင့် စစ်ဆေးပါမည်'],
-  ['มองตรงเข้ากล้อง',               '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ'],
-  ['ค้างไว้... กำลังยืนยันตัวตน',      '⏳', 'မလှုပ်ပါနှင့် — စစ်ဆေးနေသည်'],
-  ['ค้างไว้ มองกล้อง ลืมตา',          '✋', 'မလှုပ်ပါနှင့် — ကင်မရာကို ကြည့်ပြီး မျက်လုံး ဖွင့်ထားပါ'],
-  ['ภาพไม่ชัด',                     '📱', 'ဓာတ်ပုံ မကြည်ပါ — ဖုန်းကို ငြိမ်ငြိမ် ကိုင်ပြီး မလှုပ်ပါနှင့်'],
-  ['พร้อมแล้ว',                     '📸', 'အသင့်ဖြစ်ပြီ — ဓာတ်ပုံရိုက် ခလုတ်ကို နှိပ်ပါ'],
-  ['มองกล้องตรงๆ แล้วรอให้ปุ่ม',      '⚪', 'ကင်မရာကို ကြည့်ပြီး ခလုတ် အဖြူရောင် ဖြစ်သည်အထိ စောင့်ပါ'],
-  ['ถ่ายครบ',                      '✅', 'ဓာတ်ပုံ ပြည့်ပြီ — စစ်ပြီး သိမ်းပါ'],
-  ['กำลังตรวจภาพ',                  '⏳', 'စစ်ဆေးနေသည်... ခဏစောင့်ပါ'],
-  ['กำลังบันทึก',                   '⏳', 'သိမ်းဆည်းနေသည်... ခဏစောင့်ပါ']
+  ['กำลังเปิดกล้อง',                '📷', 'ကင်မရာ ဖွင့်နေသည်... ခဏစောင့်ပါ', 'Opening camera... please wait'],
+  ['กำลังเตรียมระบบ',               '⏳', 'ခဏစောင့်ပါ...', 'Please wait...'],
+  ['ไม่พบใบหน้า',                   '🔍', 'မျက်နှာ မတွေ့ပါ — ကင်မရာကို ကြည့်ပါ', 'No face found — look at the camera'],
+  ['พบมากกว่า 1 ใบหน้า',            '👥', 'တစ်ယောက်ချင်း စကင်ဖတ်ပါ', 'One person at a time, please'],
+  ['ขยับเข้าใกล้กล้อง',              '🤳', 'ကင်မရာနှင့် နီးနီးကပ်ပါ', 'Move closer to the camera'],
+  ['ถอยห่างจากกล้อง',               '↩️', 'ကင်မရာမှ နည်းနည်း ဝေးဝေးနေပါ', 'Move a little away from the camera'],
+  ['จัดใบหน้าให้อยู่กลางกรอบ',        '🎯', 'မျက်နှာကို ဘောင်အလယ်မှာ ထားပါ', 'Put your face in the middle of the frame'],
+  ['พบใบหน้าแล้ว',                  '✋', 'မျက်နှာ တွေ့ပြီ — မလှုပ်ပါနှင့်', 'Face found — hold still'],
+  ['หันหน้าไปทาง ซ้าย',              '⬅️', 'ဘယ်ဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ', 'Slowly turn your head to the left'],
+  ['หันหน้าไปทาง ขวา',              '➡️', 'ညာဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ', 'Slowly turn your head to the right'],
+  ['หันหน้าไปด้านซ้ายหรือขวา',        '↔️', 'ခေါင်းကို ဘယ် (သို့) ညာ နည်းနည်း လှည့်ပါ', 'Turn your head a little to the left or right'],
+  ['หันหน้าตรงเข้ากล้อง',            '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ', 'Look straight at the camera'],
+  ['ดีมาก! หันกลับมามองตรง',         '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ', 'Great! Look back at the camera'],
+  ['ดีมาก! กลับมามองตรง',           '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ', 'Great! Look back at the camera'],
+  ['ดีมาก! หุบปาก',                 '👍', 'ကောင်းပါတယ်! ပါးစပ် ပိတ်ပါ', 'Great! Close your mouth'],
+  ['หุบปากตามปกติ',                 '🤐', 'ပါးစပ်ကို ပုံမှန် ပိတ်ထားပါ', 'Keep your mouth closed'],
+  ['ดีมาก! ลืมตา',                  '👍', 'ကောင်းပါတယ်! မျက်လုံး ဖွင့်ပါ', 'Great! Open your eyes'],
+  ['เงยหน้าขึ้น หรือก้มหน้าลง',       '↕️', 'ခေါင်းကို မော့ (သို့) ငုံ့ ပါ', 'Tilt your head up or down'],
+  ['เงยหน้าขึ้นเล็กน้อย',            '⬆️', 'ခေါင်းကို နည်းနည်း မော့ပါ', 'Tilt your head up a little'],
+  ['ก้มหน้าลงเล็กน้อย',              '⬇️', 'ခေါင်းကို နည်းနည်း ငုံ့ပါ', 'Tilt your head down a little'],
+  ['อ้าปาก',                       '👄', 'ပါးစပ်ကို ကျယ်ကျယ် ဟပါ', 'Open your mouth wide'],
+  ['ลืมตามองกล้อง',                 '👁️', 'မျက်လုံးဖွင့်ပြီး ကင်မရာကို ကြည့်ပါ', 'Open your eyes and look at the camera'],
+  ['ลืมตาตามปกติ',                  '👁️', 'မျက်လုံးကို ပုံမှန် ဖွင့်ထားပါ', 'Keep your eyes open'],
+  ['หลับตา',                       '😌', 'မျက်လုံးမှိတ်ပြီး ပြန်ဖွင့်ပါ', 'Close your eyes, then open them'],
+  ['กะพริบตา',                     '😉', 'မျက်တောင် ၁-၂ ကြိမ် ခတ်ပါ', 'Blink 1-2 times'],
+  ['ตรวจการกะพริบตาไม่สำเร็จ',       '🔄', 'ခေါင်းလှည့်ခြင်းဖြင့် စစ်ဆေးပါမည်', 'Switching to a head-turn check'],
+  ['มองตรงเข้ากล้อง',               '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ', 'Look straight at the camera'],
+  ['ค้างไว้... กำลังยืนยันตัวตน',      '⏳', 'မလှုပ်ပါနှင့် — စစ်ဆေးနေသည်', 'Hold still — verifying'],
+  ['ค้างไว้ มองกล้อง ลืมตา',          '✋', 'မလှုပ်ပါနှင့် — ကင်မရာကို ကြည့်ပြီး မျက်လုံး ဖွင့်ထားပါ', 'Hold still — look at the camera with your eyes open'],
+  ['ภาพไม่ชัด',                     '📱', 'ဓာတ်ပုံ မကြည်ပါ — ဖုန်းကို ငြိမ်ငြိမ် ကိုင်ပြီး မလှုပ်ပါနှင့်', 'Photo is blurry — hold the phone steady and still'],
+  ['พร้อมแล้ว',                     '📸', 'အသင့်ဖြစ်ပြီ — ဓာတ်ပုံရိုက် ခလုတ်ကို နှိပ်ပါ', 'Ready — tap the shutter button'],
+  ['มองกล้องตรงๆ แล้วรอให้ปุ่ม',      '⚪', 'ကင်မရာကို ကြည့်ပြီး ခလုတ် အဖြူရောင် ဖြစ်သည်အထိ စောင့်ပါ', 'Look at the camera and wait for the button to turn white'],
+  ['ถ่ายครบ',                      '✅', 'ဓာတ်ပုံ ပြည့်ပြီ — စစ်ပြီး သိမ်းပါ', 'All photos taken — check and save'],
+  ['กำลังตรวจภาพ',                  '⏳', 'စစ်ဆေးနေသည်... ခဏစောင့်ပါ', 'Checking... please wait'],
+  ['กำลังบันทึก',                   '⏳', 'သိမ်းဆည်းနေသည်... ခဏစောင့်ပါ', 'Saving... please wait']
 ].sort((a, b) => b[0].length - a[0].length);
 
 // อีโมจิ/ลูกศรที่ติดมากับข้อความเดิม (ตัดออก แล้วใช้อีโมจิจากตารางแทน ไม่ให้ซ้ำ)
 const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2190}-\u{21FF}\u{2600}-\u{27BF}\u{2B05}-\u{2B07}\u{FE0F}]/gu;
 
-function setInstruction(text, html) {
-  const el = $('#scan-instruction');
-  if (state.scan) state.scan.lastIns = [text, html];          // จำไว้ เผื่อสลับภาษาระหว่างสแกน
-  const src = html ? String(text) : esc(String(text));
-  const plain = src.replace(/<[^>]*>/g, '').replace(EMOJI_RE, '').replace(/\s+/g, ' ').trim();
-  const hit = SCAN_HINTS.find(x => plain.indexOf(x[0]) === 0);
-  if (!hit) { el.innerHTML = state.lang === 'my' ? myTrHtml(src) : src; return; }
-  // แยกบรรทัดหลัก กับบรรทัดเล็ก (เช่น นับถอยหลัง / ภาพที่ 1 จาก 3) ให้ภาษาพม่าอยู่ระหว่างกลาง
-  const k = src.search(/(<br>)?<span class="small"/);
-  const main = (k >= 0 ? src.slice(0, k) : src).replace(EMOJI_RE, '').trim();
-  const small = k >= 0 ? src.slice(k).replace(/^<br>/, '') : '';
-  if (state.lang === 'my') {
-    // โหมดพม่า: ภาษาพม่าเป็นบรรทัดหลัก ภาษาไทยเป็นบรรทัดรอง
-    el.innerHTML = '<span class="ins-emo">' + hit[1] + '</span><span class="ins-mm main" lang="my">' + hit[2] + '</span>' +
-      '<span class="ins-th sub">' + main + '</span>' + myTrHtml(small);
-    return;
-  }
-  el.innerHTML = '<span class="ins-emo">' + hit[1] + '</span><span class="ins-th">' + main + '</span>' +
-    '<span class="ins-mm" lang="my">' + hit[2] + '</span>' + small;
-}
-
-/** แปลข้อความภาษาไทยในชิ้น HTML (เฉพาะส่วนข้อความ ไม่แตะแท็ก) */
-function myTrHtml(html) {
-  return String(html).replace(/>([^<]+)</g, (a, t) => '>' + myTr(t) + '<').replace(/^([^<]+)/, t => myTr(t));
-}
-
-/* =====================================================================
- * สลับภาษา ไทย ⇄ พม่า (เฉพาะหน้าพนักงาน: หน้าแรก / สแกน / ผลลัพธ์ / แจ้งเตือน)
- *   - ค่าเริ่มต้น = ภาษาไทย (เหมือนเดิม) เลือกพม่าแล้วเครื่องนั้นจะจำไว้
- *   - วิธีทำงาน: แปลข้อความภาษาไทยบนหน้าจอเป็นพม่าอัตโนมัติจากตาราง MY_RULES
- *     ข้อความที่ไม่มีในตาราง จะยังเป็นภาษาไทย (ไม่หาย) — เพิ่มคำแปลได้ที่ตารางนี้
- *   - หน้า Admin คงเป็นภาษาไทย
- * ===================================================================*/
+/* ---------- ภาษาพม่า ---------- */
 const MY_MONTHS = { 'มกราคม': 'ဇန်နဝါရီ', 'กุมภาพันธ์': 'ဖေဖော်ဝါရီ', 'มีนาคม': 'မတ်', 'เมษายน': 'ဧပြီ',
   'พฤษภาคม': 'မေ', 'มิถุนายน': 'ဇွန်', 'กรกฎาคม': 'ဇူလိုင်', 'สิงหาคม': 'ဩဂုတ်', 'กันยายน': 'စက်တင်ဘာ',
   'ตุลาคม': 'အောက်တိုဘာ', 'พฤศจิกายน': 'နိုဝင်ဘာ', 'ธันวาคม': 'ဒီဇင်ဘာ' };
@@ -1359,6 +1374,7 @@ const MY_RULES = [
   [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 ဧရိယာပြင်ပ (' + m[1] + ' အနီး ' + myUnits(m[2]) + ') • ခွင့်ပြုထားသူသာ'],
   [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • ' + myUnits(m[2]) + ' ဝေး'],
   [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • မျက်လုံးဖွင့်ပြီး လင်းသောနေရာတွင် ကင်မရာကို ကြည့်ပါ'],
+  ['สแกนใบหน้า', 'မျက်နှာ စကင်ဖတ်'],   // หัวหน้าสแกน (r25 เพิ่ม — เดิมยังเป็นไทย)
   ['ตรวจจับใบหน้า', 'မျက်နှာ ရှာ'], ['กะพริบตา', 'မျက်တောင်ခတ်'], ['หันหน้า', 'ခေါင်းလှည့်'],
   ['ยืนยันตัวตน', 'အတည်ပြု'], ['อ้าปาก', 'ပါးစပ်ဟ'], ['หันซ้าย', 'ဘယ်လှည့်'], ['หันขวา', 'ညာလှည့်'],
   ['เงย/ก้มหน้า', 'မော့/ငုံ့'],
@@ -1442,8 +1458,151 @@ function myUnits(s) {
     .replace(/(\d+)m\b/g, '$1 မီတာ');
 }
 
-function myRule(s) {
-  for (const [pat, out] of MY_RULES) {
+/* ---------- ภาษาอังกฤษ (r25) — แถวเดียวกับ MY_RULES ทุกแถว ---------- */
+const EN_MONTHS = { 'มกราคม': 'January', 'กุมภาพันธ์': 'February', 'มีนาคม': 'March', 'เมษายน': 'April',
+  'พฤษภาคม': 'May', 'มิถุนายน': 'June', 'กรกฎาคม': 'July', 'สิงหาคม': 'August', 'กันยายน': 'September',
+  'ตุลาคม': 'October', 'พฤศจิกายน': 'November', 'ธันวาคม': 'December' };
+
+const EN_RULES = [
+  // ---------- หน้าแรก ----------
+  ['กำลังโหลด...', 'Loading...'],
+  ['ระบบลงเวลาทำงานด้วยใบหน้า', 'Face scan time attendance'],
+  ['กำลังค้นหาตำแหน่ง GPS...', 'Finding your GPS location...'],
+  ['กรุณาอนุญาตการเข้าถึงตำแหน่งเมื่อเบราว์เซอร์ถาม', 'Please allow location access when the browser asks'],
+  ['ไม่สามารถระบุตำแหน่ง', 'Location not available'],
+  ['ไม่สามารถระบุตำแหน่งได้', 'Location not available'],
+  ['ได้ตำแหน่งแล้ว', 'Location found'],
+  [/^ความแม่นยำ (.+)$/, m => 'Accuracy ' + enUnits(m[1])],
+  ['ยังไม่ได้ตั้งค่าสถานที่ทำงาน', 'No work location has been set up'],
+  ['ไม่พบรหัสบริษัท', 'Company code not found'],
+  ['โหลดข้อมูลบริษัทไม่สำเร็จ', 'Could not load company data'],
+  ['ลิงก์นี้ไม่ถูกต้อง กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ', 'This link is not valid. Please ask your administrator for a new link'],
+  ['โหลดข้อมูลบริษัทไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วเปิดใหม่', 'Could not load company data. Check your internet and open the page again'],
+  ['รหัส:', 'Code:'],
+  ['กรุณาให้ผู้ดูแลเพิ่มสถานที่ในหน้า Admin', 'Please ask your administrator to add a work location'],
+  [/^อยู่ในพื้นที่: (.+)$/, 'In work area: $1'],
+  [/^ห่างจุดเช็กอิน (.+?) \(รัศมี (.+?)\) • GPS (.+)$/, m => enUnits(m[1]) + ' from check-in point (radius ' + enUnits(m[2]) + ') • GPS ' + enUnits(m[3])],
+  ['สัญญาณ GPS ยังไม่แม่นยำ', 'GPS signal is not accurate yet'],
+  [/^ความคลาดเคลื่อน (.+?) \(ต้องไม่เกิน (.+?)\).*$/, m => 'GPS error ' + enUnits(m[1]) + ' (max ' + enUnits(m[2]) + ') — wait a moment or move to an open area'],
+  ['อยู่นอกพื้นที่ลงเวลา', 'You are outside the check-in area'],
+  [/^ใกล้สุด: (.+?) ห่าง (.+?) • ผู้ที่ได้รับสิทธิ์.*$/, m => 'Nearest: ' + m[1] + ' (' + enUnits(m[2]) + ' away) • authorized staff can still scan'],
+  [/^ใกล้สุด: (.+?) ห่าง (.+?) \(อนุญาต (.+?)\)$/, m => 'Nearest: ' + m[1] + ' (' + enUnits(m[2]) + ' away, allowed ' + enUnits(m[3]) + ')'],
+  ['เลือกประเภทการลงเวลา', 'Choose clock-in or clock-out'],
+  [/^เวลาเข้างาน (.+?) น\.$/, 'Start time $1'],
+  [/^เวลาเลิกงาน (.+?) น\.$/, 'Finish time $1'],
+  ['ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา', 'Check GPS ➜ Scan face ➜ Liveness check ➜ Record time'],
+  [/^เข้า-ออกได้หลายรอบ.*$/, 'Clock in/out many times a day • over 8 hrs a day (after breaks) counts as OT automatically '],
+  ['กำลังตรวจสอบตำแหน่ง GPS...', 'Checking your GPS location...'],
+  ['อุปกรณ์นี้ไม่รองรับ GPS', 'This device does not support GPS'],
+  [/^ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง.*$/, 'Location permission denied — allow Location in your browser and open the page again'],
+  [/^ไม่พบสัญญาณ GPS.*$/, 'No GPS signal — turn on Location/GPS on your phone'],
+  [/^ค้นหาตำแหน่งนานเกินไป.*$/, 'Finding your location took too long — tap again'],
+  // ---------- หน้าสแกน ----------
+  [/^(.*)ลงทะเบียนใบหน้า: (.+)$/, '$1Face registration: $2'],
+  [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 Outside area (near ' + m[1] + ' ' + enUnits(m[2]) + ') • authorized staff only'],
+  [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • ' + enUnits(m[2]) + ' away'],
+  [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • Keep your eyes open and look at the camera in a bright place'],
+  ['สแกนใบหน้า', 'Face scan'],
+  ['ตรวจจับใบหน้า', 'Find face'], ['กะพริบตา', 'Blink'], ['หันหน้า', 'Turn head'],
+  ['ยืนยันตัวตน', 'Verify'], ['อ้าปาก', 'Open mouth'], ['หันซ้าย', 'Turn left'], ['หันขวา', 'Turn right'],
+  ['เงย/ก้มหน้า', 'Look up/down'],
+  ['ถ่ายใหม่ทั้งหมด', 'Retake all'], ['บันทึกใบหน้า', 'Save face'],
+  ['ไกล', 'Too far'], ['ใกล้', 'Too close'], ['พอดี', 'Good'],
+  ['ใช้กล้องหลัง', 'Using back camera'], ['ใช้กล้องหน้า', 'Using front camera'],
+  ['กำลังสลับกล้อง...', 'Switching camera...'], ['ไม่พบกล้องบนอุปกรณ์นี้', 'No camera found on this device'],
+  [/^ภาพที่ (\d+) จาก (\d+)$/, 'Photo $1 of $2'],
+  [/^\((\d+) วินาที\)$/, '($1 s)'],
+  [/^ตรวจดูภาพด้านล่าง.*$/, 'Check the photos below — tap a blurry photo to retake it'],
+  [/^\(ครั้งแรกอาจใช้เวลา.*\)$/, '(The first time may take 10-20 seconds)'],
+  ['(หันผิดทาง)', '(wrong direction)'],
+  ['เปลี่ยนเป็นการหันหน้าแทน', 'Switching to a head-turn check'],
+  [/^ภาพนี้หาใบหน้าไม่เจอ.*$/, 'No face found in this photo — hold the phone steady and tap again'],
+  [/^ภาพนี้ใช้ไม่ได้: (.+)$/, m => 'This photo cannot be used: ' + (hintOf('en', m[1]) || m[1])],
+  [/^ใบหน้าไม่ตรงกับภาพแรก.*$/, 'This face does not match the first photo — photograph one person only'],
+  // ---------- หน้าผลลัพธ์ ----------
+  [/^บันทึก(เข้างาน|เลิกงาน)สำเร็จ$/, m => enTr(m[1]) + ' recorded'],
+  ['บันทึกไม่สำเร็จ', 'Could not record'],
+  ['คุณเข้างานอยู่แล้ว', 'You are already clocked in'],
+  ['ยังไม่ได้กดเข้างาน', 'You have not clocked in yet'],
+  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 Change to "Clock-out"'],
+  ['กำลังบันทึกเลิกงาน...', 'Recording clock-out...'],
+  [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — you clocked in at $2 and have not clocked out — if you are going home, tap the red button below'],
+  [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — no clock-in found for today, so clock-out was not recorded — please tell your supervisor'],
+  [/^ระบบไม่แน่ใจว่าเป็นใคร.*$/, 'Not sure who you are — remove hat/glasses, look straight at the camera in a bright place and scan again'],
+  ['ลงทะเบียนไม่สำเร็จ', 'Registration failed'],
+  ['ระบุตำแหน่งไม่ได้', 'Location not available'],
+  ['สัญญาณ GPS ไม่แม่นยำพอ', 'GPS is not accurate enough'],
+  ['เริ่มการสแกนไม่สำเร็จ', 'Could not start the scan'],
+  ['หมดเวลาการสแกน', 'Scan timed out'],
+  ['เกิดข้อผิดพลาด', 'Something went wrong'],
+  ['ตรวจพบความผิดปกติ', 'Something unusual was detected'],
+  [/^ไม่สามารถยืนยันใบหน้าได้ภายในเวลา.*$/, 'Could not verify your face in time — look straight at the camera in a bright place and try again'],
+  [/^ใบหน้าระหว่างการสแกนไม่ใช่คนเดียวกัน.*$/, 'The face changed during the scan — please scan again'],
+  [/^ห่างจาก "(.+?)" ประมาณ (.+?) \(อนุญาตไม่เกิน (.+?)\)$/, m => 'About ' + enUnits(m[2]) + ' from "' + m[1] + '" (allowed ' + enUnits(m[3]) + ')'],
+  // ข้อความจากเซิร์ฟเวอร์
+  [/^คุณอยู่นอกพื้นที่ลงเวลา — (.+)$/, m => 'You are outside the check-in area — ' + enTr(m[1])],
+  [/^อยู่นอกพื้นที่ลงเวลา — (.+)$/, m => 'Outside the check-in area — ' + enTr(m[1])],
+  [/^คุณ(.+?) ไม่ได้รับสิทธิ์ลงเวลานอกพื้นที่ — (.+)$/, m => m[1] + ' — not allowed to clock in outside the work area. ' + enTr(m[2])],
+  [/^ไม่พบใบหน้านี้ในระบบ.*$/, 'This face is not in the system or is not clear — try again in a bright place'],
+  [/^คุณ(.+?) เพิ่งบันทึก "(.+?)" ไปแล้วเมื่อ (.+?) น\.$/, m => m[1] + ' — "' + enTr(m[2]) + '" was already recorded at ' + m[3]],
+  [/^คุณลงเวลาเลิกงานไปแล้วเมื่อ (.+?) น\..*$/, 'You already clocked out at $1 — if you start work again, tap "Clock-in" first'],
+  [/^ระบบกำลังทำงานหนัก.*$/, 'The system is busy — please try again'],
+  [/^ไม่ได้รับพิกัด GPS.*$/, 'No GPS location was received'],
+  [/^สัญญาณ GPS ไม่แม่นยำพอ \(คลาดเคลื่อน (.+?) เกินเกณฑ์ (.+?)\).*$/, m => 'GPS is not accurate enough (error ' + enUnits(m[1]) + ', max ' + enUnits(m[2]) + ') — move to an open area and try again'],
+  [/^รหัส (.+?) ไม่อยู่ในฐานข้อมูลพนักงาน.*$/, 'ID $1 is not in the employee list — please contact your administrator'],
+  [/^คุณ(.+?) มีสถานะ "(.+?)".*$/, '$1 ($2) — not allowed to record time'],
+  [/^ยังไม่มีพนักงานที่ลงทะเบียนใบหน้า.*$/, 'No employee has registered a face yet'],
+  [/^(เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ.*|Failed to fetch|Load failed|NetworkError.*)$/, 'Cannot connect to the server — check your internet and try again'],
+  [/^ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้.*$/, 'Not connected to the server yet — open the page again'],
+  [/^คุณ(\S{1,24})$/, '$1'],
+  // แถวรายละเอียด
+  ['ประเภท', 'Type'], ['วันที่', 'Date'], ['เวลา', 'Time'], ['สถานที่', 'Location'],
+  ['ระยะห่าง', 'Distance'], ['สถานะ', 'Status'], ['รูปถ่ายหลักฐาน', 'Photo evidence'],
+  ['บันทึกแล้ว', 'Saved'], ['พิกัดที่บันทึก', 'Recorded location'], ['🗺️ ดูบนแผนที่', '🗺️ View on map'],
+  ['⏱️ เวลาปกติวันนี้', '⏱️ Regular time today'], ['🌙 OT วันนี้', '🌙 OT today'],
+  [/^(\d\d:\d\d(:\d\d)?) น\.$/, '$1'],
+  [/^(\d{1,2}) (\S+) (\d{4})$/, m => EN_MONTHS[m[2]] ? m[1] + ' ' + EN_MONTHS[m[2]] + ' ' + (+m[3] > 2400 ? +m[3] - 543 : m[3]) : null],
+  ['กลับหน้าหลัก', 'Back to home'],
+  [/^กลับหน้าหลักอัตโนมัติใน (\d+) วินาที$/, 'Back to home in $1 s'],
+  // สถานะการลงเวลา (แยกทีละส่วนที่คั่นด้วย •)
+  ['ปกติ', 'Normal'],
+  [/^มาสาย (.+)$/, m => 'Late ' + enUnits(m[1])],
+  [/^ออกก่อนเวลา (.+)$/, m => 'Left early ' + enUnits(m[1])],
+  [/^OT (.+)$/, m => 'OT ' + enUnits(m[1])],
+  [/^เข้างานรอบที่ (\d+)$/, 'Clock-in no. $1'],
+  ['เข้างานนอกเวลากะปกติ', 'Clock-in outside normal shift'],
+  [/^ลงเวลานอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'Recorded outside the area (near ' + m[1] + ', ' + enUnits(m[2]) + ')'],
+  [/^นอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'Outside area (near ' + m[1] + ', ' + enUnits(m[2]) + ' away)'],
+  ['นอกพื้นที่', 'Outside area'],
+  // คำเดี่ยว
+  ['เข้างาน', 'Clock-in'], ['เลิกงาน', 'Clock-out']
+];
+
+/** แปลงหน่วยไทย → อังกฤษ เช่น "12 ม." → "12 m" */
+function enUnits(s) {
+  return String(s)
+    .replace(/(\d)\s*กม\./g, '$1 km').replace(/(\d)\s*ม\./g, '$1 m')
+    .replace(/(\d)\s*ชม\./g, '$1 hr').replace(/(\d)\s*นาที/g, '$1 min').replace(/(\d)\s*วินาที/g, '$1 s');
+}
+
+/* ---------- ภาษาเขมร / ลาว: วางโครงไว้ ยังไม่มีคำแปล (LANGS.km/lo.ready = false จึงยังเลือกใช้ไม่ได้) ----------
+ * ใส่คำแปลแบบเดียวกับ MY_RULES ทุกแถว เช่น ['บันทึกไม่สำเร็จ', '<คำแปล>'] • หน่วย (ม. นาที ฯลฯ) แก้ใน kmUnits / loUnits */
+const KM_RULES = [];
+const LO_RULES = [];
+function kmUnits(s) { return String(s); }
+function loUnits(s) { return String(s); }
+
+/* ---------- ตัวแปลกลาง (ใช้กับทุกภาษา) ---------- */
+// hint = เลขคอลัมน์คำแปลใน SCAN_HINTS
+const TR = {
+  my: { rules: MY_RULES, units: myUnits, hint: 2 },
+  en: { rules: EN_RULES, units: enUnits, hint: 3 },
+  km: { rules: KM_RULES, units: kmUnits, hint: 4 },
+  lo: { rules: LO_RULES, units: loUnits, hint: 5 }
+};
+
+function trRule(lang, s) {
+  for (const [pat, out] of TR[lang].rules) {
     if (typeof pat === 'string') { if (s === pat) return out; continue; }
     const m = s.match(pat);
     if (!m) continue;
@@ -1453,49 +1612,89 @@ function myRule(s) {
   return null;
 }
 
-/** แปลข้อความไทย 1 ชิ้นเป็นพม่า (ไม่มีในตาราง = คืนข้อความเดิม) */
-function myTr(text) {
+/** แปลข้อความไทย 1 ชิ้นเป็นภาษา lang (ภาษาไทย/ไม่มีในตาราง = คืนข้อความเดิม) */
+function trText(lang, text) {
   const raw = String(text);
+  if (!TR[lang]) return raw;
   const lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
   const s = raw.trim();
   if (!s || !/[\u0E00-\u0E7F]/.test(s)) return raw;           // ไม่มีอักษรไทย ไม่ต้องแปล
-  let r = myRule(s);
+  const units = TR[lang].units;
+  let r = trRule(lang, s);
   if (r == null && s.indexOf(' • ') > 0) {                     // ข้อความหลายส่วน เช่น "ออกก่อนเวลา 30 นาที • OT 1 ชม."
-    r = s.split(' • ').map(p => { const x = myRule(p); return x == null ? myUnits(p) : x; }).join(' • ');
+    r = s.split(' • ').map(p => { const x = trRule(lang, p); return x == null ? units(p) : x; }).join(' • ');
   }
   if (r == null) {                                             // นำหน้าด้วยอีโมจิ เช่น "🏢 เข้างาน (Clock-in)"
     const m = s.match(/^(\S+\s)(.+?)(\s\(.+\))?$/u);
-    if (m && !/[\u0E00-\u0E7F]/.test(m[1])) { const x = myRule(m[2]); if (x != null) r = m[1] + x + (m[3] || ''); }
+    if (m && !/[\u0E00-\u0E7F]/.test(m[1])) { const x = trRule(lang, m[2]); if (x != null) r = m[1] + x + (m[3] || ''); }
   }
-  return lead + (r == null ? myUnits(s) : r) + tail;
+  return lead + (r == null ? units(s) : r) + tail;
 }
 
-/** หาคำแปลคำแนะนำสแกน (ใช้ตาราง SCAN_HINTS) */
-function myHintOf(th) {
+/** แปลข้อความภาษาไทยในชิ้น HTML (เฉพาะส่วนข้อความ ไม่แตะแท็ก) */
+function trHtml(lang, html) {
+  if (!TR[lang]) return String(html);
+  return String(html).replace(/>([^<]+)</g, (a, t) => '>' + trText(lang, t) + '<').replace(/^([^<]+)/, t => trText(lang, t));
+}
+
+/** หาคำแนะนำสแกนที่ตรงกับข้อความไทย (แถวของ SCAN_HINTS หรือ null) */
+function findHint(th) {
   const plain = String(th).replace(/<[^>]*>/g, '').replace(EMOJI_RE, '').replace(/\s+/g, ' ').trim();
-  const hit = SCAN_HINTS.find(x => plain.indexOf(x[0]) === 0);
-  return hit ? hit[2] : '';
+  return SCAN_HINTS.find(x => plain.indexOf(x[0]) === 0) || null;
+}
+/** คำแปลคำแนะนำสแกนเป็นภาษา lang ('' = ไม่มีคำแปล) */
+function hintOf(lang, th) {
+  const hit = findHint(th);
+  return hit && TR[lang] ? (hit[TR[lang].hint] || '') : '';
 }
 
-/* ---------- ใช้คำแปลกับหน้าจอ ---------- */
+// ชื่อเดิม (ตาราง MY_RULES เรียกใช้)
+function myTr(t) { return trText('my', t); }
+function enTr(t) { return trText('en', t); }
+function myHintOf(th) { return hintOf('my', th); }
+/* LANG-END */
+
+/* =====================================================================
+ * ใช้ภาษากับหน้าจอ
+ * ===================================================================*/
+function setInstruction(text, html) {
+  const el = $('#scan-instruction');
+  if (state.scan) state.scan.lastIns = [text, html];          // จำไว้ เผื่อสลับภาษาระหว่างสแกน
+  const src = html ? String(text) : esc(String(text));
+  const cur = state.lang, alt = langOther();
+  const hit = findHint(src);
+  if (!hit) { el.innerHTML = trHtml(cur, src); return; }
+  // แยกบรรทัดหลัก กับบรรทัดเล็ก (เช่น นับถอยหลัง / ภาพที่ 1 จาก 3) ให้ภาษารองอยู่ระหว่างกลาง
+  const k = src.search(/(<br>)?<span class="small"/);
+  const main = (k >= 0 ? src.slice(0, k) : src).replace(EMOJI_RE, '').trim();
+  const small = k >= 0 ? src.slice(k).replace(/^<br>/, '') : '';
+  // ภาษาไทย = ข้อความต้นฉบับ • ภาษาอื่น = คำแปลจากตาราง SCAN_HINTS (ไม่มีคำแปล = ใช้ไทย)
+  const say = (l) => l === 'th' ? main : (hit[TR[l].hint] || main);
+  el.innerHTML = '<span class="ins-emo">' + hit[1] + '</span>' +
+    '<span class="ins-main" lang="' + cur + '">' + say(cur) + '</span>' +
+    (alt ? '<span class="ins-alt" lang="' + alt + '">' + say(alt) + '</span>' : '') + trHtml(cur, small);
+}
+
 const I18N_ROOTS = ['#view-home', '#view-scan', '#view-result', '#loading', '#toast'];
 function i18nSkip(node) {
   const p = node.parentElement;
-  return !p || p.closest('[data-noi18n],[lang="my"],script,style,svg,#view-admin,.modal');
+  // [lang] = ข้อความที่ระบุภาษาไว้แล้ว (ภาษารองใต้ปุ่ม / คำแนะนำสแกน) ไม่ต้องแปลซ้ำ
+  return !p || p.closest('[data-noi18n],[lang]:not(html),script,style,svg,#view-admin,.modal');
 }
 function i18nApplyNode(node) {
   if (i18nSkip(node)) return;
   const cur = node.nodeValue;
-  if (state.lang === 'my') {
-    if (node.__i18nOut === cur) return;                        // แปลไปแล้ว
-    node.__i18nOrig = cur;
-    const out = myTr(cur);
-    node.__i18nOut = out;
-    if (out !== cur) node.nodeValue = out;
-  } else if (node.__i18nOrig != null && node.__i18nOut === cur) {
-    node.nodeValue = node.__i18nOrig;                          // กลับเป็นภาษาไทย
-    node.__i18nOut = node.__i18nOrig = null;
+  // ข้อความต้นฉบับ (ไทย): ถ้าตัวที่แสดงอยู่คือคำแปลที่เราใส่ไว้ ใช้ต้นฉบับเดิม • ไม่งั้นแปลว่าโปรแกรมเขียนข้อความไทยใหม่ลงมา
+  const base = (node.__i18nOrig != null && node.__i18nOut === cur) ? node.__i18nOrig : cur;
+  if (state.lang === 'th') {
+    if (base !== cur) node.nodeValue = base;                   // กลับเป็นภาษาไทย
+    node.__i18nOut = node.__i18nOrig = node.__i18nLang = null;
+    return;
   }
+  if (node.__i18nOut === cur && node.__i18nLang === state.lang) return;   // แปลไปแล้ว
+  const out = trText(state.lang, base);
+  node.__i18nOrig = base; node.__i18nOut = out; node.__i18nLang = state.lang;
+  if (out !== cur) node.nodeValue = out;
 }
 function i18nApplyTree(root) {
   if (!root) return;
@@ -1505,24 +1704,36 @@ function i18nApplyTree(root) {
 }
 function i18nApplyAll() { I18N_ROOTS.forEach(sel => i18nApplyTree($(sel))); }
 
+/** ภาษาอีกภาษาหนึ่งของคู่ (ที่ปุ่มธงจะสลับไป / ที่แสดงตัวเล็ก) — '' = บริษัทนี้ไม่มีภาษารอง */
+function langOther() {
+  if (!state.langSub) return '';
+  return state.lang === state.langSub ? state.langMain : state.langSub;
+}
+
 /**
- * สลับภาษาไทย/พม่า
+ * เปลี่ยนภาษาที่แสดง (ต้องเป็นภาษาหลักหรือภาษารองของบริษัท ไม่งั้นใช้ภาษาหลัก)
  * temp = true: สลับชั่วคราว (ไม่จำลงเครื่อง) ใช้ตอนแสดงผลเป็นภาษาของพนักงานที่สแกน
- *   เพราะมือถือ 1 เครื่องอาจใช้ร่วมกันทั้งคนไทยและคนพม่า
+ *   เพราะมือถือ 1 เครื่องอาจใช้ร่วมกันหลายคนหลายภาษา
  */
 function setLang(lang, temp) {
-  state.lang = lang === 'my' ? 'my' : 'th';
+  state.lang = (lang && (lang === state.langMain || lang === state.langSub)) ? lang : state.langMain;
   if (!temp) {
-    state.langRestore = null;   // ผู้ใช้กดเลือกเอง = ใช้ภาษานี้ต่อไป
-    try { localStorage.setItem('faceatt_lang', state.lang); } catch (e) { /* โหมดส่วนตัว: ไม่จำก็ได้ */ }
+    state.langRestore = null;   // ผู้ใช้กดเลือกเอง = ใช้ภาษานี้ต่อไป (จำคู่กับค่าภาษาของบริษัทตอนที่เลือก)
+    try { localStorage.setItem(LANG_PICK_KEY, state.lang + '@' + state.langMain + ',' + state.langSub); } catch (e) { /* โหมดส่วนตัว: ไม่จำก็ได้ */ }
   }
   document.documentElement.setAttribute('data-lang', state.lang);
+  const other = langOther();
   const b = $('#btn-lang');
   if (b) {
-    // ปุ่มแสดง "ภาษาที่จะเปลี่ยนไป": ตอนนี้ไทย → แสดงธงพม่า / ตอนนี้พม่า → แสดงธงไทย
-    b.innerHTML = state.lang === 'th' ? FLAGS.my : FLAGS.th;
-    b.setAttribute('aria-label', state.lang === 'th' ? 'ဗမာဘာသာ (Myanmar)' : 'ภาษาไทย');
+    // ปุ่มแสดง "ภาษาที่จะเปลี่ยนไป" • ไม่มีภาษารอง = ซ่อนปุ่ม
+    b.style.display = other ? '' : 'none';
+    if (other) { b.innerHTML = FLAGS[other] || ''; b.setAttribute('aria-label', LANGS[other].native); }
   }
+  // ภาษารองตัวเล็กใต้ปุ่มเข้างาน/เลิกงาน (ต้นฉบับไทยอยู่ใน data-th)
+  $$('.a-alt').forEach(e => {
+    if (other) { e.setAttribute('lang', other); e.textContent = trText(other, e.dataset.th); }
+    else { e.removeAttribute('lang'); e.textContent = ''; }
+  });
   i18nApplyAll();
   if (typeof tickClock === 'function') tickClock();
   if (state.scan && state.scan.lastIns) setInstruction(state.scan.lastIns[0], state.scan.lastIns[1]);
@@ -1530,23 +1741,143 @@ function setLang(lang, temp) {
 
 const FLAGS = {
   th: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#A51931"/><rect y="3.33" width="30" height="13.34" fill="#F4F5F8"/><rect y="6.67" width="30" height="6.66" fill="#2D2A4A"/></svg>',
-  my: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6.67" fill="#FECB00"/><rect y="6.67" width="30" height="6.67" fill="#34B233"/><rect y="13.33" width="30" height="6.67" fill="#EA2839"/><polygon fill="#FFFFFF" points="15,3.2 16.9,8.9 22.9,8.9 18.05,12.45 19.9,18.1 15,14.6 10.1,18.1 11.95,12.45 7.1,8.9 13.1,8.9"/></svg>'
+  my: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="6.67" fill="#FECB00"/><rect y="6.67" width="30" height="6.67" fill="#34B233"/><rect y="13.33" width="30" height="6.67" fill="#EA2839"/><polygon fill="#FFFFFF" points="15,3.2 16.9,8.9 22.9,8.9 18.05,12.45 19.9,18.1 15,14.6 10.1,18.1 11.95,12.45 7.1,8.9 13.1,8.9"/></svg>',
+  // อังกฤษ: ใช้ป้าย EN แทนธงประเทศ (ภาษาอังกฤษไม่ได้เป็นของประเทศเดียว)
+  en: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" rx="2" fill="#F4F5F8"/><text x="15" y="14.6" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="700" fill="#1f3864">EN</text></svg>',
+  km: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#032EA1"/><rect y="5" width="30" height="10" fill="#E00025"/><path fill="#FFFFFF" d="M8.6 13.6h12.8v1H8.6zM9.6 12.4h10.8v1.2H9.6zM10.6 9.6h1.8v2.8h-1.8zM17.6 9.6h1.8v2.8h-1.8zM13.9 7.2h2.2v5.2h-2.2zM14.4 5.8h1.2v1.4h-1.2zM11.1 8.5h.8v1.1h-.8zM18.1 8.5h.8v1.1h-.8z"/></svg>',
+  lo: '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#CE1126"/><rect y="5" width="30" height="10" fill="#002868"/><circle cx="15" cy="10" r="4" fill="#FFFFFF"/></svg>'
 };
 
+/* THEME-BEGIN (ชุดทดสอบดึงโค้ดช่วงนี้ไปรัน อย่าลบบรรทัดนี้) */
+/* ธีมสีของบริษัท (r25) — แต่ละบริษัทเลือกได้ที่หน้า Admin > ตั้งค่า (THEME ในแท็บ Work_Settings)
+ *   - เปลี่ยนเฉพาะสีหลักของหน้า (ส่วนหัว ลายด้านหลัง ปุ่มเข้างาน กรอบปุ่มเลิกงาน พื้นหลังโทนอ่อน)
+ *   - วงกลมเขียวของปุ่มเข้างาน วงกลมแดงของปุ่มเลิกงาน และกรอบแดง/เขียวตอนสแกน ไม่เปลี่ยนตามธีม (สีมีความหมาย)
+ *   - ทุกสีหลักเข้มพอให้ตัวหนังสือสีขาวอ่านชัด • คีย์ต้องตรงกับ ATT_THEMES ใน Code.gs */
+const THEMES = {
+  navy:      { label: 'กรมท่า',          c: '#1f3864' },
+  orange:    { label: 'ส้มอิฐ',           c: '#b63d0b' },
+  mustard:   { label: 'เหลืองมัสตาร์ด',  c: '#854d0e' },
+  green:     { label: 'เขียว',            c: '#147839' },
+  turquoise: { label: 'ฟ้าเทอร์คอยส์',   c: '#0d6d87' },
+  blue:      { label: 'น้ำเงินสด',        c: '#1d4ed8' },
+  purple:    { label: 'ม่วง',             c: '#7e22ce' },
+  pink:      { label: 'ชมพู',             c: '#be185d' },
+  coffee:    { label: 'น้ำตาลกาแฟ',       c: '#4a3426' },
+  gray:      { label: 'เทา',              c: '#4b5563' },
+  black:     { label: 'ดำ',               c: '#111111' }
+};
+const THEME_DEFAULT = 'navy';
+
+/** ผสมสี c กับขาว (t=255) หรือดำ (t=0) สัดส่วน a */
+function mixHex(c, t, a) {
+  return '#' + [1, 3, 5].map(k => {
+    const v = parseInt(c.slice(k, k + 2), 16);
+    return Math.round(v + (t - v) * a).toString(16).padStart(2, '0');
+  }).join('');
+}
+
+/** ชุดสีของธีม: main, p1 (ลายอ่อน), p2 (ลายอ่อนกว่า/พื้นกล้อง), p3 (ลายเข้ม), p4 (วงกลม), soft, bg
+ *  กรมท่าใช้ค่าเดิมที่เลือกด้วยมือไว้ หน้าตาจึงเหมือนรุ่นก่อนทุกอย่าง */
+function themeColors(key) {
+  if (!THEMES[key] || key === 'navy') return ['#1f3864', '#24427a', '#2a4b88', '#1b315c', '#2f5597', '#d9e1f2', '#f3f5fa'];
+  const c = THEMES[key].c;
+  return [c, mixHex(c, 255, .08), mixHex(c, 255, .14), mixHex(c, 0, .15), mixHex(c, 255, .22), mixHex(c, 255, .88), mixHex(c, 255, .955)];
+}
+
+/** ลายเรขาคณิตด้านหลังส่วนหัว/หน้าสแกน ตามสีธีม */
+function themePattern(col) {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+    '<path fill="' + col[1] + '" d="M0 300L180 0h90L90 300z"/>' +
+    '<path fill="' + col[2] + '" d="M220 300L400 40v120L320 300z"/>' +
+    '<path fill="' + col[3] + '" d="M300 0h100v60z"/>' +
+    '<circle cx="60" cy="60" r="40" fill="none" stroke="' + col[4] + '" stroke-width="10"/></svg>';
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+
+/** ค่าตัวแปรสี (CSS) ของธีม */
+function themeVars(key) {
+  const col = themeColors(key);
+  return {
+    '--th': col[0], '--th-2': col[2], '--th-4': col[4], '--th-soft': col[5], '--th-bg': col[6],
+    '--th-rgb': [1, 3, 5].map(k => parseInt(col[0].slice(k, k + 2), 16)).join(','),
+    '--th-pat': themePattern(col)
+  };
+}
+
+/** คีย์ธีมที่ใช้ได้ (ไม่รู้จัก/ว่าง = กรมท่า) */
+function normTheme(key) { key = String(key || '').trim(); return THEMES[key] ? key : THEME_DEFAULT; }
+/* THEME-END */
+
+// จำธีมของบริษัทไว้ในเครื่อง (แยกตามรหัสบริษัท) ให้เปิดหน้าครั้งต่อไปขึ้นสีถูกตั้งแต่แรก ไม่ต้องรอเซิร์ฟเวอร์
+const THEME_CFG_KEY = 'faceatt_theme_' + (TENANT.code || 'main');
+
+/** ใช้ธีมสี (ตั้งตัวแปรสีที่ <html> + สีแถบเบราว์เซอร์) */
+function applyTheme(key, preview) {
+  key = normTheme(key);
+  const vars = themeVars(key), st = document.documentElement.style;
+  Object.keys(vars).forEach(k => st.setProperty(k, vars[k]));
+  document.documentElement.dataset.theme = key;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', vars['--th']);
+  if (preview) return;                      // ดูตัวอย่างในหน้าแอดมิน ยังไม่บันทึก ไม่ต้องจำ
+  try { localStorage.setItem(THEME_CFG_KEY, key); } catch (e) { /* ไม่จำก็ได้ */ }
+}
+
+/** ธีมจากเซิร์ฟเวอร์ (คำสั่ง init) • เซิร์ฟเวอร์รุ่นเก่าไม่ส่งมา = กรมท่า */
+function themeFromInit(d) { return d && d.theme ? d.theme : THEME_DEFAULT; }
+
+function initTheme() {
+  let key = '';
+  try { key = localStorage.getItem(THEME_CFG_KEY) || ''; } catch (e) { /* ยังไม่เคยเปิด */ }
+  applyTheme(key);
+}
+
+/** ค่าภาษาจากเซิร์ฟเวอร์ (คำสั่ง init) • เซิร์ฟเวอร์รุ่นเก่าไม่ส่งมา = ไทย + พม่า เหมือนเดิม */
+function langPairFromInit(d) {
+  return d && d.langMain !== undefined ? [d.langMain, d.langSub || ''] : ['th', 'my'];
+}
+
+// จำค่าภาษาของบริษัทไว้ในเครื่อง (แยกตามรหัสบริษัท) ให้เปิดหน้าครั้งต่อไปขึ้นภาษาถูกตั้งแต่แรก ไม่ต้องรอเซิร์ฟเวอร์
+const LANG_CFG_KEY = 'faceatt_langcfg_' + (TENANT.code || 'main');
+// ภาษาที่พนักงานกดธงเลือกเอง (แยกตามบริษัท) เก็บเป็น "ภาษา@หลัก,รอง" — ถ้าบริษัทเปลี่ยนค่าภาษาภายหลัง ค่าที่จำไว้จะไม่ใช้ กลับไปใช้ภาษาหลักใหม่
+// บริษัทเรา (ไม่มีรหัส) ใช้ชื่อเดิม 'faceatt_lang' ที่รุ่นก่อน r25 จำไว้เป็นภาษาเฉย ๆ (ตอนนั้นมีแค่ไทย + พม่า)
+const LANG_PICK_KEY = TENANT.code ? 'faceatt_lang_' + TENANT.code : 'faceatt_lang';
+
+/** ภาษาที่เครื่องนี้เคยเลือกไว้ ถ้ายังใช้ได้กับค่าภาษาปัจจุบันของบริษัท ('' = ไม่มี) */
+function savedLangPick(pair) {
+  let v = '';
+  try { v = localStorage.getItem(LANG_PICK_KEY) || ''; } catch (e) { return ''; }
+  const at = v.indexOf('@');
+  const lang = at >= 0 ? v.slice(0, at) : v;
+  const madeUnder = at >= 0 ? v.slice(at + 1) : 'th,my';          // ค่าแบบเก่า = เลือกตอนที่มีแค่ไทย + พม่า
+  if (madeUnder !== pair.join(',')) return '';
+  return lang === pair[0] || lang === pair[1] ? lang : '';
+}
+
+/** ใช้ค่าภาษาหลัก/รองของบริษัท แล้วเลือกภาษาที่แสดง (ภาษาที่เครื่องนี้เคยกดเลือกไว้ ถ้ายังใช้ได้ / ไม่งั้นภาษาหลัก) */
+function applyLangConfig(main, sub) {
+  const pair = normLangPair(main, sub);
+  state.langMain = pair[0]; state.langSub = pair[1];
+  try { localStorage.setItem(LANG_CFG_KEY, pair.join(',')); } catch (e) { /* ไม่จำก็ได้ */ }
+  state.langRestore = null;
+  setLang(savedLangPick(pair) || pair[0], true);
+}
+
 function initLang() {
-  let saved = 'th';
-  try { saved = localStorage.getItem('faceatt_lang') || 'th'; } catch (e) { /* ใช้ภาษาไทย */ }
-  // คอยแปลข้อความใหม่ที่โปรแกรมเขียนลงหน้าจอ (เฉพาะตอนเลือกภาษาพม่า)
+  let cfg = '';
+  try { cfg = localStorage.getItem(LANG_CFG_KEY) || ''; } catch (e) { /* ยังไม่เคยเปิด */ }
+  const p = cfg ? cfg.split(',') : ['th', ''];
+  // คอยแปลข้อความใหม่ที่โปรแกรมเขียนลงหน้าจอ (เฉพาะตอนแสดงภาษาอื่นที่ไม่ใช่ไทย)
   const mo = new MutationObserver(list => {
-    if (state.lang !== 'my') return;
+    if (state.lang === 'th') return;
     list.forEach(m => {
       if (m.type === 'characterData') i18nApplyNode(m.target);
       else m.addedNodes.forEach(n => i18nApplyTree(n));
     });
   });
   I18N_ROOTS.forEach(sel => { const el = $(sel); if (el) mo.observe(el, { childList: true, subtree: true, characterData: true }); });
-  $('#btn-lang').addEventListener('click', () => setLang(state.lang === 'th' ? 'my' : 'th'));
-  setLang(saved);
+  $('#btn-lang').addEventListener('click', () => { const o = langOther(); if (o) setLang(o); });
+  applyLangConfig(p[0], p[1]);
 }
 
 function setRing(cls) {
@@ -2225,11 +2556,11 @@ async function submitRegister(s) {
  * หน้าผลลัพธ์
  * ===================================================================*/
 /**
- * แสดงหน้าผลลัพธ์เป็นภาษาของพนักงานที่สแกน (lang มาจากเซิร์ฟเวอร์: 'th' / 'my' / '' = ไม่ทราบ)
+ * แสดงหน้าผลลัพธ์เป็นภาษาของพนักงานที่สแกน (lang มาจากเซิร์ฟเวอร์: 'th' / 'en' / 'my' / 'km' / 'lo' / '' = ไม่ทราบ)
  * ถ้าต่างจากภาษาที่เครื่องเลือกไว้ จะสลับชั่วคราว แล้วคืนค่าเดิมเมื่อกลับหน้าหลัก
  */
 function usePersonLang(lang) {
-  if (lang !== 'th' && lang !== 'my') return;
+  if (!lang || (lang !== state.langMain && lang !== state.langSub)) return;   // ใช้ได้เฉพาะภาษาที่บริษัทเปิดไว้
   if (lang === state.lang) return;
   if (!state.langRestore) state.langRestore = state.lang;
   setLang(lang, true);
@@ -2352,7 +2683,7 @@ async function loadAdmin() {
     renderLogs(d.logs, d.today);
     $('#sheet-link-wrap').innerHTML = 'ดูข้อมูลดิบทั้งหมดได้ที่ <a href="' + esc(d.sheetUrl) + '" target="_blank" rel="noopener">Google Sheet</a>';
     // อัปเดตข้อมูลสถานที่ของหน้าหลักด้วย
-    api('init').then(x => { state.init = x; renderLocation(); }).catch(() => { });
+    api('init').then(x => { state.init = x; applyLangConfig.apply(null, langPairFromInit(x)); applyTheme(themeFromInit(x)); renderLocation(); }).catch(() => { });
   } catch (e) {
     if (!handleAuthError(e)) toast(e.message, 'err');
   } finally { hideLoading(); }
@@ -2468,8 +2799,25 @@ const SETTING_LABELS = {
   LATE_GRACE_MIN: 'ผ่อนผันมาสาย (นาที)', DAY_TOLERANCE_MIN: 'ผ่อนผันตอนนับวันทำงาน (นาที)', OT_MIN_MINUTES: 'OT ขั้นต่ำ (นาที)', OT_ROUND_MIN: 'ปัดเศษ OT (นาที)', OT_MAX_MINUTES: 'เพดาน OT ต่อวัน (นาที)', REGULAR_WORK_MIN: 'เวลาทำงานปกติต่อวัน (นาที)', DAY_CUTOFF: 'เวลาตัดรอบวันทำงาน',
   FACE_MATCH_THRESHOLD: 'เกณฑ์ความเหมือนใบหน้า', MAX_GPS_ACCURACY_M: 'ความคลาดเคลื่อน GPS สูงสุด (ม.)',
   DEFAULT_RADIUS_M: 'รัศมีเริ่มต้น (ม.)', DUPLICATE_BLOCK_MIN: 'กันบันทึกซ้ำภายใน (นาที)',
-  LIVENESS_ENABLED: 'ตรวจคนจริง (กะพริบตา/หันหน้า)', SAVE_PHOTO: 'บันทึกรูปถ่ายหลักฐาน', TIMEZONE: 'เขตเวลา'
+  LIVENESS_ENABLED: 'ตรวจคนจริง (กะพริบตา/หันหน้า)', SAVE_PHOTO: 'บันทึกรูปถ่ายหลักฐาน', TIMEZONE: 'เขตเวลา',
+  LANG_MAIN: 'ภาษาหลักของหน้าลงเวลา', LANG_SUB: 'ภาษารอง (ตัวเล็กใต้ภาษาหลัก / ปุ่มธงสลับภาษา)',
+  THEME: 'ธีมสีของหน้าลงเวลา'
 };
+
+/** ช่องเลือกธีมสี (r25): เลือกแล้วหน้าแอดมินเปลี่ยนสีให้ดูทันที (ยังไม่บันทึกจนกดบันทึก) */
+function themeSelectHtml(id, value) {
+  value = normTheme(value);
+  return '<select id="' + id + '" onchange="applyTheme(this.value, true)">' + Object.keys(THEMES).map(k =>
+    '<option value="' + k + '"' + (k === value ? ' selected' : '') + '>' + esc(THEMES[k].label) + (k === THEME_DEFAULT ? ' (ค่าเริ่มต้น)' : '') + '</option>').join('') + '</select>';
+}
+
+/** ช่องเลือกภาษา (r25): ภาษาที่ยังไม่มีคำแปล (เขมร ลาว) แสดงไว้แต่เลือกไม่ได้ • allowNone = มีตัวเลือก "ไม่มีภาษารอง" */
+function langSelectHtml(id, value, allowNone) {
+  const opts = Object.keys(LANGS).map(k => '<option value="' + k + '"' + (k === value ? ' selected' : '') + (LANGS[k].ready ? '' : ' disabled') + '>' +
+    esc(LANGS[k].label) + ' — ' + esc(LANGS[k].native) + (LANGS[k].ready ? '' : ' (ยังไม่มีคำแปล)') + '</option>');
+  if (allowNone) opts.unshift('<option value=""' + (value ? '' : ' selected') + '>ไม่มีภาษารอง (แสดงภาษาเดียว)</option>');
+  return '<select id="' + id + '">' + opts.join('') + '</select>';
+}
 
 function renderSettings() {
   $('#settings-form').innerHTML = state.adminData.settings.map(s => {
@@ -2478,6 +2826,8 @@ function renderSettings() {
     if (s.type === 'time') input = `<input type="time" id="${id}" value="${esc(s.value)}">`;
     else if (s.type === 'bool') input = `<select id="${id}"><option value="TRUE" ${s.value === 'TRUE' ? 'selected' : ''}>เปิด</option><option value="FALSE" ${s.value !== 'TRUE' ? 'selected' : ''}>ปิด</option></select>`;
     else if (s.type === 'int') input = `<input type="number" min="0" step="1" id="${id}" value="${esc(s.value)}">`;
+    else if (s.type === 'lang' || s.type === 'lang2') input = langSelectHtml(id, String(s.value || '').trim(), s.type === 'lang2');
+    else if (s.type === 'theme') input = themeSelectHtml(id, s.value);
     else if (s.type === 'float') input = `<input type="number" step="0.01" ${s.key === 'FACE_MATCH_THRESHOLD' ? 'min="0.3" max="0.7"' : 'min="0"'} id="${id}" value="${esc(s.value)}">`;
     else input = `<input id="${id}" value="${esc(s.value)}">`;
     return `<div class="field" data-key="${esc(s.key)}"><label for="${id}">${esc(SETTING_LABELS[s.key] || s.key)}</label>${input}<div class="desc">${esc(s.description)}</div></div>`;
@@ -2486,6 +2836,8 @@ function renderSettings() {
 
 async function saveSettings() {
   const items = $$('#settings-form .field').map(f => ({ key: f.dataset.key, value: $('input,select', f).value }));
+  const lm = items.find(i => i.key === 'LANG_MAIN'), ls = items.find(i => i.key === 'LANG_SUB');
+  if (lm && ls && ls.value && ls.value === lm.value) return toast('ภาษารองต้องไม่ซ้ำกับภาษาหลัก (หรือเลือก "ไม่มีภาษารอง")', 'err');
   showLoading('กำลังบันทึกการตั้งค่า...');
   try {
     await api('saveSettings', { token: state.adminToken, items });
