@@ -58,6 +58,12 @@
   .t-OT_IN{background:linear-gradient(135deg,#fbbf24,#d97706)}
   .t-OT_OUT{background:linear-gradient(135deg,#a78bfa,#6d28d9)}
   .hint{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}
+  /* รหัสบริษัทผิด (r24): ซ่อนปุ่มลงเวลาทั้งหมด เหลือแต่กล่องแจ้งเตือน */
+  #tenant-error{border:2px solid #dc2626;text-align:center}
+  #tenant-error h3{margin:0 0 8px;color:#b91c1c}
+  #tenant-error .code{font-family:monospace;font-weight:700;word-break:break-all}
+  #view-home.tenant-bad .loc-card,#view-home.tenant-bad .section-title,#view-home.tenant-bad .action-grid,
+  #view-home.tenant-bad .hint,#view-home.tenant-bad #btn-admin{display:none}
 
   /* ---------- Scanner ---------- */
   .scan-view{background:#0b1020;color:#fff}
@@ -366,6 +372,12 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
     <div class="date" id="clock-date" data-noi18n>&nbsp;</div>
   </header>
   <main class="container fit-inner home-main">
+    <!-- แสดงเฉพาะเมื่อเปิดด้วย ?c=รหัสบริษัท ที่ไม่มีในระบบ (r24) -->
+    <div class="card" id="tenant-error" hidden>
+      <h3 id="tenant-error-title">ไม่พบรหัสบริษัท</h3>
+      <p id="tenant-error-text">ลิงก์นี้ไม่ถูกต้อง กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ</p>
+      <p class="small muted" style="margin-bottom:0">รหัส: <span class="code" id="tenant-error-code" data-noi18n></span></p>
+    </div>
     <div class="card loc-card" id="loc-card">
       <div class="loc-icon svg-ic" id="loc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
       <div class="loc-body">
@@ -497,8 +509,8 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
         <div class="card">
           <h3 style="margin-top:0">💰 ค่าแรงและเงินเดือน ย้ายไปที่ "ระบบค่าแรง" แล้ว</h3>
           <p class="small muted">สรุปค่าแรงพนักงานรายวัน • สรุปเงินเดือน (ประกันสังคม / ภาษี ณ ที่จ่าย) • ตารางเช็คมือ • รายงาน PDF ทั้งหมดอยู่ในระบบค่าแรง ซึ่งอ่านข้อมูลลงเวลาจากระบบนี้โดยตรง</p>
-          <a class="btn primary block" style="text-decoration:none;text-align:center" href="https://script.google.com/macros/s/AKfycbw3YiJWymnGRbtQNBJLjUObbFDC-hgZFKOggF1tVjF23Gw5wyEo5VG4C5CVYaiyyHqt/exec" target="_blank" rel="noopener">เปิดระบบค่าแรง ↗</a>
-          <p class="small muted" style="margin-bottom:0">เปิดได้เฉพาะบัญชี Google ของเจ้าของระบบ (ไม่ต้องใช้ PIN) • ถ้าเวลาลงงานผิด ให้แก้ที่แท็บ "รายงาน" ของระบบนี้ แล้วเปิดรายงานในระบบค่าแรงใหม่</p>
+          <a class="btn primary block" id="payroll-link" style="text-decoration:none;text-align:center" href="https://script.google.com/macros/s/AKfycbw3YiJWymnGRbtQNBJLjUObbFDC-hgZFKOggF1tVjF23Gw5wyEo5VG4C5CVYaiyyHqt/exec" target="_blank" rel="noopener">เปิดระบบค่าแรง ↗</a>
+          <p class="small muted" style="margin-bottom:0"><span id="payroll-note">เปิดได้เฉพาะบัญชี Google ของเจ้าของระบบ (ไม่ต้องใช้ PIN)</span> • ถ้าเวลาลงงานผิด ให้แก้ที่แท็บ "รายงาน" ของระบบนี้ แล้วเปิดรายงานในระบบค่าแรงใหม่</p>
         </div>
       </div>
 
@@ -534,7 +546,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '03.12-r23',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '04.12-r24',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -575,6 +587,124 @@ const CONFIG = {
   TZ: 'Asia/Bangkok'
 };
 
+/* =====================================================================
+ * รหัสบริษัท (r24) — หน้าเว็บนี้ใช้ร่วมกันหลายบริษัท แยกด้วย ?c=รหัส ท้ายลิงก์
+ *   ไม่มี ?c=            ➜ บริษัทเจ้าของระบบ ใช้ CONFIG.API_URL ด้านบน เหมือนเดิมทุกอย่าง
+ *   ?c=รหัสที่มีในระบบ   ➜ ใช้ลิงก์ของบริษัทนั้นจากไฟล์ customers.js (สคริปต์ตั้งค่าลูกค้าใหม่เขียนให้)
+ *   ?c=รหัสที่ไม่มี/ว่าง  ➜ แจ้งเตือนแล้วหยุด "ห้าม" ตกไปใช้ของบริษัทเจ้าของระบบ
+ * customers.js ใครก็เปิดอ่านได้ จึงเข้ารหัสทุกแถวด้วย "รหัสในลิงก์" ของบริษัทนั้น (รหัสบริษัท + ตัวสุ่ม 10 ตัว)
+ *   ทำกุญแจจากรหัส (PBKDF2) → 16 ไบต์แรกใช้หาแถว, 32 ไบต์ถัดไปใช้ถอดลิงก์ (AES-GCM)
+ *   ไม่มีรหัสที่ถูกต้อง = ไม่รู้ว่ามีบริษัทไหน และไม่รู้ลิงก์ของใคร
+ * ===================================================================*/
+/* TENANT-BEGIN (ชุดทดสอบดึงโค้ดช่วงนี้ไปรัน อย่าลบบรรทัดนี้) */
+/** อ่านรหัสจากท้ายลิงก์: คืน null = ไม่มี ?c= เลย, คืนข้อความ (อาจว่าง) = มี ?c= */
+function tenantCodeFromUrl(search) {
+  const m = String(search || '').match(/[?&]c=([^&#]*)/);
+  if (!m) return null;
+  let v = m[1].replace(/\+/g, ' ');
+  try { v = decodeURIComponent(v); } catch (e) { /* รหัสเพี้ยน ใช้ตามที่พิมพ์มา ซึ่งจะไม่ตรงกับบริษัทไหน */ }
+  return v.trim().toLowerCase();
+}
+/* สูตรทำกุญแจ — ต้องตรงกับ TENANT_KDF ใน ตั้งค่าลูกค้าใหม่/new-customer.mjs */
+const TENANT_KDF = { salt: 'faceatt-customers-v1', iter: 150000 };
+/** แปลง base64url เป็นไบต์ */
+function b64uBytes(s) {
+  let t = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+  while (t.length % 4) t += '=';
+  const bin = atob(t), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+/** ทำ id (ใช้หาแถว) + กุญแจถอดรหัส จากรหัสในลิงก์ */
+async function tenantKeys(code) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
+  const bits = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(TENANT_KDF.salt), iterations: TENANT_KDF.iter }, base, 384));
+  const id = Array.from(bits.slice(0, 16), (b) => b.toString(16).padStart(2, '0')).join('');
+  const key = await crypto.subtle.importKey('raw', bits.slice(16, 48), 'AES-GCM', false, ['decrypt']);
+  return { id, key };
+}
+/** หาข้อมูลบริษัทจากรหัส: คืน { api, payroll } หรือ null ถ้ารหัสไม่มี/ถอดไม่ได้/ลิงก์ไม่ถูกรูปแบบ */
+async function findTenant(code, customers) {
+  if (!code || !/^[a-z0-9][a-z0-9-]{1,59}$/.test(code)) return null;
+  if (!customers || customers.v !== 2 || !customers.list || typeof customers.list !== 'object') return null;
+  try {
+    const k = await tenantKeys(code);
+    if (!Object.prototype.hasOwnProperty.call(customers.list, k.id)) return null;
+    const e = customers.list[k.id];
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64uBytes(e.iv) }, k.key, b64uBytes(e.ct));
+    const t = JSON.parse(new TextDecoder().decode(plain));
+    const isExec = (u) => /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(u || ''));
+    if (!t || !isExec(t.api)) return null;
+    return { api: t.api, payroll: isExec(t.payroll) ? t.payroll : '' };
+  } catch (err) {
+    return null;     // ถอดไม่ได้ / เบราว์เซอร์เก่าไม่มี crypto.subtle = ถือว่ารหัสผิด
+  }
+}
+/* TENANT-END */
+const TENANT = { code: tenantCodeFromUrl(location.search), payroll: '', error: '' };
+// มีรหัสบริษัทมากับลิงก์ ➜ ล้างลิงก์ของบริษัทเจ้าของระบบทิ้งทันที ก่อนที่โค้ดส่วนอื่นจะเรียกเซิร์ฟเวอร์ได้
+if (TENANT.code !== null) CONFIG.API_URL = '';
+// หน้าของบริษัทเจ้าของระบบ = ไม่มีรหัสบริษัท และมีลิงก์เซิร์ฟเวอร์ของเจ้าของ (ฉบับในชุดของลูกค้า ลิงก์นี้ถูกล้างเป็นค่าว่าง)
+const OWNER_PAGE = TENANT.code === null && !!CONFIG.API_URL;
+// token แอดมินเก็บแยกตามบริษัท (มือถือเครื่องเดียวอาจเปิดได้หลายบริษัท)
+const ADMIN_TOKEN_KEY = 'adminToken' + (TENANT.code ? '_' + TENANT.code : '');
+
+/** โหลดรายชื่อบริษัท (customers.js) เฉพาะตอนที่ลิงก์มีรหัส — คืน null ถ้าโหลดไม่ได้ */
+function loadCustomers() {
+  return new Promise((resolve) => {
+    const s = document.createElement('script');
+    let done = false;
+    const finish = (v) => { if (!done) { done = true; resolve(v); } };
+    s.src = 'customers.js?t=' + Date.now();          // ใส่เวลา กันเบราว์เซอร์จำไฟล์เก่า (ลูกค้าใหม่ต้องเห็นทันที)
+    s.onload = () => finish(window.CUSTOMERS && typeof window.CUSTOMERS === 'object' ? window.CUSTOMERS : null);
+    s.onerror = () => finish(null);
+    setTimeout(() => finish(null), 15000);
+    document.head.appendChild(s);
+  });
+}
+
+/** ตั้งค่าลิงก์เซิร์ฟเวอร์ตามรหัสบริษัท — คืน true = ใช้งานต่อได้, false = รหัสผิด (ต้องหยุด) */
+async function initTenant() {
+  if (!OWNER_PAGE) {
+    // ชุดของลูกค้า: ระบบค่าแรงเปิดด้วยรหัสผ่าน (ไม่ใช่บัญชี Google ของเจ้าของระบบ) แก้ข้อความใต้ปุ่มให้ตรง
+    const note = $('#payroll-note');
+    if (note) note.textContent = 'เปิดด้วยรหัสผ่านของระบบค่าแรง (คนละตัวกับ PIN ของหน้านี้)';
+  }
+  if (TENANT.code === null) return true;             // ไม่มีรหัส = บริษัทเจ้าของระบบ
+  const isGas = typeof google !== 'undefined' && google.script && google.script.run;
+  if (isGas) return true;                            // เปิดจากลิงก์ Apps Script โดยตรง ไม่ใช้รหัส
+  const customers = await loadCustomers();
+  if (!customers) {
+    TENANT.error = 'โหลดข้อมูลบริษัทไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วเปิดใหม่';
+    return false;
+  }
+  const t = await findTenant(TENANT.code, customers);
+  if (!t) {
+    TENANT.error = 'ลิงก์นี้ไม่ถูกต้อง กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ';
+    return false;
+  }
+  CONFIG.API_URL = t.api;
+  TENANT.payroll = t.payroll;
+  // ลิงก์ "เปิดระบบค่าแรง" ในหน้าแอดมิน: ชี้ไปของบริษัทนี้ ถ้าไม่มีให้ซ่อนปุ่ม (ห้ามชี้ไปของบริษัทเจ้าของระบบ)
+  const a = $('#payroll-link');
+  if (a) { if (t.payroll) a.href = t.payroll; else { a.removeAttribute('href'); a.hidden = true; } }
+  return true;
+}
+
+/** หน้าแรกตอนรหัสบริษัทผิด: ซ่อนปุ่มลงเวลา แสดงกล่องแจ้งเตือน */
+function showTenantError() {
+  $('#view-home').classList.add('tenant-bad');
+  $('#company-name').textContent = '⚠️';
+  $('#tenant-error-title').textContent = /โหลด/.test(TENANT.error) ? 'โหลดข้อมูลบริษัทไม่สำเร็จ' : 'ไม่พบรหัสบริษัท';
+  $('#tenant-error-text').textContent = TENANT.error;
+  $('#tenant-error-code').textContent = TENANT.code || '(ว่าง)';
+  $('#tenant-error').hidden = false;
+  const a = $('#payroll-link');
+  if (a) { a.removeAttribute('href'); a.hidden = true; }
+}
+
 const TYPES = {
   CLOCK_IN:  { label: 'เข้างาน', en: 'Clock-in', icon: '🏢', chip: 'green' },
   CLOCK_OUT: { label: 'เลิกงาน', en: 'Clock-out', icon: '🏠', chip: 'red' },
@@ -608,6 +738,7 @@ function api(action, payload) {
         .apiHandler(action, payload);
     });
   } else {
+    if (TENANT.error) return Promise.reject(new Error(TENANT.error));   // รหัสบริษัทผิด ไม่เรียกเซิร์ฟเวอร์ใดทั้งสิ้น
     if (!CONFIG.API_URL) return Promise.reject(new Error('ยังไม่ได้ตั้งค่า API_URL ในไฟล์ index.html'));
     p = fetch(CONFIG.API_URL, {
       method: 'POST',
@@ -667,6 +798,8 @@ async function boot() {
   bindUI();
   initLang();
   startClock();
+  // รหัสบริษัท (?c=) ต้องรู้ก่อนเรียกเซิร์ฟเวอร์ — รหัสผิดให้หยุดที่กล่องแจ้งเตือน ไม่ขอ GPS ไม่เรียกเซิร์ฟเวอร์
+  if (!(await initTenant())) { showTenantError(); return; }
   startGps();
   try {
     const d = await api('init');
@@ -1197,6 +1330,12 @@ const MY_RULES = [
   ['ได้ตำแหน่งแล้ว', 'တည်နေရာ ရပြီ'],
   [/^ความแม่นยำ (.+)$/, m => 'တိကျမှု ' + myUnits(m[1])],
   ['ยังไม่ได้ตั้งค่าสถานที่ทำงาน', 'အလုပ်နေရာ မသတ်မှတ်ရသေးပါ'],
+  // รหัสบริษัทผิด (r24) — ยังไม่ได้ให้พนักงานเมียนมาตรวจคำ
+  ['ไม่พบรหัสบริษัท', 'ကုမ္ပဏီကုဒ် မတွေ့ပါ'],
+  ['โหลดข้อมูลบริษัทไม่สำเร็จ', 'ကုမ္ပဏီအချက်အလက် ဖွင့်မရပါ'],
+  ['ลิงก์นี้ไม่ถูกต้อง กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ', 'ဤလင့်ခ် မမှန်ပါ။ စီမံသူထံမှ လင့်ခ်အသစ် တောင်းပါ'],
+  ['โหลดข้อมูลบริษัทไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วเปิดใหม่', 'ကုမ္ပဏီအချက်အလက် ဖွင့်မရပါ။ အင်တာနက် စစ်ပြီး ပြန်ဖွင့်ပါ'],
+  ['รหัส:', 'ကုဒ်:'],
   ['กรุณาให้ผู้ดูแลเพิ่มสถานที่ในหน้า Admin', 'စီမံသူကို အလုပ်နေရာ ထည့်ခိုင်းပါ'],
   [/^อยู่ในพื้นที่: (.+)$/, 'လုပ်ငန်းခွင်အတွင်း: $1'],
   [/^ห่างจุดเช็กอิน (.+?) \(รัศมี (.+?)\) • GPS (.+)$/, m => 'အကွာအဝေး ' + myUnits(m[1]) + ' (အချင်းဝက် ' + myUnits(m[2]) + ') • GPS ' + myUnits(m[3])],
@@ -2152,7 +2291,7 @@ function clearResultTimer() { if (state.resultTimer) { clearInterval(state.resul
 function openAdmin() {
   state.prevView = 'admin';
   showView('admin');
-  if (!state.adminToken) { try { state.adminToken = sessionStorage.getItem('adminToken'); } catch (e) { } }
+  if (!state.adminToken) { try { state.adminToken = sessionStorage.getItem(ADMIN_TOKEN_KEY); } catch (e) { } }
   if (state.adminToken) loadAdmin(); else showAdminLogin();
 }
 
@@ -2171,7 +2310,7 @@ async function adminLogin() {
   try {
     const res = await api('adminLogin', { pin });
     state.adminToken = res.token;
-    try { sessionStorage.setItem('adminToken', res.token); } catch (e) { }
+    try { sessionStorage.setItem(ADMIN_TOKEN_KEY, res.token); } catch (e) { }
     hideLoading();
     if (res.isDefaultPin) toast('⚠️ คุณยังใช้ PIN เริ่มต้น กรุณาเปลี่ยนที่แท็บ "เวลางาน"', 'err', 6000);
     await loadAdmin();
@@ -2181,14 +2320,14 @@ async function adminLogin() {
 async function adminLogout() {
   try { await api('adminLogout', { token: state.adminToken }); } catch (e) { }
   state.adminToken = null;
-  try { sessionStorage.removeItem('adminToken'); } catch (e) { }
+  try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (e) { }
   showAdminLogin();
 }
 
 function handleAuthError(e) {
   if (e && /เซสชัน/.test(e.message)) {
     state.adminToken = null;
-    try { sessionStorage.removeItem('adminToken'); } catch (x) { }
+    try { sessionStorage.removeItem(ADMIN_TOKEN_KEY); } catch (x) { }
     toast(e.message, 'err');
     state.prevView = 'admin';
     showView('admin');
