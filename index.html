@@ -617,7 +617,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '05.12-r31',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '05.12-r32',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -717,8 +717,12 @@ async function findTenant(code, customers) {
 }
 /* TENANT-END */
 const TENANT = { code: tenantCodeFromUrl(location.search), payroll: '', error: '' };
-// มีรหัสบริษัทมากับลิงก์ ➜ ล้างลิงก์ของบริษัทเจ้าของระบบทิ้งทันที ก่อนที่โค้ดส่วนอื่นจะเรียกเซิร์ฟเวอร์ได้
-if (TENANT.code !== null) CONFIG.API_URL = '';
+// r32: โดเมนของลูกค้า (scan.tokbat.app / tokbat.app) ไม่เปิดหน้าของบริษัทเจ้าของระบบ
+// บริษัทเจ้าของระบบใช้ลิงก์ GitHub Pages เดิมเท่านั้น (5/12/2569 ผู้ใช้สั่ง)
+const CUSTOMER_ONLY_HOSTS = ['scan.tokbat.app', 'tokbat.app'];
+const NO_OWNER_HERE = TENANT.code === null && CUSTOMER_ONLY_HOSTS.indexOf(location.hostname) >= 0;
+// มีรหัสบริษัทมากับลิงก์ (หรืออยู่บนโดเมนของลูกค้า) ➜ ล้างลิงก์ของบริษัทเจ้าของระบบทิ้งทันที ก่อนที่โค้ดส่วนอื่นจะเรียกเซิร์ฟเวอร์ได้
+if (TENANT.code !== null || NO_OWNER_HERE) CONFIG.API_URL = '';
 // หน้าของบริษัทเจ้าของระบบ = ไม่มีรหัสบริษัท และมีลิงก์เซิร์ฟเวอร์ของเจ้าของ (ฉบับในชุดของลูกค้า ลิงก์นี้ถูกล้างเป็นค่าว่าง)
 const OWNER_PAGE = TENANT.code === null && !!CONFIG.API_URL;
 // token แอดมินเก็บแยกตามบริษัท (มือถือเครื่องเดียวอาจเปิดได้หลายบริษัท)
@@ -745,7 +749,10 @@ async function initTenant() {
     const note = $('#payroll-note');
     if (note) note.textContent = 'เปิดด้วยรหัสผ่านของระบบค่าแรง (คนละตัวกับ PIN ของหน้านี้)';
   }
-  if (TENANT.code === null) return true;             // ไม่มีรหัส = บริษัทเจ้าของระบบ
+  if (TENANT.code === null) {                        // ไม่มีรหัส = บริษัทเจ้าของระบบ
+    if (NO_OWNER_HERE) { TENANT.error = 'ลิงก์นี้ไม่ถูกต้อง กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ'; return false; }   // แต่บนโดเมนลูกค้าไม่เปิดให้
+    return true;
+  }
   const isGas = typeof google !== 'undefined' && google.script && google.script.run;
   if (isGas) return true;                            // เปิดจากลิงก์ Apps Script โดยตรง ไม่ใช้รหัส
   const customers = await loadCustomers();
