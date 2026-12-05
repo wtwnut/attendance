@@ -148,6 +148,9 @@
   .chip.green{background:#dcfce7;color:#15803d} .chip.red{background:#fee2e2;color:#b91c1c}
   .chip.amber{background:#fef3c7;color:#b45309} .chip.violet{background:#ede9fe;color:#6d28d9}
   .chip.gray{background:#eef0f5;color:#555}
+  .gps-flag{margin-top:6px;padding:6px 9px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:12px;line-height:1.45}
+  .gps-filter{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:14px;font-weight:600;cursor:pointer}
+  .gps-filter input{width:18px;height:18px}
   .item.voided{opacity:.55} .item.voided .item-title{text-decoration:line-through}
   .edit-stamp{margin-top:6px;padding:6px 9px;border-radius:9px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:12px;line-height:1.45}
   .toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
@@ -555,6 +558,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
         </div>
         <button class="btn block" id="btn-add-log" style="margin-bottom:12px">＋ เพิ่มเวลาเข้า/เลิกงาน (แอดมิน)</button>
         <div class="stats" id="log-stats"></div>
+        <div id="log-gps-filter"></div>
         <div class="list" id="log-list"></div>
       </div>
     </div>
@@ -580,7 +584,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '05.12-r26',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '05.12-r27',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -912,13 +916,29 @@ function startGps() {
   if (state.gpsWatch != null) navigator.geolocation.clearWatch(state.gpsWatch);
   state.gpsWatch = navigator.geolocation.watchPosition(
     p => {
-      state.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, time: Date.now() };
+      state.pos = posFrom(p);
       state.gpsError = null;
       renderLocation();
     },
     err => { state.gpsError = gpsErrorText(err); renderLocation(); },
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
   );
+}
+
+/* เก็บตำแหน่งที่ได้ + จดตัวอย่างไว้ให้เซิร์ฟเวอร์ตรวจ GPS ปลอม (r27)
+ * GPS จริงจะขยับเล็กน้อยเสมอ ส่วนแอปจำลองตำแหน่งมักส่งพิกัดเดิมเป๊ะซ้ำ ๆ — เซิร์ฟเวอร์เป็นคนตัดสิน หน้าเว็บแค่ส่งข้อมูล */
+function posFrom(p) {
+  const pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, time: Date.now(),
+    ts: Number(p.timestamp) || 0 };
+  const s = state.gpsSamples || (state.gpsSamples = []);
+  if (!s.length || s[s.length - 1][3] !== pos.ts) s.push([pos.lat, pos.lng, pos.acc, pos.ts, pos.time]);
+  while (s.length > 15) s.shift();
+  return pos;
+}
+/** ตัวอย่าง GPS ช่วง 60 วินาทีล่าสุด [lat, lng, acc, เวลาของพิกัด] สูงสุด 12 ค่า */
+function gpsSamplesForServer() {
+  const now = Date.now();
+  return (state.gpsSamples || []).filter(x => now - x[4] <= 60000).slice(-12).map(x => x.slice(0, 4));
 }
 
 function gpsErrorText(err) {
@@ -936,7 +956,7 @@ function getFreshPosition(force) {
     if (!('geolocation' in navigator)) return reject(new Error('อุปกรณ์นี้ไม่รองรับ GPS'));
     navigator.geolocation.getCurrentPosition(
       p => {
-        state.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, time: Date.now() };
+        state.pos = posFrom(p);
         renderLocation();
         resolve(state.pos);
       },
@@ -1440,6 +1460,7 @@ const MY_RULES = [
   [/^คุณ(.+?) ไม่ได้รับสิทธิ์ลงเวลานอกพื้นที่ — (.+)$/, m => m[1] + ' — ဧရိယာပြင်ပ မှတ်တမ်းတင်ခွင့် မရှိပါ။ ' + myTr(m[2])],
   [/^ไม่พบใบหน้านี้ในระบบ.*$/, 'ဤမျက်နှာကို စနစ်တွင် မတွေ့ပါ (သို့) မကြည်ပါ — လင်းသောနေရာတွင် ထပ်စမ်းပါ'],
   [/^คุณ(.+?) เพิ่งบันทึก "(.+?)" ไปแล้วเมื่อ (.+?) น\.$/, m => m[1] + ' — "' + myTr(m[2]) + '" ကို ' + m[3] + ' တွင် မှတ်ပြီးပါပြီ'],
+  [/^คุณ(.+?) ตำแหน่ง GPS ผิดปกติ — ห่างจากที่สแกนครั้งก่อน (.+?) ภายใน (\d+) นาที.*$/, m => m[1] + ' — GPS တည်နေရာ ပုံမှန်မဟုတ်ပါ။ ယခင်စကင်ဖတ်ခဲ့သည့်နေရာမှ ' + myUnits(m[2]) + ' ဝေးသည် (' + m[3] + ' မိနစ်အတွင်း)။ တည်နေရာအတု app ကို ပိတ်ပြီး ပြန်စကင်ဖတ်ပါ (သို့) ခေါင်းဆောင်ကို ဆက်သွယ်ပါ'],
   [/^คุณลงเวลาเลิกงานไปแล้วเมื่อ (.+?) น\..*$/, '$1 တွင် အလုပ်ဆင်း မှတ်ပြီးပါပြီ — အလုပ်ပြန်စလျှင် "အလုပ်ဝင်" ကို အရင်နှိပ်ပါ'],
   [/^ระบบกำลังทำงานหนัก.*$/, 'စနစ် အလုပ်များနေသည် — ထပ်စမ်းပါ'],
   [/^ไม่ได้รับพิกัด GPS.*$/, 'GPS တည်နေရာ မရပါ'],
@@ -1568,6 +1589,7 @@ const EN_RULES = [
   [/^คุณ(.+?) ไม่ได้รับสิทธิ์ลงเวลานอกพื้นที่ — (.+)$/, m => m[1] + ' — not allowed to clock in outside the work area. ' + enTr(m[2])],
   [/^ไม่พบใบหน้านี้ในระบบ.*$/, 'This face is not in the system or is not clear — try again in a bright place'],
   [/^คุณ(.+?) เพิ่งบันทึก "(.+?)" ไปแล้วเมื่อ (.+?) น\.$/, m => m[1] + ' — "' + enTr(m[2]) + '" was already recorded at ' + m[3]],
+  [/^คุณ(.+?) ตำแหน่ง GPS ผิดปกติ — ห่างจากที่สแกนครั้งก่อน (.+?) ภายใน (\d+) นาที.*$/, m => m[1] + ' — unusual GPS location: ' + enUnits(m[2]) + ' from your last scan within ' + m[3] + ' min. Turn off any fake-location app and scan again, or contact your supervisor'],
   [/^คุณลงเวลาเลิกงานไปแล้วเมื่อ (.+?) น\..*$/, 'You already clocked out at $1 — if you start work again, tap "Clock-in" first'],
   [/^ระบบกำลังทำงานหนัก.*$/, 'The system is busy — please try again'],
   [/^ไม่ได้รับพิกัด GPS.*$/, 'No GPS location was received'],
@@ -2493,6 +2515,8 @@ async function submitCheckIn(s, descriptor, canvas) {
   const payload = type => ({
     type, descriptor,
     lat: pos.lat, lng: pos.lng, accuracy: pos.acc,
+    gpsSamples: gpsSamplesForServer(),                       // r27 ตรวจ GPS ปลอม
+    gpsAgeMs: pos.ts ? Date.now() - pos.ts : null,           // พิกัดนี้เก่าแค่ไหน (เทียบนาฬิกาเครื่องเดียวกัน)
     photo: stamp(type),
     liveness: s.challenges.length > 0,
     offsite: !!s.offsite,
@@ -2822,7 +2846,7 @@ const SETTING_LABELS = {
   LATE_GRACE_MIN: 'ผ่อนผันมาสาย (นาที)', DAY_TOLERANCE_MIN: 'ผ่อนผันตอนนับวันทำงาน (นาที)', OT_MIN_MINUTES: 'OT ขั้นต่ำ (นาที)', OT_ROUND_MIN: 'ปัดเศษ OT (นาที)', OT_MAX_MINUTES: 'เพดาน OT ต่อวัน (นาที)', REGULAR_WORK_MIN: 'เวลาทำงานปกติต่อวัน (นาที)', DAY_CUTOFF: 'เวลาตัดรอบวันทำงาน',
   FACE_MATCH_THRESHOLD: 'เกณฑ์ความเหมือนใบหน้า', FACE_MATCH_MARGIN: 'ระยะห่างกันจำผิดคน', MAX_GPS_ACCURACY_M: 'ความคลาดเคลื่อน GPS สูงสุด (ม.)',
   DEFAULT_RADIUS_M: 'รัศมีเริ่มต้น (ม.)', DUPLICATE_BLOCK_MIN: 'กันบันทึกซ้ำภายใน (นาที)',
-  LIVENESS_ENABLED: 'ตรวจคนจริง (กะพริบตา/หันหน้า)', SAVE_PHOTO: 'บันทึกรูปถ่ายหลักฐาน', TIMEZONE: 'เขตเวลา',
+  LIVENESS_ENABLED: 'ตรวจคนจริง (กะพริบตา/หันหน้า)', SAVE_PHOTO: 'บันทึกรูปถ่ายหลักฐาน', GPS_SPOOF_CHECK: 'ตรวจ GPS ปลอม (ติดธงรายการน่าสงสัย)', GPS_SPOOF_BLOCK: 'บล็อกเมื่อตำแหน่งกระโดดไกลเร็วเกินจริง', TIMEZONE: 'เขตเวลา',
   LANG_MAIN: 'ภาษาหลักของหน้าลงเวลา', LANG_SUB: 'ภาษารอง (ตัวเล็กใต้ภาษาหลัก / ปุ่มธงสลับภาษา)',
   THEME: 'ธีมสีของหน้าลงเวลา'
 };
@@ -2846,7 +2870,7 @@ function langSelectHtml(id, value, allowNone) {
 const SETTING_GROUPS = {
   work: ['WORK_START', 'WORK_END', 'LATE_GRACE_MIN', 'REGULAR_WORK_MIN', 'DAY_TOLERANCE_MIN', 'DAY_CUTOFF', 'OT_MIN_MINUTES', 'OT_ROUND_MIN', 'OT_MAX_MINUTES', 'OT_RATE'],
   look: ['COMPANY_NAME', 'LANG_MAIN', 'LANG_SUB', 'THEME'],
-  scan: ['FACE_MATCH_THRESHOLD', 'FACE_MATCH_MARGIN', 'LIVENESS_ENABLED', 'MAX_GPS_ACCURACY_M', 'DEFAULT_RADIUS_M', 'DUPLICATE_BLOCK_MIN', 'SAVE_PHOTO']
+  scan: ['FACE_MATCH_THRESHOLD', 'FACE_MATCH_MARGIN', 'LIVENESS_ENABLED', 'MAX_GPS_ACCURACY_M', 'DEFAULT_RADIUS_M', 'DUPLICATE_BLOCK_MIN', 'SAVE_PHOTO', 'GPS_SPOOF_CHECK', 'GPS_SPOOF_BLOCK']
 };
 function settingGroup(key) {
   return Object.keys(SETTING_GROUPS).find(g => SETTING_GROUPS[g].includes(key)) || 'data';
@@ -3023,6 +3047,14 @@ async function loadLogs(date) {
 
 function renderLogs(logs, date) {
   state.logs = logs; state.logsDate = date;
+  // r27 รายการที่ติดธง "GPS น่าสงสัย" — ติ๊กเพื่อดูเฉพาะรายการเหล่านี้ (ระบบไม่บล็อก ให้แอดมินตัดสินเอง)
+  const flagged = logs.filter(l => l.gpsFlag && !/^VOID_/.test(l.type));
+  if (!flagged.length) state.logsGpsOnly = false;
+  $('#log-gps-filter').innerHTML = flagged.length ? `<label class="gps-filter"><input type="checkbox" id="log-gps-only"${state.logsGpsOnly ? ' checked' : ''}>
+    ⚠️ GPS น่าสงสัย ${flagged.length} รายการ — ติ๊กเพื่อดูเฉพาะรายการนี้</label>` : '';
+  const cb = $('#log-gps-only');
+  if (cb) cb.onchange = () => { state.logsGpsOnly = cb.checked; renderLogs(state.logs, state.logsDate); };
+  const shown = state.logsGpsOnly ? flagged : logs;
   const count = t => logs.filter(l => l.type === t).length;
   const late = logs.filter(l => l.lateMinutes > 0).length;
   $('#log-stats').innerHTML = `
@@ -3030,7 +3062,7 @@ function renderLogs(logs, date) {
     <div class="stat"><b style="color:var(--red)">${late}</b><span>มาสาย</span></div>
     <div class="stat"><b>${fmtHours(logs.reduce((t, l) => t + (l.workMinutes || 0), 0))}</b><span>ชม.ปกติรวม</span></div>
     <div class="stat"><b style="color:var(--violet)">${fmtHours(logs.reduce((t, l) => t + (l.otMinutes || 0), 0))}</b><span>OT รวม (ชม.)</span></div>`;
-  $('#log-list').innerHTML = logs.length ? logs.map(l => {
+  $('#log-list').innerHTML = shown.length ? shown.map(l => {
     const voided = /^VOID_/.test(l.type);
     const t = TYPES[l.type] || { label: voided ? 'ยกเลิกแล้ว' : l.type, chip: 'gray', icon: '⊘' };
     const bad = l.lateMinutes > 0 || l.earlyMinutes > 0 || /ไม่พบ|ไม่ถึง|ตรวจสอบ/.test(l.status);
@@ -3051,6 +3083,7 @@ function renderLogs(logs, date) {
         ${l.photoUrl ? `<a class="small" href="${esc(l.photoUrl)}" target="_blank" rel="noopener">🖼️ รูปหลักฐาน</a>` : ''}
         ${noGps ? '' : `<a class="small" href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">🗺️ พิกัด</a>`}
       </div>
+      ${l.gpsFlag ? `<div class="gps-flag">⚠️ GPS น่าสงสัย: ${esc(l.gpsFlag).split(' | ').join('<br>')}<br><span style="opacity:.8">ตรวจรูปหลักฐานและพิกัด ถ้าไม่ได้อยู่หน้างานจริง กด "ยกเลิกรายการ"</span></div>` : ''}
       ${l.editedAt ? `<div class="edit-stamp">✍️ ${esc(l.editedBy || 'แอดมิน')} แก้ไขล่าสุด ${esc(l.editedAt)} น.<br>${esc(l.editNote).split(' | ').join('<br>')}</div>` : ''}
       ${voided ? '' : `<div class="item-actions">
         <button class="btn sm" data-act="edit-log" data-id="${esc(l.logId)}">✏️ แก้เวลา</button>
