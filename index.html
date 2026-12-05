@@ -43,6 +43,10 @@
   .icon-btn.dark{background:#eef0f7;color:var(--text)}
   .home-main{margin-top:-48px}
   .loc-card{display:flex;gap:12px;align-items:center}
+  /* r29 แถบชุดทดลองสำหรับขาย / ช่วงทดลองใช้ */
+  .demo-bar{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#fff4d6;color:#7a5200;border:1px solid #f0d48a;font-size:13px;line-height:1.45;text-align:center}
+  .demo-bar b{font-family:ui-monospace,Menlo,monospace;letter-spacing:1px}
+  @media (prefers-color-scheme:dark){.demo-bar{background:#3a2f12;color:#f3d79a;border-color:#6b5520}}
   .loc-icon{width:46px;height:46px;border-radius:14px;background:var(--th-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
   .loc-card.ok .loc-icon{background:#dcfce7} .loc-card.bad .loc-icon{background:#fee2e2}
   .loc-body{flex:1;min-width:0}
@@ -395,6 +399,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <p id="tenant-error-text">ลิงก์นี้ไม่ถูกต้อง กรุณาขอลิงก์ใหม่จากผู้ดูแลระบบ</p>
       <p class="small muted" style="margin-bottom:0">รหัส: <span class="code" id="tenant-error-code" data-noi18n></span></p>
     </div>
+    <div class="demo-bar" id="demo-bar" hidden></div>
     <div class="card loc-card" id="loc-card">
       <div class="loc-icon svg-ic" id="loc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
       <div class="loc-body">
@@ -584,7 +589,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '05.12-r28',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '05.12-r29',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -850,6 +855,7 @@ async function boot() {
     state.serverOffset = d.serverTime - Date.now();
     $('#company-name').textContent = d.companyName || 'ระบบลงเวลาทำงาน';
     document.title = 'ลงเวลา | ' + (d.companyName || '');
+    renderDemoBar();
     renderLocation();
   } catch (e) {
     $('#company-name').textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
@@ -984,7 +990,33 @@ function findLocation(pos) {
     if (!nearest || d < nearest.distance) nearest = { loc: l, distance: d };
     if (d <= l.radius && (!inside || d < inside.distance)) inside = { loc: l, distance: d };
   });
+  // ชุดทดลองสำหรับขาย (r29): ลงเวลาได้ทุกที่ — ถือว่าอยู่ในสถานที่ที่ใกล้ที่สุด (เซิร์ฟเวอร์ทำแบบเดียวกัน)
+  if (isDemo() && !inside && nearest) inside = nearest;
   return { nearest, inside };
+}
+const isDemo = () => !!(state.init && state.init.demo);
+const gpsTooInaccurate = pos => !isDemo() && pos.acc > state.init.maxGpsAccuracy;
+
+/** แถบบนหน้าแรก: ชุดทดลอง (PIN แอดมิน + ล้างทุกคืน) หรือ ทดลองใช้ถึงวันที่ */
+function renderDemoBar() {
+  const el = $('#demo-bar'), d = state.init || {};
+  el.textContent = '';
+  if (d.demo) {
+    const t1 = document.createElement('span');
+    t1.textContent = 'ชุดทดลองใช้งาน • ข้อมูลสมมติ ล้างทุกคืน ' + (d.demo.resetAt || '02:00') + ' น.';
+    el.appendChild(t1);
+    if (d.demo.pin) {
+      el.appendChild(document.createElement('br'));
+      const t2 = document.createElement('span'); t2.textContent = 'PIN แอดมิน: ';
+      const b = document.createElement('b'); b.textContent = d.demo.pin; b.setAttribute('data-noi18n', '');
+      el.appendChild(t2); el.appendChild(b);
+    }
+  } else if (d.trialUntil) {
+    const [y, m, dd] = String(d.trialUntil).split('-');
+    el.textContent = 'ทดลองใช้ถึง ' + dd + '/' + m + '/' + (Number(y) + 543);
+  }
+  el.hidden = !el.textContent;
+  i18nApplyTree(el);
 }
 
 const fmtDist = m => m >= 1000 ? (m / 1000).toFixed(2) + '\u00a0กม.' : Math.round(m) + '\u00a0ม.';
@@ -1049,7 +1081,7 @@ function renderLocation_() {
     return;
   }
   const r = findLocation(state.pos);
-  const tooInaccurate = state.pos.acc > state.init.maxGpsAccuracy;
+  const tooInaccurate = gpsTooInaccurate(state.pos);
   if (r.inside && !tooInaccurate) {
     card.classList.add('ok');
     setLocIcon('pinOk');
@@ -1167,7 +1199,7 @@ async function startCheckIn(type) {
   hideLoading();
 
   const r = findLocation(pos);
-  const inaccurate = pos.acc > state.init.maxGpsAccuracy;
+  const inaccurate = gpsTooInaccurate(pos);
   if (inaccurate || !r.inside) {
     // นอกพื้นที่ / GPS ไม่แม่น: ถ้ามีพนักงานที่ได้รับสิทธิ์ "ลงเวลานอกพื้นที่" ให้สแกนต่อได้
     // เซิร์ฟเวอร์จะตรวจหลังจับคู่ใบหน้าว่าคนนี้ได้รับสิทธิ์จริงหรือไม่ และบันทึกพิกัดจริงไว้ตรวจย้อนหลัง
@@ -1189,6 +1221,17 @@ async function startCheckIn(type) {
  *   mode 'register' : ระบบตรวจท่าหน้าให้ ➜ ผู้ใช้กดปุ่มถ่ายเองเมื่อพร้อม ทีละภาพ ครบ 3 ภาพ ➜ ดูภาพ ➜ กดบันทึก
  * ===================================================================*/
 async function openScanner(opts) {
+  // ชุดทดลอง: ขอความยินยอมก่อนเก็บใบหน้า (ครั้งเดียวต่อการเปิดหน้า) — ใบหน้าและรูปถูกลบทุกคืน
+  if (opts.mode === 'register' && isDemo() && !state.demoConsent) {
+    openModal(`<h3>ทดลองลงทะเบียนใบหน้า</h3>
+      <p class="muted">นี่คือระบบทดลองใช้งาน ข้อมูลใบหน้าและรูปถ่ายที่ลงทะเบียนจะใช้เพื่อทดลองสแกนลงเวลาเท่านั้น
+      และจะถูกลบทั้งหมดโดยอัตโนมัติทุกคืนเวลา ${esc(state.init.demo.resetAt || '02:00')} น. ไม่นำไปใช้หรือเปิดเผยต่อ</p>
+      <p class="muted">ผู้ที่ทดลองใช้ระบบเดียวกันในวันนั้นอาจเห็นชื่อและรูปที่ลงทะเบียนไว้ กรุณาอย่าใช้ชื่อจริงหรือข้อมูลส่วนตัวอื่น</p>
+      <div class="modal-actions"><button class="btn" id="c-no">ยกเลิก</button><button class="btn primary" id="c-yes">ยินยอมและเริ่มสแกน</button></div>`);
+    $('#c-no').onclick = closeModal;
+    $('#c-yes').onclick = () => { state.demoConsent = true; closeModal(); openScanner(opts); };
+    return;
+  }
   const s = {
     ...opts, running: true, phase: 'loading', startTime: 0, stable: 0, busy: false,
     challenges: [], idx: 0, refDescriptor: null,
@@ -1381,6 +1424,11 @@ const MY_MONTHS = { 'มกราคม': 'ဇန်နဝါရီ', 'กุม
 // [รูปแบบภาษาไทย (ทั้งข้อความ), คำแปลพม่า] — $1 $2 = ส่วนที่ดึงมาจากข้อความเดิม, ฟังก์ชัน = แปลซ้อน
 const MY_RULES = [
   // ---------- หน้าแรก ----------
+  [/^ชุดทดลองใช้งาน • ข้อมูลสมมติ ล้างทุกคืน (\d\d:\d\d) น\.$/, m => 'စမ်းသပ်စနစ် • နမူနာဒေတာ၊ ညတိုင်း ' + m[1] + ' တွင် ပြန်ရှင်းသည်'],
+  ['PIN แอดมิน:', 'Admin PIN:'],
+  [/^ทดลองใช้ถึง (.+)$/, m => 'စမ်းသုံးကာလ ' + m[1] + ' အထိ'],
+  ['หมดช่วงทดลองใช้', 'စမ်းသုံးကာလ ကုန်ဆုံးပြီ'],
+  [/^ช่วงทดลองใช้สิ้นสุดแล้วเมื่อ (.+) กรุณาติดต่อผู้ให้บริการเพื่อใช้งานต่อ$/, m => 'စမ်းသုံးကာလ ' + m[1] + ' တွင် ကုန်ဆုံးပြီ။ ဆက်သုံးရန် ဝန်ဆောင်မှုပေးသူကို ဆက်သွယ်ပါ'],
   ['กำลังโหลด...', 'ဖွင့်နေသည်...'],
   ['ระบบลงเวลาทำงานด้วยใบหน้า', 'မျက်နှာဖြင့် အလုပ်ချိန် မှတ်တမ်းစနစ်'],
   ['กำลังค้นหาตำแหน่ง GPS...', 'GPS တည်နေရာ ရှာနေသည်...'],
@@ -1511,6 +1559,11 @@ const EN_MONTHS = { 'มกราคม': 'January', 'กุมภาพัน�
 
 const EN_RULES = [
   // ---------- หน้าแรก ----------
+  [/^ชุดทดลองใช้งาน • ข้อมูลสมมติ ล้างทุกคืน (\d\d:\d\d) น\.$/, m => 'Demo system • sample data, reset nightly at ' + m[1]],
+  ['PIN แอดมิน:', 'Admin PIN:'],
+  [/^ทดลองใช้ถึง (.+)$/, m => 'Free trial until ' + m[1]],
+  ['หมดช่วงทดลองใช้', 'Trial period ended'],
+  [/^ช่วงทดลองใช้สิ้นสุดแล้วเมื่อ (.+) กรุณาติดต่อผู้ให้บริการเพื่อใช้งานต่อ$/, m => 'The trial period ended on ' + m[1] + '. Please contact your provider to continue.'],
   ['กำลังโหลด...', 'Loading...'],
   ['ระบบลงเวลาทำงานด้วยใบหน้า', 'Face scan time attendance'],
   ['กำลังค้นหาตำแหน่ง GPS...', 'Finding your GPS location...'],
@@ -2549,6 +2602,7 @@ async function submitCheckIn(s, descriptor, canvas) {
       });
     }
     if (e.code === 'NO_CLOCK_IN') return showResult(false, 'ยังไม่ได้กดเข้างาน', e.message);
+    if (e.code === 'TRIAL_ENDED') return showResult(false, 'หมดช่วงทดลองใช้', e.message);
     showResult(false, 'บันทึกไม่สำเร็จ', e.message);
   }
 }
@@ -2683,7 +2737,8 @@ function showAdminLogin() {
   $('#admin-login').hidden = false;
   $('#admin-panel').hidden = true;
   $('#btn-admin-logout').hidden = true;
-  $('#admin-pin').value = '';
+  // ชุดทดลอง: ใส่ PIN ให้เลย กดเข้าสู่ระบบได้ทันที
+  $('#admin-pin').value = isDemo() && state.init.demo.pin ? state.init.demo.pin : '';
   setTimeout(() => $('#admin-pin').focus(), 100);
 }
 
