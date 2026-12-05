@@ -373,6 +373,32 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   html body #view-result .result-icon.fail{background:#fee2e2;color:#b91c1c}
   /* แถบหัวหน้า Admin ใช้โทนเดียวกัน */
   html body .tab{border-radius:12px}
+
+  /* =================================================================
+   * มือถือแนวนอน (r31 • เช็กลิสต์ i010) — จอเตี้ย (สูงไม่เกิน 560px) และกว้างกว่าสูง
+   * เดิม: หน่วย --u อิงความสูงจอ แนวนอนจึงเหลือ ~3.7px ทุกอย่างบีบเป็นแถบแคบกลางจอ ปุ่มทับข้อความ
+   * ใหม่: --u อิงความกว้างแทน • หน้าหลักแบ่ง 2 ฝั่ง (ซ้าย = ชื่อบริษัท นาฬิกา / ขวา = ตำแหน่ง + ปุ่มเข้า–เลิกงานคู่กัน)
+   *       ถ้ายังล้นจอ เลื่อนดูได้ในฝั่งขวา • หน้าสแกน/ผลลัพธ์ใช้หน่วยใหม่ (ไม่ย่อเหลือจิ๋ว)
+   * ===============================================================*/
+  @media (orientation:landscape) and (max-height:560px){
+    :root,html.app-h{--u:clamp(4px,0.95vw,7px)}
+    html body #view-home.fit-view.active{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);overflow:hidden;padding-bottom:0}
+    html body #view-home .hero{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;
+      padding:calc(var(--u)*2) calc(var(--u)*2.5) calc(var(--u)*2) calc(var(--u)*2.5 + env(safe-area-inset-left));border-radius:0 calc(var(--u)*3) calc(var(--u)*3) 0}
+    html body #view-home .hero-top{max-width:none}
+    html body #view-home .hero-btns{display:flex;gap:calc(var(--u)*1)}
+    html body #view-home .hero-btns .lang-btn{position:static}   /* ปุ่มภาษาอยู่ข้างปุ่มตั้งค่า ไม่ลอยทับนาฬิกา */
+    html body #view-home .clock{font-size:calc(var(--u)*9.5);margin-top:calc(var(--u)*1.6)}
+    html body #view-home .home-main{margin-top:0;max-width:none;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+      padding:calc(var(--u)*2) calc(var(--u)*2.5 + env(safe-area-inset-right)) calc(var(--u)*1.6 + var(--bar-gap)) calc(var(--u)*2.2)}
+    html body #view-home .section-title{margin:calc(var(--u)*1.6) calc(var(--u)*.5) calc(var(--u)*1)}
+    html body #view-home .action-grid{flex:1 0 auto;grid-template-columns:1fr 1fr;grid-template-rows:1fr;min-height:calc(var(--u)*20)}
+    html body #view-home .action-btn{flex-direction:column;justify-content:center;align-items:center;gap:calc(var(--u)*1);padding:calc(var(--u)*1.6) calc(var(--u)*1.2);text-align:center}
+    html body #view-home .action-btn .a-text{align-items:center}
+    html body #view-home .action-btn .a-icon.svg-ic{width:calc(var(--u)*8);height:calc(var(--u)*8);font-size:calc(var(--u)*4)}
+    html body #view-home .action-btn .a-label{font-size:max(20px,calc(var(--u)*3.6))}
+    html body #view-home .hint{margin-top:calc(var(--u)*1.2)}
+  }
 </style>
 </head>
 <body>
@@ -591,7 +617,7 @@ const CONFIG = {
   SCAN_TIMEOUT_MS: 45000,     // หมดเวลาการสแกน
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '05.12-r30',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '05.12-r31',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
