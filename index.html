@@ -92,15 +92,6 @@
   .cam-frame video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
   .cam-frame video.nomirror{transform:none}   /* กล้องหลัง: แสดงภาพตามจริง ไม่กลับด้าน (r16) */
   #btn-cam-switch.hidden{visibility:hidden}
-  /* แถบวัดระยะใบหน้า (r17) — ซ่อนแบบกันที่ไว้ หน้าจอจะได้ไม่กระตุก */
-  .dist-gauge{flex-shrink:0;display:flex;align-items:center;gap:8px;width:min(84vw,340px);margin:0 auto;padding-top:6px;font-size:13px;color:rgba(255,255,255,.85)}
-  .dist-gauge.hidden{visibility:hidden}
-  .dg-lbl{flex-shrink:0;font-weight:600}
-  .dg-track{position:relative;flex:1;height:18px;border-radius:99px;background:rgba(245,158,11,.5)}
-  .dg-ok{position:absolute;top:0;bottom:0;border-radius:99px;background:#22c55e;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .dg-ok span{font-size:11px;font-weight:700;color:#052e12;white-space:nowrap}
-  .dg-dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:4px solid #16a34a;box-shadow:0 1px 4px rgba(0,0,0,.5);transition:left .15s}
-  .dg-dot.bad{border-color:#f59e0b}   /* ซ่อนแต่ยังกันที่ไว้ ให้ชื่อหัวข้ออยู่กลางเหมือนเดิม */
   .cam-ring{position:absolute;inset:0;border-radius:50%;border:5px solid rgba(255,255,255,.35);transition:border-color .2s,box-shadow .2s}
   .cam-ring.ok{border-color:#22c55e;box-shadow:inset 0 0 30px rgba(34,197,94,.45)}
   .cam-ring.warn{border-color:#f59e0b}
@@ -360,13 +351,12 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   /* ---------- ไอคอน + คำสั้นในกรอบกล้อง ตอนลงเวลา (r35) ---------- */
   .cam-cue{position:absolute;left:0;right:0;bottom:9%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);pointer-events:none;z-index:2}
   .cam-cue.hidden{display:none}
-  .cue-ic{width:27%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:rgba(8,14,30,.62);box-shadow:0 2px 10px rgba(0,0,0,.35);transition:background .2s}
-  .cue-ic svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-  .cue-ic .n{font-size:max(30px,calc(var(--u)*6));font-weight:800;line-height:1;color:#fff}
-  .cue-w{max-width:64%;text-align:center;line-height:1.25;padding:calc(var(--u)*.45) calc(var(--u)*1.5);border-radius:calc(var(--u)*1.4);background:rgba(8,14,30,.62);color:#fff;font-weight:700;font-size:max(14px,calc(var(--u)*2.1))}
-  .cue-w .w2{display:block;font-weight:600;font-size:max(12px,calc(var(--u)*1.6));color:#fde68a}
-  .cam-cue.warn .cue-ic,.cam-cue.warn .cue-w{background:rgba(185,28,28,.86)}
-  .cam-cue.ok .cue-ic{background:rgba(21,128,61,.88)}
+  /* r37 (ผู้ใช้เลือกแบบ ก): ไม่มีวงกลมทึบ ไม่มีป้ายคำ — เส้นสีเหลืองขยับเป็นจังหวะแบบเดียวกับลูกศร • นับถอยหลัง = ตัวเลขขาวเฉยๆ */
+  .cue-ic{width:34%;aspect-ratio:1;display:grid;place-items:center}
+  .cue-ic:empty{display:none}
+  .cue-ic svg{width:100%;height:100%;fill:none;stroke:#fde047;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));animation:cueBeat 1.2s ease-in-out infinite}
+  .cue-ic .n{font-size:min(20vw,calc(var(--u)*11),84px);font-weight:800;line-height:1;color:#fff;text-shadow:0 0 18px rgba(0,0,0,.65),0 2px 4px rgba(0,0,0,.6)}
+  @keyframes cueBeat{50%{transform:scale(.86);opacity:.75}}
   .cam-cue.spin .cue-ic svg{animation:cueSpin 1s linear infinite}
   @keyframes cueSpin{to{transform:rotate(360deg)}}
   .cue-ic.tick{animation:countPop .35s ease-out}
@@ -377,9 +367,22 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   .cam-arrows .l{left:3%;top:50%;transform:translateY(-50%);animation:nudgeL 1s ease-in-out infinite}
   .cam-arrows .r{right:3%;top:50%;transform:translateY(-50%);animation:nudgeR 1s ease-in-out infinite}
   .cam-arrows .u{top:3%;left:50%;transform:translateX(-50%);animation:nudgeU 1s ease-in-out infinite}
+  .cam-arrows .d{bottom:3%;left:50%;transform:translateX(-50%);animation:nudgeD 1s ease-in-out infinite}
   @keyframes nudgeL{50%{transform:translate(-18%,-50%)}}
   @keyframes nudgeR{50%{transform:translate(18%,-50%)}}
   @keyframes nudgeU{50%{transform:translate(-50%,-18%)}}
+  @keyframes nudgeD{50%{transform:translate(-50%,18%)}}
+  /* r37 ลูกศร 4 มุม: ชี้ออก = เข้าใกล้อีก (หน้าต้องใหญ่ขึ้น) • ชี้เข้า = ถอยออก • หมุนตามมุม แล้วขยับเฉียงไปมา */
+  .cam-arrows .c{width:15%}
+  .cam-arrows .c svg{stroke-width:2.6}
+  .cam-arrows .c0{left:15%;top:13%}
+  .cam-arrows .c1{right:15%;top:13%;transform:rotate(90deg)}
+  .cam-arrows .c2{right:15%;bottom:13%;transform:rotate(180deg)}
+  .cam-arrows .c3{left:15%;bottom:13%;transform:rotate(270deg)}
+  .cam-arrows .co svg{animation:nudgeOut 1s ease-in-out infinite}
+  .cam-arrows .ci svg{animation:nudgeIn 1s ease-in-out infinite}
+  @keyframes nudgeOut{50%{transform:translate(-16%,-16%)}}
+  @keyframes nudgeIn{50%{transform:translate(16%,16%)}}
   /* โหมดไอคอน: ซ่อนคำอธิบายใต้กรอบ + ตัวเลขนับถอยหลังแบบเดิม • ป้ายขั้นตอนเป็นขีดความคืบหน้า */
   #view-scan.cue-on .scan-instruction{display:none}
   #view-scan.cue-on .cam-frame{height:min(100%,calc(var(--u)*68),118vw);max-width:88vw}   /* ได้ที่ว่างคืนจากคำอธิบาย → กรอบใหญ่ขึ้น */
@@ -530,16 +533,10 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <div class="cam-ring" id="cam-ring"></div>
       <div class="cam-flash" id="cam-flash"></div>
       <div class="cam-count hidden" id="cam-count" data-noi18n></div>
-      <!-- ไอคอน + คำสั้นในกรอบ ตอนลงเวลา แทนคำอธิบายใต้กรอบ (r35) -->
+      <!-- ภาพเส้นเหลืองในกรอบ ตอนลงเวลา แทนคำอธิบายใต้กรอบ (r35 • r37 ตัดวงกลม/คำออก เหลือภาพล้วน) -->
       <div class="cam-arrows" id="cam-arrows" aria-hidden="true"></div>
-      <div class="cam-cue hidden" id="cam-cue" data-noi18n><div class="cue-ic" id="cue-ic"></div><div class="cue-w" id="cue-w"></div></div>
+      <div class="cam-cue hidden" id="cam-cue" role="status" data-noi18n><div class="cue-ic" id="cue-ic"></div></div>
     </div>
-  </div>
-  <!-- แถบวัดระยะใบหน้า (r17): ไกล ◀ พอดี ▶ ใกล้ -->
-  <div class="dist-gauge hidden" id="dist-gauge" aria-hidden="true">
-    <span class="dg-lbl">ไกล</span>
-    <div class="dg-track"><div class="dg-ok" id="dg-ok"><span>พอดี</span></div><div class="dg-dot" id="dg-dot"></div></div>
-    <span class="dg-lbl">ใกล้</span>
   </div>
   <div class="scan-instruction" id="scan-instruction" data-noi18n>กำลังเตรียมกล้อง...</div>
   <div class="scan-steps" id="scan-steps"></div>
@@ -699,7 +696,7 @@ const CONFIG = {
   QUEUE_MAX: 20,              // r33 เก็บรายการรอส่งในมือถือได้สูงสุด
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '07.12-r36',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '07.12-r37',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -719,8 +716,7 @@ const CONFIG = {
   //   จึงเลื่อนช่วงพอดีให้ใกล้ขึ้น ให้กึ่งกลางแถบเขียว (สเกล log) อยู่ราว 0.71 • ค่าเดิม: ลงทะเบียน 0.36-0.70, สแกน 0.30-0.75, ขอบสุด 0.24-0.85
   DIST_REG_MIN: 0.60, DIST_REG_MAX: 0.86,     // ลงทะเบียน (เข้มกว่า เพราะเป็นรูปต้นแบบ)
   DIST_SCAN_MIN: 0.55, DIST_SCAN_MAX: 0.90,   // สแกนเข้า/เลิกงาน
-  DIST_HARD_MIN: 0.30, DIST_HARD_MAX: 0.95,   // ขอบสุดที่ยอมได้ (ใช้ตอนหันหน้า และหลังผ่อนผัน 6 วิ — ไกลแบบเดิมยังสแกนผ่านได้ ไม่ค้าง)
-  DIST_RELAX_MS: 6000,                        // ลงเวลา: ถ้าอยู่นอกช่วงพอดีนานเกินนี้ ผ่อนให้ใช้ขอบสุดแทน
+  DIST_HARD_MIN: 0.30, DIST_HARD_MAX: 0.95,   // ใช้เฉพาะตอนหันหน้า/เงยก้ม (หน้าดูแคบลง) • r37 ผู้ใช้สั่ง: เลิกผ่อนผันหลัง 6 วิ ต้องอยู่ในช่วงพอดีเท่านั้น
   REG_PITCH_MIN: 0.22,        // ช่วงองศาเงย/ก้มที่ยอมรับ (หน้าตรงประมาณ 0.35-0.40)
   REG_PITCH_MAX: 0.55,        //   ต่ำกว่า MIN = เงยหน้า, สูงกว่า MAX = ก้มหน้า ถ้าเตือนบ่อยเกินให้ขยายช่วงนี้
   // ภารกิจตรวจคนจริง (ระบบจะสุ่มลำดับทุกครั้ง) เลือกใส่ได้ตามต้องการ:
@@ -1615,7 +1611,6 @@ function closeScanner() {
   $('#view-scan').classList.remove('registering');
   $('#shot-bar').classList.add('hidden');
   $('#btn-cam-switch').classList.add('hidden');
-  showDistGauge(null);
   state.scan = null;
   stopCamera();
 }
@@ -2954,7 +2949,7 @@ function setRing(cls) {
 function distRange(s, inChallenge) {
   const C = CONFIG;
   if (s.mode === 'register') return [C.DIST_REG_MIN, C.DIST_REG_MAX];
-  if (inChallenge || s.distRelaxed) return [C.DIST_HARD_MIN, C.DIST_HARD_MAX];   // ตอนหันหน้า หน้าดูแคบลง จึงใช้ขอบสุด
+  if (inChallenge) return [C.DIST_HARD_MIN, C.DIST_HARD_MAX];   // ตอนหันหน้า หน้าดูแคบลง จึงใช้ขอบสุด (r37: เลิกผ่อนผันหลัง 6 วิ)
   return [C.DIST_SCAN_MIN, C.DIST_SCAN_MAX];
 }
 /** คืนข้อความแนะนำ ถ้าไกล/ใกล้เกิน ('' = พอดี) */
@@ -2963,33 +2958,6 @@ function distProblem(size, r) {
   if (size > r[1]) return 'ถอยห่างจากกล้องเล็กน้อย';
   return '';
 }
-/** ลงเวลา: ถ้าอยู่นอกช่วงพอดีนานเกิน DIST_RELAX_MS ผ่อนให้ใช้ขอบสุดแทน (กันสแกนไม่จบ เช่น แขนสั้น/ที่แคบ) */
-function trackDistRelax(s, bad) {
-  if (s.mode !== 'checkin' || s.distRelaxed) return;
-  if (!bad) { s.distBadSince = 0; return; }
-  if (!s.distBadSince) s.distBadSince = Date.now();
-  else if (Date.now() - s.distBadSince > CONFIG.DIST_RELAX_MS) s.distRelaxed = true;
-}
-/** แถบวัดระยะใต้กล้อง: จุดขาวเลื่อนตามขนาดใบหน้า ช่วงเขียว = พอดี (size = null ซ่อนแถบ) */
-function showDistGauge(size, r) {
-  const g = $('#dist-gauge');
-  if (!g) return;
-  if (size == null) { g.classList.add('hidden'); return; }
-  // สเกล log (ระยะใกล้-ไกลรู้สึกเท่าๆ กัน) • r28: ให้ช่วงพอดีของการสแกนอยู่กลางแถบพอดี กว้าง 40% ของแถบ
-  //   ไกล/ใกล้ข้างละ 30% เท่ากัน (เดิม 0.15-1.0 ฝั่งไกลยาวเกิน ปลายสุดเห็นหน้านิดเดียว)
-  const C = CONFIG, mid = Math.log(Math.sqrt(C.DIST_SCAN_MIN * C.DIST_SCAN_MAX));
-  const half = Math.log(C.DIST_SCAN_MAX / C.DIST_SCAN_MIN) / 0.4 / 2;
-  const lo = mid - half, hi = mid + half;
-  const pos = v => Math.max(0, Math.min(1, (Math.log(v) - lo) / (hi - lo))) * 100;
-  const ok = $('#dg-ok');
-  ok.style.left = pos(r[0]) + '%';
-  ok.style.width = (pos(r[1]) - pos(r[0])) + '%';
-  const dot = $('#dg-dot');
-  dot.style.left = pos(size) + '%';
-  dot.classList.toggle('bad', size < r[0] || size > r[1]);
-  g.classList.remove('hidden');
-}
-
 function showCount(n) {
   const el = $('#cam-count');
   if (!el) return;
@@ -3030,10 +2998,15 @@ const CUE_ICONS = {
   cam:    '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   check:  '<path d="M5 12.5l4.5 4.5L19 7"/>'
 };
-// ไอคอนที่มีลูกศรเหลืองข้างกรอบด้วย (ภาพในจอกลับด้านเหมือนกระจก: หันซ้ายของตัวเอง = ภาพหันไปทางซ้ายจอ)
-// ก้มหน้า: ไม่มีลูกศรล่าง (ตำแหน่งนั้นเป็นวงกลมไอคอนอยู่แล้ว ซึ่งเป็นลูกศรชี้ลง)
-const CUE_ARROWS = { left: ['l'], right: ['r'], lr: ['l', 'r'], up: ['u'], ud: ['u'] };
-const ARROW_SVG = { l: 'M15 5l-7 7 7 7', r: 'M9 5l7 7-7 7', u: 'M5 15l7-7 7 7' };
+// คำสั่งที่บอกด้วยลูกศรเหลืองรอบกรอบอย่างเดียว (ไม่มีไอคอนช่วงล่าง) — r37
+// ภาพในจอกลับด้านเหมือนกระจก: หันซ้ายของตัวเอง = ภาพหันไปทางซ้ายจอ • co = 4 มุมชี้ออก (เข้าใกล้) • ci = 4 มุมชี้เข้า (ถอยออก)
+const CUE_ARROWS = { left: ['l'], right: ['r'], lr: ['l', 'r'], up: ['u'], down: ['d'], ud: ['u', 'd'], closer: ['co'], away: ['ci'] };
+const ARROW_SVG = { l: 'M15 5l-7 7 7 7', r: 'M9 5l7 7-7 7', u: 'M5 15l7-7 7 7', d: 'M5 9l7 7 7-7' };
+const CORNER_SVG = { co: 'M14 10L6 2M6 2h6M6 2v6', ci: 'M4 4l8 8M12 12H6M12 12V6' };
+function arrowHtml(d) {
+  if (CORNER_SVG[d]) return [0, 1, 2, 3].map(i => '<i class="c c' + i + ' ' + d + '"><svg viewBox="0 0 16 16"><path d="' + CORNER_SVG[d] + '"/></svg></i>').join('');
+  return '<i class="' + d + '"><svg viewBox="0 0 24 24"><path d="' + ARROW_SVG[d] + '"/></svg></i>';
+}
 
 /** ตั้งคำแนะนำของไอคอนจากข้อความไทยของ setInstruction */
 function renderCue(src) {
@@ -3044,33 +3017,29 @@ function renderCue(src) {
   s.cue = cue;
   paintCue();
 }
-/** วาดไอคอน/ตัวเลข สีตามกรอบ + คำสั้นภาษาปัจจุบัน (+ ภาษารองตัวเล็กสีเหลือง) */
+/** วาดภาพเส้นเหลือง/ตัวเลข ในกรอบ (r37 แบบ ก: ไม่มีตัวหนังสือ • คำสั้นภาษาปัจจุบันเก็บไว้ใน aria-label ให้โปรแกรมอ่านจอ) */
 function paintCue() {
   const s = state.scan, box = $('#cam-cue');
   if (!box) return;
   if (!s || !s.cue || !$('#view-scan').classList.contains('cue-on')) { hideCue(); return; }
-  const cue = s.cue, ring = $('#cam-ring').className;
+  const cue = s.cue;
   const n = s.cueCount || 0;
-  const tone = n ? 'ok' : /\bwarn\b/.test(ring) ? 'warn' : '';
-  box.className = 'cam-cue' + (tone ? ' ' + tone : '') + (!n && cue.ic === 'spin' ? ' spin' : '');
+  box.className = 'cam-cue' + (!n && cue.ic === 'spin' ? ' spin' : '');   // สีแดง/เขียวบอกที่ขอบกรอบอย่างเดียว
   const ic = $('#cue-ic');
-  const key = n ? 'n' + n : cue.ic;
+  const arr = n ? [] : (CUE_ARROWS[cue.ic] || []);
+  const key = n ? 'n' + n : arr.length ? '-' : cue.ic;
   if (ic.dataset.k !== key) {
     ic.dataset.k = key;
-    ic.innerHTML = n ? '<span class="n">' + n + '</span>' : '<svg viewBox="0 0 24 24">' + (CUE_ICONS[cue.ic] || '') + '</svg>';
+    ic.innerHTML = n ? '<span class="n">' + n + '</span>' : arr.length ? '' : '<svg viewBox="0 0 24 24">' + (CUE_ICONS[cue.ic] || '') + '</svg>';
     if (n) { ic.classList.remove('tick'); void ic.offsetWidth; ic.classList.add('tick'); }
   }
-  const cur = state.lang, alt = langOther();
-  const say = l => esc(cue[l] || cue.th);
-  $('#cue-w').innerHTML = '<span lang="' + cur + '">' + say(cur) + '</span>' +
-    (alt ? '<span class="w2" lang="' + alt + '">' + say(alt) + '</span>' : '');
-  // ลูกศรเหลืองข้างกรอบ (ไม่แสดงตอนนับถอยหลัง)
-  const arr = n ? [] : (CUE_ARROWS[cue.ic] || []);
+  box.setAttribute('aria-label', n ? String(n) : (cue[state.lang] || cue.th));
+  // ลูกศรเหลืองรอบกรอบ (ไม่แสดงตอนนับถอยหลัง)
   const ak = arr.join('');
   const wrap = $('#cam-arrows');
   if (wrap.dataset.k !== ak) {
     wrap.dataset.k = ak;
-    wrap.innerHTML = arr.map(d => '<i class="' + d + '"><svg viewBox="0 0 24 24"><path d="' + ARROW_SVG[d] + '"/></svg></i>').join('');
+    wrap.innerHTML = arr.map(arrowHtml).join('');
   }
 }
 function hideCue() {
@@ -3182,17 +3151,15 @@ async function handleFrame(s, dets) {
   if (s.busy) return;
   const video = $('#video');
 
-  if (!dets.length) { s.stable = 0; showDistGauge(null); setRing('warn'); setInstruction('ไม่พบใบหน้า — มองกล้องและอยู่ในที่มีแสงสว่าง'); return; }
-  if (dets.length > 1) { s.stable = 0; showDistGauge(null); setRing('warn'); setInstruction('พบมากกว่า 1 ใบหน้า กรุณาสแกนทีละคน'); return; }
+  if (!dets.length) { s.stable = 0; setRing('warn'); setInstruction('ไม่พบใบหน้า — มองกล้องและอยู่ในที่มีแสงสว่าง'); return; }
+  if (dets.length > 1) { s.stable = 0; setRing('warn'); setInstruction('พบมากกว่า 1 ใบหน้า กรุณาสแกนทีละคน'); return; }
 
   const a = analyzeFace(dets[0], video);
   const inChallenge = s.phase === 'challenge';
 
-  // ระยะใบหน้า (r17): แสดงแถบวัดระยะทุกเฟรม แล้วตรวจว่าอยู่ในช่วงพอดีไหม
+  // ระยะใบหน้า (r17): ต้องอยู่ในช่วงพอดีเท่านั้น (r37 เอาแถบวัดระยะออก — บอกด้วยลูกศร 4 มุมในกรอบแทน)
   const range = distRange(s, inChallenge);
-  showDistGauge(a.size, range);
   const far = distProblem(a.size, range);
-  if (!inChallenge) trackDistRelax(s, !!far);
   if (far) { s.stable = 0; setRing('warn'); setInstruction(far); return; }
   if (!inChallenge && !a.centered) { s.stable = 0; setRing('warn'); setInstruction('จัดใบหน้าให้อยู่กลางกรอบ'); return; }
 
