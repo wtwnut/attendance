@@ -265,6 +265,11 @@ html body #view-home .action-btn .a-label{display:block}
 html body #view-scan .scan-instruction{display:block;text-align:center}
 html body #view-scan .scan-instruction .small{display:block;font-weight:400;opacity:.75}
 html body #view-scan .scan-instruction .ins-emo{display:block;font-size:max(26px,calc(var(--u)*4.2));line-height:1.15;margin-bottom:calc(var(--u)*.3)}
+  /* ไอคอน SVG (ชุดกลาง ไอคอน/ไอคอน.mjs) — ระยะห่างจากข้อความ */
+  .btn .ic,.tab .ic,.chip .ic,.item-title .ic,.item-sub .ic,.small .ic,h3 .ic,a .ic{margin-right:.4em}
+  .x .ic,.lp-x .ic,.icon-btn .ic{margin:0}
+  #view-home .lang-btn.multi .chev .ic{width:70%;height:70%;margin:0}
+  .gps-flag .ic,.edit-stamp .ic{margin-right:.35em}
 html body #view-scan .scan-instruction .ins-main{display:block}
 /* ภาษารอง (r25): ฟอนต์ตามภาษา มาจากกฎ [lang=..] ด้านล่าง */
 html body #view-scan .scan-instruction .ins-alt{display:block;font-weight:600;font-size:max(14px,calc(var(--u)*2.1));line-height:1.6;color:#fde68a;margin-top:calc(var(--u)*.2)}
@@ -385,7 +390,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   @keyframes nudgeIn{50%{transform:translate(16%,16%)}}
   /* โหมดไอคอน: ซ่อนคำอธิบายใต้กรอบ + ตัวเลขนับถอยหลังแบบเดิม • ป้ายขั้นตอนเป็นขีดความคืบหน้า */
   #view-scan.cue-on .scan-instruction{display:none}
-  #view-scan.cue-on .cam-frame{height:min(100%,calc(var(--u)*68),118vw);max-width:88vw}   /* ได้ที่ว่างคืนจากคำอธิบาย → กรอบใหญ่ขึ้น */
+  #view-scan.cue-on .cam-frame{height:min(100%,calc(var(--u)*68),118vw);max-width:88vw}   /* ได้ที่ว่างคืนจากคำอธิบาย -> กรอบใหญ่ขึ้น */
   #view-scan.cue-on .cam-count{display:none}
   #view-scan.cue-on .scan-steps{padding-top:calc(var(--u)*1.2);padding-bottom:calc(var(--u)*.6)}
   html body #view-scan.cue-on .step{font-size:0;padding:0;width:calc(var(--u)*4.5);min-width:24px;height:max(6px,calc(var(--u)*.8));border-radius:99px}
@@ -401,7 +406,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   #view-home .action-btn{min-height:0;overflow:hidden}
   #view-home .lang-btn{flex-direction:column;gap:2px;padding:0}
   #view-home .lang-btn svg{width:74%;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.55)}
-  /* r36: บริษัทที่เปิด 3 ภาษาขึ้นไป ปุ่มเป็นธงภาษาที่ใช้อยู่ + ป้ายส้ม ▼ มุมขวาล่าง */
+  /* r36: บริษัทที่เปิด 3 ภาษาขึ้นไป ปุ่มเป็นธงภาษาที่ใช้อยู่ + ป้ายส้ม ลูกศรลง มุมขวาล่าง */
   #view-home .lang-btn.multi{position:relative;overflow:visible}
   #view-home .lang-btn.multi .chev{position:absolute;right:-6px;bottom:-6px;width:max(18px,calc(var(--u)*2.4));height:max(18px,calc(var(--u)*2.4));border-radius:50%;background:#f59e0b;color:#1f2937;font-size:max(10px,calc(var(--u)*1.2));font-weight:800;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.4);line-height:1}
   /* กล่องเลือกภาษา (r36) */
@@ -419,7 +424,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
   .lp-t b{font-size:19px}
   .lp-t small{font-size:12px;color:#5b6b8c}
   .lp-b.on{border-color:var(--th,#1f3864);background:#e8eefb;box-shadow:0 0 0 2px rgba(31,56,100,.18)}
-  .lp-b.on .lp-t b::after{content:' ✓';color:#16a34a}
+  .lp-b.on .lp-t b::after{content:'';display:inline-block;width:.95em;height:.95em;margin-left:.3em;vertical-align:-.12em;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
   /* หน้าแอดมิน: ช่องติ๊กภาษาที่เลือกได้ (r36) */
   .lang-checks{display:grid;gap:6px}
   .field .lang-ck{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0;border:1px solid var(--border,#e2e7f1);border-radius:10px;cursor:pointer;font-weight:500;font-size:15px;color:var(--text)}
@@ -472,6 +477,11 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
 </style>
 </head>
 <body>
+<!-- ICONS:BEGIN (สร้างโดย ไอคอน/ฝังไอคอน.mjs ห้ามแก้มือ) -->
+<style>.ic{width:1.15em;height:1.15em;flex:none;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}</style>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-alarm" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M4.5 3.5 2 6"/><path d="M19.5 3.5 22 6"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.3 2.7 17.6A2 2 0 0 0 4.4 20.5h15.2a2 2 0 0 0 1.7-2.9L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><path d="M12 17h.01"/></symbol><symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.5 1.3 2.4h5c0-.9.5-1.7 1.3-2.4A6 6 0 0 0 12 3z"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2.5"/><path d="M4 10h16"/><path d="M9 3v4"/><path d="M15 3v4"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2.5" width="8" height="4" rx="1.2"/><path d="M16 4.5h2a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h2"/><path d="M9 12h6"/><path d="M9 16h4"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8.5 7H17v8.5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 4 5.7 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.7-4-9s1.4-6.4 4-9z"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5"/><path d="M15 6.5V20"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3H6.5a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h4.5"/><path d="M9 13.5h6"/><path d="M9 17h3"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M19.5 10c0 6-7.5 11.5-7.5 11.5S4.5 16 4.5 10a7.5 7.5 0 0 1 15 0z"/><circle cx="12" cy="10" r="2.6"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3.5h11l3.5 3.5v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1z"/><path d="M8 3.5V8h7V3.5"/><path d="M8 20.5V14h8v6.5"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12"/><path d="M9 7V4h6v3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14a5 5 0 0 1 5 5.5"/></symbol><symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h12.5V9"/><path d="M3.5 7.5V18a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-13a2 2 0 0 1-2-2z"/><path d="M16 14.5h.01"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></symbol></svg>
+<script>function tkIc(n){return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>';}</script>
+<!-- ICONS:END -->
 
 <!-- ======================= หน้าหลัก ======================= -->
 <section id="view-home" class="view fit-view active">
@@ -515,7 +525,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
     </div>
     <!-- r34 แถบชุดทดลอง/ทดลองใช้ อยู่ท้ายหน้าแทนข้อความอธิบาย (ไม่ไปบีบปุ่มเข้า–เลิกงาน) -->
     <div class="demo-bar demo-foot" id="demo-bar" hidden></div>
-    <p class="hint">ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา<br>เข้า-ออกได้หลายรอบ • เกิน 8 ชม./วัน (หักพัก) คิด OT อัตโนมัติ <span id="app-ver" style="opacity:.55;white-space:nowrap"></span></p>
+    <p class="hint">ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา<br>เข้า-ออกได้หลายรอบ • เกิน 8 ชม./วัน (หักพัก) คิด OT อัตโนมัติ <span id="app-ver" style="opacity:.55;white-space:nowrap"></span></p>
   </main>
 </section>
 
@@ -573,14 +583,14 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
 <!-- ======================= หน้าผู้ดูแลระบบ ======================= -->
 <section id="view-admin" class="view">
   <header class="admin-header">
-    <button class="icon-btn dark" id="btn-admin-back" aria-label="กลับ">←</button>
+    <button class="icon-btn dark" id="btn-admin-back" aria-label="กลับ"><svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
     <div class="admin-title">ผู้ดูแลระบบ</div>
     <button class="btn sm" id="btn-admin-logout" hidden>ออกจากระบบ</button>
   </header>
   <main class="container">
     <!-- เข้าสู่ระบบ -->
     <div class="card" id="admin-login">
-      <h3 style="margin-top:0">🔐 เข้าสู่ระบบผู้ดูแล</h3>
+      <h3 style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>เข้าสู่ระบบผู้ดูแล</h3>
       <div class="field">
         <label for="admin-pin">PIN ผู้ดูแลระบบ</label>
         <input type="password" id="admin-pin" inputmode="numeric" autocomplete="current-password" placeholder="••••••">
@@ -591,16 +601,16 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
     <!-- แผงจัดการ -->
     <div id="admin-panel" hidden>
       <div class="tabs" id="admin-tabs">
-        <button class="tab active" data-tab="locations">📍 สถานที่</button>
-        <button class="tab" data-tab="settings">⏰ เวลางาน</button>
-        <button class="tab" data-tab="employees">👥 พนักงาน</button>
-        <button class="tab" data-tab="logs">📋 รายงาน</button>
-        <button class="tab" data-tab="payroll">💰 ค่าแรง</button>
-        <button class="tab" data-tab="system">⚙️ ตั้งค่าระบบ</button>
+        <button class="tab active" data-tab="locations"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>สถานที่</button>
+        <button class="tab" data-tab="settings"><svg class="ic" aria-hidden="true"><use href="#i-alarm"/></svg>เวลางาน</button>
+        <button class="tab" data-tab="employees"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>พนักงาน</button>
+        <button class="tab" data-tab="logs"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>รายงาน</button>
+        <button class="tab" data-tab="payroll"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>ค่าแรง</button>
+        <button class="tab" data-tab="system"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>ตั้งค่าระบบ</button>
       </div>
 
       <div class="tab-panel" id="tab-locations">
-        <button class="btn primary block" id="btn-add-location" style="margin-bottom:12px">＋ เพิ่มสถานที่ทำงาน</button>
+        <button class="btn primary block" id="btn-add-location" style="margin-bottom:12px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มสถานที่ทำงาน</button>
         <div class="list" id="location-list"></div>
       </div>
 
@@ -609,7 +619,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
         <div class="card">
           <h3 style="margin-top:0">เวลางานและ OT</h3>
           <form class="settings-form" id="settings-form-work"></form>
-          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+          <button class="btn primary block btn-save-settings"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>บันทึกการตั้งค่า</button>
         </div>
       </div>
 
@@ -617,17 +627,17 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
         <div class="card">
           <h3 style="margin-top:0">บริษัท ภาษา และสีของหน้าลงเวลา</h3>
           <form class="settings-form" id="settings-form-look"></form>
-          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+          <button class="btn primary block btn-save-settings"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>บันทึกการตั้งค่า</button>
         </div>
         <div class="card" style="margin-top:14px">
           <h3 style="margin-top:0">การสแกนใบหน้าและตำแหน่ง</h3>
           <form class="settings-form" id="settings-form-scan"></form>
-          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+          <button class="btn primary block btn-save-settings"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>บันทึกการตั้งค่า</button>
         </div>
         <div class="card" style="margin-top:14px">
           <h3 style="margin-top:0">ข้อมูลระบบ</h3>
           <form class="settings-form" id="settings-form-data"></form>
-          <button class="btn primary block btn-save-settings">💾 บันทึกการตั้งค่า</button>
+          <button class="btn primary block btn-save-settings"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg>บันทึกการตั้งค่า</button>
         </div>
         <div class="card" style="margin-top:14px">
           <h3 style="margin-top:0">เปลี่ยน PIN ผู้ดูแล</h3>
@@ -641,15 +651,15 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       </div>
 
       <div class="tab-panel hidden" id="tab-employees">
-        <button class="btn primary block" id="btn-add-employee" style="margin-bottom:12px">＋ ลงทะเบียนพนักงาน / ใบหน้าใหม่</button>
+        <button class="btn primary block" id="btn-add-employee" style="margin-bottom:12px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>ลงทะเบียนพนักงาน / ใบหน้าใหม่</button>
         <div class="list" id="employee-list"></div>
       </div>
 
       <div class="tab-panel hidden" id="tab-payroll">
         <div class="card">
-          <h3 style="margin-top:0">💰 ค่าแรงและเงินเดือน ย้ายไปที่ "ระบบค่าแรง" แล้ว</h3>
+          <h3 style="margin-top:0"><svg class="ic" aria-hidden="true"><use href="#i-wallet"/></svg>ค่าแรงและเงินเดือน ย้ายไปที่ "ระบบค่าแรง" แล้ว</h3>
           <p class="small muted">สรุปค่าแรงพนักงานรายวัน • สรุปเงินเดือน (ประกันสังคม / ภาษี ณ ที่จ่าย) • ตารางเช็คมือ • รายงาน PDF ทั้งหมดอยู่ในระบบค่าแรง ซึ่งอ่านข้อมูลลงเวลาจากระบบนี้โดยตรง</p>
-          <a class="btn primary block" id="payroll-link" style="text-decoration:none;text-align:center" href="https://script.google.com/macros/s/AKfycbw3YiJWymnGRbtQNBJLjUObbFDC-hgZFKOggF1tVjF23Gw5wyEo5VG4C5CVYaiyyHqt/exec" target="_blank" rel="noopener">เปิดระบบค่าแรง ↗</a>
+          <a class="btn primary block" id="payroll-link" style="text-decoration:none;text-align:center" href="https://script.google.com/macros/s/AKfycbw3YiJWymnGRbtQNBJLjUObbFDC-hgZFKOggF1tVjF23Gw5wyEo5VG4C5CVYaiyyHqt/exec" target="_blank" rel="noopener">เปิดระบบค่าแรง <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></a>
           <p class="small muted" style="margin-bottom:0"><span id="payroll-note">เปิดได้เฉพาะบัญชี Google ของเจ้าของระบบ (ไม่ต้องใช้ PIN)</span> • ถ้าเวลาลงงานผิด ให้แก้ที่แท็บ "รายงาน" ของระบบนี้ แล้วเปิดรายงานในระบบค่าแรงใหม่</p>
         </div>
       </div>
@@ -659,7 +669,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
           <div class="field"><input type="date" id="log-date"></div>
           <button class="btn primary" id="btn-load-logs">ดูข้อมูล</button>
         </div>
-        <button class="btn block" id="btn-add-log" style="margin-bottom:12px">＋ เพิ่มเวลาเข้า/เลิกงาน (แอดมิน)</button>
+        <button class="btn block" id="btn-add-log" style="margin-bottom:12px"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>เพิ่มเวลาเข้า/เลิกงาน (แอดมิน)</button>
         <div class="stats" id="log-stats"></div>
         <div id="log-gps-filter"></div>
         <div class="list" id="log-list"></div>
@@ -673,7 +683,7 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
 <!-- กล่องเลือกภาษา (r36): บริษัทที่เปิด 3 ภาษาขึ้นไป กดปุ่มธงแล้วเด้งขึ้นจากด้านล่าง -->
 <div class="lp-back" id="lang-picker" hidden data-noi18n>
   <div class="lp-sheet" role="dialog" aria-modal="true" aria-labelledby="lp-title">
-    <div class="lp-h"><b id="lp-title">🌐 ภาษา • Language</b><button type="button" class="lp-x" aria-label="ปิด / Close">✕</button></div>
+    <div class="lp-h"><b id="lp-title"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>ภาษา • Language</b><button type="button" class="lp-x" aria-label="ปิด / Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="lp-grid" id="lp-grid"></div>
   </div>
 </div>
@@ -740,11 +750,11 @@ const CONFIG = {
 
 /* =====================================================================
  * รหัสบริษัท (r24) — หน้าเว็บนี้ใช้ร่วมกันหลายบริษัท แยกด้วย ?c=รหัส ท้ายลิงก์
- *   ไม่มี ?c=            ➜ บริษัทเจ้าของระบบ ใช้ CONFIG.API_URL ด้านบน เหมือนเดิมทุกอย่าง
- *   ?c=รหัสที่มีในระบบ   ➜ ใช้ลิงก์ของบริษัทนั้นจากไฟล์ customers.js (สคริปต์ตั้งค่าลูกค้าใหม่เขียนให้)
- *   ?c=รหัสที่ไม่มี/ว่าง  ➜ แจ้งเตือนแล้วหยุด "ห้าม" ตกไปใช้ของบริษัทเจ้าของระบบ
+ *   ไม่มี ?c=            -> บริษัทเจ้าของระบบ ใช้ CONFIG.API_URL ด้านบน เหมือนเดิมทุกอย่าง
+ *   ?c=รหัสที่มีในระบบ   -> ใช้ลิงก์ของบริษัทนั้นจากไฟล์ customers.js (สคริปต์ตั้งค่าลูกค้าใหม่เขียนให้)
+ *   ?c=รหัสที่ไม่มี/ว่าง  -> แจ้งเตือนแล้วหยุด "ห้าม" ตกไปใช้ของบริษัทเจ้าของระบบ
  * customers.js ใครก็เปิดอ่านได้ จึงเข้ารหัสทุกแถวด้วย "รหัสในลิงก์" ของบริษัทนั้น (รหัสบริษัท + ตัวสุ่ม 10 ตัว)
- *   ทำกุญแจจากรหัส (PBKDF2) → 16 ไบต์แรกใช้หาแถว, 32 ไบต์ถัดไปใช้ถอดลิงก์ (AES-GCM)
+ *   ทำกุญแจจากรหัส (PBKDF2) -> 16 ไบต์แรกใช้หาแถว, 32 ไบต์ถัดไปใช้ถอดลิงก์ (AES-GCM)
  *   ไม่มีรหัสที่ถูกต้อง = ไม่รู้ว่ามีบริษัทไหน และไม่รู้ลิงก์ของใคร
  * ===================================================================*/
 /* TENANT-BEGIN (ชุดทดสอบดึงโค้ดช่วงนี้ไปรัน อย่าลบบรรทัดนี้) */
@@ -799,7 +809,7 @@ const TENANT = { code: tenantCodeFromUrl(location.search), payroll: '', error: '
 // บริษัทเจ้าของระบบใช้ลิงก์ GitHub Pages เดิมเท่านั้น (5/12/2569 ผู้ใช้สั่ง)
 const CUSTOMER_ONLY_HOSTS = ['scan.tokbat.app', 'tokbat.app'];
 const NO_OWNER_HERE = TENANT.code === null && CUSTOMER_ONLY_HOSTS.indexOf(location.hostname) >= 0;
-// มีรหัสบริษัทมากับลิงก์ (หรืออยู่บนโดเมนของลูกค้า) ➜ ล้างลิงก์ของบริษัทเจ้าของระบบทิ้งทันที ก่อนที่โค้ดส่วนอื่นจะเรียกเซิร์ฟเวอร์ได้
+// มีรหัสบริษัทมากับลิงก์ (หรืออยู่บนโดเมนของลูกค้า) -> ล้างลิงก์ของบริษัทเจ้าของระบบทิ้งทันที ก่อนที่โค้ดส่วนอื่นจะเรียกเซิร์ฟเวอร์ได้
 if (TENANT.code !== null || NO_OWNER_HERE) CONFIG.API_URL = '';
 // หน้าของบริษัทเจ้าของระบบ = ไม่มีรหัสบริษัท และมีลิงก์เซิร์ฟเวอร์ของเจ้าของ (ฉบับในชุดของลูกค้า ลิงก์นี้ถูกล้างเป็นค่าว่าง)
 const OWNER_PAGE = TENANT.code === null && !!CONFIG.API_URL;
@@ -854,7 +864,7 @@ async function initTenant() {
 /** หน้าแรกตอนรหัสบริษัทผิด: ซ่อนปุ่มลงเวลา แสดงกล่องแจ้งเตือน */
 function showTenantError() {
   $('#view-home').classList.add('tenant-bad');
-  $('#company-name').textContent = '⚠️';
+  $('#company-name').textContent = '';
   $('#tenant-error-title').textContent = /โหลด/.test(TENANT.error) ? 'โหลดข้อมูลบริษัทไม่สำเร็จ' : 'ไม่พบรหัสบริษัท';
   $('#tenant-error-text').textContent = TENANT.error;
   $('#tenant-error-code').textContent = TENANT.code || '(ว่าง)';
@@ -864,10 +874,10 @@ function showTenantError() {
 }
 
 const TYPES = {
-  CLOCK_IN:  { label: 'เข้างาน', en: 'Clock-in', icon: '🏢', chip: 'green' },
-  CLOCK_OUT: { label: 'เลิกงาน', en: 'Clock-out', icon: '🏠', chip: 'red' },
-  OT_IN:     { label: 'เริ่ม OT', en: 'OT-in', icon: '🌙', chip: 'amber' },
-  OT_OUT:    { label: 'เลิก OT', en: 'OT-out', icon: '✅', chip: 'violet' }
+  CLOCK_IN:  { label: 'เข้างาน', en: 'Clock-in', icon: 'building', chip: 'green' },
+  CLOCK_OUT: { label: 'เลิกงาน', en: 'Clock-out', icon: 'home', chip: 'red' },
+  OT_IN:     { label: 'เริ่ม OT', en: 'OT-in', icon: 'moon', chip: 'amber' },
+  OT_OUT:    { label: 'เลิก OT', en: 'OT-out', icon: 'check-circle', chip: 'violet' }
 };
 
 const state = {
@@ -990,7 +1000,7 @@ function applyInit(d, fromCache) {
   renderLocation();
 }
 
-/** สแกนแล้วส่งไม่ได้ → เก็บไว้ในเครื่อง แล้วบอกพนักงานว่าไม่ต้องสแกนซ้ำ */
+/** สแกนแล้วส่งไม่ได้ -> เก็บไว้ในเครื่อง แล้วบอกพนักงานว่าไม่ต้องสแกนซ้ำ */
 function queueCheckIn(type, p, capturedAt) {
   const sync = state.sync || { offset: state.serverOffset, at: null };
   const ok = enqueue({ qid: p.qid, type, payload: Object.assign({}, p, {
@@ -1002,7 +1012,7 @@ function queueCheckIn(type, p, capturedAt) {
     ['ประเภท', TYPES[type].label],
     ['เวลา', fmtClock(capturedAt + sync.offset) + ' น.'],
     ['สถานะ', 'รอส่ง']
-  ], '📤');
+  ]);
   if (!state.offline) setTimeout(flushQueue, 500);      // มีสัญญาณแต่มีรายการเก่าค้าง = ส่งทั้งหมดตามลำดับ
 }
 
@@ -1073,8 +1083,8 @@ function renderQueueBar() {
     el.appendChild(d);
   };
   if (state.offline && state.init) line('ไม่มีสัญญาณ — ลงเวลาได้ ระบบจะส่งให้เมื่อมีสัญญาณ');
-  if (q.length) line('📤 รอส่ง ' + q.length + ' รายการ', 'ส่งตอนนี้', () => reconnect());
-  if (failed.length) line('⚠️ ส่งรายการค้างไม่สำเร็จ ' + failed.length + ' รายการ', 'ดูรายละเอียด', showQueueFailed);
+  if (q.length) line('รอส่ง ' + q.length + ' รายการ', 'ส่งตอนนี้', () => reconnect());
+  if (failed.length) line('ส่งรายการค้างไม่สำเร็จ ' + failed.length + ' รายการ', 'ดูรายละเอียด', showQueueFailed);
   el.hidden = !el.childNodes.length;
   i18nApplyTree(el);
 }
@@ -1210,9 +1220,9 @@ function bindUI() {
 }
 
 function showView(name) {
-  // ออกจากหน้าผลลัพธ์ ➜ คืนภาษาที่เครื่องเลือกไว้ (ถ้าเพิ่งสลับเป็นภาษาของพนักงานชั่วคราว)
+  // ออกจากหน้าผลลัพธ์ -> คืนภาษาที่เครื่องเลือกไว้ (ถ้าเพิ่งสลับเป็นภาษาของพนักงานชั่วคราว)
   if (name !== 'result' && state.langRestore) { const l = state.langRestore; state.langRestore = null; setLang(l, true); }
-  // ออกจากหน้าแอดมิน ➜ คืนธีมที่บันทึกไว้ (เผื่อแอดมินเลือกดูตัวอย่างสีแล้วไม่ได้กดบันทึก)
+  // ออกจากหน้าแอดมิน -> คืนธีมที่บันทึกไว้ (เผื่อแอดมินเลือกดูตัวอย่างสีแล้วไม่ได้กดบันทึก)
   if (name !== 'admin' && document.documentElement.dataset.theme) initTheme();
   if (name !== 'home' && $('#lang-picker')) $('#lang-picker').hidden = true;   // เปลี่ยนหน้า = ปิดกล่องเลือกภาษา (r36)
   $$('.view').forEach(v => v.classList.remove('active'));
@@ -1544,8 +1554,8 @@ async function startCheckIn(type) {
 
 /* =====================================================================
  * ตัวสแกนใบหน้า + Liveness Detection
- *   mode 'checkin'  : ตรวจจับ ➜ ทำภารกิจคนจริง (กะพริบตา / หันหน้า สุ่มลำดับ) ➜ จับภาพ ➜ ส่งเซิร์ฟเวอร์
- *   mode 'register' : ระบบตรวจท่าหน้าให้ ➜ ผู้ใช้กดปุ่มถ่ายเองเมื่อพร้อม ทีละภาพ ครบ 3 ภาพ ➜ ดูภาพ ➜ กดบันทึก
+ *   mode 'checkin'  : ตรวจจับ -> ทำภารกิจคนจริง (กะพริบตา / หันหน้า สุ่มลำดับ) -> จับภาพ -> ส่งเซิร์ฟเวอร์
+ *   mode 'register' : ระบบตรวจท่าหน้าให้ -> ผู้ใช้กดปุ่มถ่ายเองเมื่อพร้อม ทีละภาพ ครบ 3 ภาพ -> ดูภาพ -> กดบันทึก
  * ===================================================================*/
 async function openScanner(opts) {
   // ชุดทดลอง: ขอความยินยอมก่อนเก็บใบหน้า (ครั้งเดียวต่อการเปิดหน้า) — ใบหน้าและรูปถูกลบทุกคืน
@@ -1574,12 +1584,12 @@ async function openScanner(opts) {
   if (liveness) s.challenges = shuffle(CONFIG.LIVENESS_CHALLENGES);
 
   $('#scan-title').textContent = s.mode === 'checkin'
-    ? TYPES[s.type].icon + ' ' + TYPES[s.type].label + ' (' + TYPES[s.type].en + ')'
-    : '📝 ลงทะเบียนใบหน้า: ' + s.employee.employeeName;
+    ? TYPES[s.type].label + ' (' + TYPES[s.type].en + ')'
+    : 'ลงทะเบียนใบหน้า: ' + s.employee.employeeName;
   $('#scan-meta').textContent = s.mode === 'checkin'
     ? (s.offsite
-      ? '📍 นอกพื้นที่ (ใกล้ ' + s.loc.nearestName + ' ' + fmtDist(s.loc.distance) + ') • เฉพาะพนักงานที่ได้รับสิทธิ์ลงเวลานอกพื้นที่'
-      : '📍 ' + s.loc.loc.name + ' • ห่าง ' + fmtDist(s.loc.distance))
+      ? 'นอกพื้นที่ (ใกล้ ' + s.loc.nearestName + ' ' + fmtDist(s.loc.distance) + ') • เฉพาะพนักงานที่ได้รับสิทธิ์ลงเวลานอกพื้นที่'
+      : '' + s.loc.loc.name + ' • ห่าง ' + fmtDist(s.loc.distance))
     : 'รหัส ' + s.employee.employeeId + ' • ลืมตา มองกล้องตรงๆ ในที่มีแสงสว่าง';
   renderSteps();
   setRing('');
@@ -1694,7 +1704,7 @@ const LANGS = {
 const langReady = (l) => !!(LANGS[l] && LANGS[l].ready);
 
 /**
- * ค่าภาษาที่บริษัทตั้ง → { main, subs } ที่ใช้ได้จริง (r36)
+ * ค่าภาษาที่บริษัทตั้ง -> { main, subs } ที่ใช้ได้จริง (r36)
  * sub = ภาษาที่พนักงานเลือกได้เพิ่ม คั่นด้วยจุลภาค เช่น 'my,km,lo' ('' = ภาษาเดียว) • ตัดภาษาที่ไม่รู้จัก/ซ้ำ/ซ้ำภาษาหลัก
  */
 function normLangCfg(main, sub) {
@@ -1715,41 +1725,41 @@ function normLangPair(main, sub) {
  * ต้องการแก้คำแปล / อีโมจิ แก้ที่ตารางนี้ที่เดียว
  * -------------------------------------------------------------------*/
 const SCAN_HINTS = [
-  ['กำลังเปิดกล้อง',                '📷', 'ကင်မရာ ဖွင့်နေသည်... ခဏစောင့်ပါ', 'Opening camera... please wait'],
-  ['กำลังเตรียมระบบ',               '⏳', 'ခဏစောင့်ပါ...', 'Please wait...'],
-  ['ไม่พบใบหน้า',                   '🔍', 'မျက်နှာ မတွေ့ပါ — ကင်မရာကို ကြည့်ပါ', 'No face found — look at the camera'],
-  ['พบมากกว่า 1 ใบหน้า',            '👥', 'တစ်ယောက်ချင်း စကင်ဖတ်ပါ', 'One person at a time, please'],
-  ['ขยับเข้าใกล้กล้อง',              '🤳', 'ကင်မရာနှင့် နီးနီးကပ်ပါ', 'Move closer to the camera'],
-  ['ถอยห่างจากกล้อง',               '↩️', 'ကင်မရာမှ နည်းနည်း ဝေးဝေးနေပါ', 'Move a little away from the camera'],
-  ['จัดใบหน้าให้อยู่กลางกรอบ',        '🎯', 'မျက်နှာကို ဘောင်အလယ်မှာ ထားပါ', 'Put your face in the middle of the frame'],
-  ['พบใบหน้าแล้ว',                  '✋', 'မျက်နှာ တွေ့ပြီ — မလှုပ်ပါနှင့်', 'Face found — hold still'],
-  ['หันหน้าไปทาง ซ้าย',              '⬅️', 'ဘယ်ဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ', 'Slowly turn your head to the left'],
-  ['หันหน้าไปทาง ขวา',              '➡️', 'ညာဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ', 'Slowly turn your head to the right'],
-  ['หันหน้าไปด้านซ้ายหรือขวา',        '↔️', 'ခေါင်းကို ဘယ် (သို့) ညာ နည်းနည်း လှည့်ပါ', 'Turn your head a little to the left or right'],
-  ['หันหน้าตรงเข้ากล้อง',            '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ', 'Look straight at the camera'],
-  ['ดีมาก! หันกลับมามองตรง',         '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ', 'Great! Look back at the camera'],
-  ['ดีมาก! กลับมามองตรง',           '👍', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ', 'Great! Look back at the camera'],
-  ['ดีมาก! หุบปาก',                 '👍', 'ကောင်းပါတယ်! ပါးစပ် ပိတ်ပါ', 'Great! Close your mouth'],
-  ['หุบปากตามปกติ',                 '🤐', 'ပါးစပ်ကို ပုံမှန် ပိတ်ထားပါ', 'Keep your mouth closed'],
-  ['ดีมาก! ลืมตา',                  '👍', 'ကောင်းပါတယ်! မျက်လုံး ဖွင့်ပါ', 'Great! Open your eyes'],
-  ['เงยหน้าขึ้น หรือก้มหน้าลง',       '↕️', 'ခေါင်းကို မော့ (သို့) ငုံ့ ပါ', 'Tilt your head up or down'],
-  ['เงยหน้าขึ้นเล็กน้อย',            '⬆️', 'ခေါင်းကို နည်းနည်း မော့ပါ', 'Tilt your head up a little'],
-  ['ก้มหน้าลงเล็กน้อย',              '⬇️', 'ခေါင်းကို နည်းနည်း ငုံ့ပါ', 'Tilt your head down a little'],
-  ['อ้าปาก',                       '👄', 'ပါးစပ်ကို ကျယ်ကျယ် ဟပါ', 'Open your mouth wide'],
-  ['ลืมตามองกล้อง',                 '👁️', 'မျက်လုံးဖွင့်ပြီး ကင်မရာကို ကြည့်ပါ', 'Open your eyes and look at the camera'],
-  ['ลืมตาตามปกติ',                  '👁️', 'မျက်လုံးကို ပုံမှန် ဖွင့်ထားပါ', 'Keep your eyes open'],
-  ['หลับตา',                       '😌', 'မျက်လုံးမှိတ်ပြီး ပြန်ဖွင့်ပါ', 'Close your eyes, then open them'],
-  ['กะพริบตา',                     '😉', 'မျက်တောင် ၁-၂ ကြိမ် ခတ်ပါ', 'Blink 1-2 times'],
-  ['ตรวจการกะพริบตาไม่สำเร็จ',       '🔄', 'ခေါင်းလှည့်ခြင်းဖြင့် စစ်ဆေးပါမည်', 'Switching to a head-turn check'],
-  ['มองตรงเข้ากล้อง',               '👀', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ', 'Look straight at the camera'],
-  ['ค้างไว้... กำลังยืนยันตัวตน',      '⏳', 'မလှုပ်ပါနှင့် — စစ်ဆေးနေသည်', 'Hold still — verifying'],
-  ['ค้างไว้ มองกล้อง ลืมตา',          '✋', 'မလှုပ်ပါနှင့် — ကင်မရာကို ကြည့်ပြီး မျက်လုံး ဖွင့်ထားပါ', 'Hold still — look at the camera with your eyes open'],
-  ['ภาพไม่ชัด',                     '📱', 'ဓာတ်ပုံ မကြည်ပါ — ဖုန်းကို ငြိမ်ငြိမ် ကိုင်ပြီး မလှုပ်ပါနှင့်', 'Photo is blurry — hold the phone steady and still'],
-  ['พร้อมแล้ว',                     '📸', 'အသင့်ဖြစ်ပြီ — ဓာတ်ပုံရိုက် ခလုတ်ကို နှိပ်ပါ', 'Ready — tap the shutter button'],
-  ['มองกล้องตรงๆ แล้วรอให้ปุ่ม',      '⚪', 'ကင်မရာကို ကြည့်ပြီး ခလုတ် အဖြူရောင် ဖြစ်သည်အထိ စောင့်ပါ', 'Look at the camera and wait for the button to turn white'],
-  ['ถ่ายครบ',                      '✅', 'ဓာတ်ပုံ ပြည့်ပြီ — စစ်ပြီး သိမ်းပါ', 'All photos taken — check and save'],
-  ['กำลังตรวจภาพ',                  '⏳', 'စစ်ဆေးနေသည်... ခဏစောင့်ပါ', 'Checking... please wait'],
-  ['กำลังบันทึก',                   '⏳', 'သိမ်းဆည်းနေသည်... ခဏစောင့်ပါ', 'Saving... please wait']
+  ['กำลังเปิดกล้อง',                '', 'ကင်မရာ ဖွင့်နေသည်... ခဏစောင့်ပါ', 'Opening camera... please wait'],
+  ['กำลังเตรียมระบบ',               '', 'ခဏစောင့်ပါ...', 'Please wait...'],
+  ['ไม่พบใบหน้า',                   '', 'မျက်နှာ မတွေ့ပါ — ကင်မရာကို ကြည့်ပါ', 'No face found — look at the camera'],
+  ['พบมากกว่า 1 ใบหน้า',            '', 'တစ်ယောက်ချင်း စကင်ဖတ်ပါ', 'One person at a time, please'],
+  ['ขยับเข้าใกล้กล้อง',              '', 'ကင်မရာနှင့် နီးနီးကပ်ပါ', 'Move closer to the camera'],
+  ['ถอยห่างจากกล้อง',               '', 'ကင်မရာမှ နည်းနည်း ဝေးဝေးနေပါ', 'Move a little away from the camera'],
+  ['จัดใบหน้าให้อยู่กลางกรอบ',        '', 'မျက်နှာကို ဘောင်အလယ်မှာ ထားပါ', 'Put your face in the middle of the frame'],
+  ['พบใบหน้าแล้ว',                  '', 'မျက်နှာ တွေ့ပြီ — မလှုပ်ပါနှင့်', 'Face found — hold still'],
+  ['หันหน้าไปทาง ซ้าย',              '', 'ဘယ်ဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ', 'Slowly turn your head to the left'],
+  ['หันหน้าไปทาง ขวา',              '', 'ညာဘက်သို့ ဖြည်းဖြည်း လှည့်ပါ', 'Slowly turn your head to the right'],
+  ['หันหน้าไปด้านซ้ายหรือขวา',        '', 'ခေါင်းကို ဘယ် (သို့) ညာ နည်းနည်း လှည့်ပါ', 'Turn your head a little to the left or right'],
+  ['หันหน้าตรงเข้ากล้อง',            '', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ', 'Look straight at the camera'],
+  ['ดีมาก! หันกลับมามองตรง',         '', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ', 'Great! Look back at the camera'],
+  ['ดีมาก! กลับมามองตรง',           '', 'ကောင်းပါတယ်! ကင်မရာကို ပြန်ကြည့်ပါ', 'Great! Look back at the camera'],
+  ['ดีมาก! หุบปาก',                 '', 'ကောင်းပါတယ်! ပါးစပ် ပိတ်ပါ', 'Great! Close your mouth'],
+  ['หุบปากตามปกติ',                 '', 'ပါးစပ်ကို ပုံမှန် ပိတ်ထားပါ', 'Keep your mouth closed'],
+  ['ดีมาก! ลืมตา',                  '', 'ကောင်းပါတယ်! မျက်လုံး ဖွင့်ပါ', 'Great! Open your eyes'],
+  ['เงยหน้าขึ้น หรือก้มหน้าลง',       '', 'ခေါင်းကို မော့ (သို့) ငုံ့ ပါ', 'Tilt your head up or down'],
+  ['เงยหน้าขึ้นเล็กน้อย',            '', 'ခေါင်းကို နည်းနည်း မော့ပါ', 'Tilt your head up a little'],
+  ['ก้มหน้าลงเล็กน้อย',              '', 'ခေါင်းကို နည်းနည်း ငုံ့ပါ', 'Tilt your head down a little'],
+  ['อ้าปาก',                       '', 'ပါးစပ်ကို ကျယ်ကျယ် ဟပါ', 'Open your mouth wide'],
+  ['ลืมตามองกล้อง',                 '', 'မျက်လုံးဖွင့်ပြီး ကင်မရာကို ကြည့်ပါ', 'Open your eyes and look at the camera'],
+  ['ลืมตาตามปกติ',                  '', 'မျက်လုံးကို ပုံမှန် ဖွင့်ထားပါ', 'Keep your eyes open'],
+  ['หลับตา',                       '', 'မျက်လုံးမှိတ်ပြီး ပြန်ဖွင့်ပါ', 'Close your eyes, then open them'],
+  ['กะพริบตา',                     '', 'မျက်တောင် ၁-၂ ကြိမ် ခတ်ပါ', 'Blink 1-2 times'],
+  ['ตรวจการกะพริบตาไม่สำเร็จ',       '', 'ခေါင်းလှည့်ခြင်းဖြင့် စစ်ဆေးပါမည်', 'Switching to a head-turn check'],
+  ['มองตรงเข้ากล้อง',               '', 'ကင်မရာကို တည့်တည့် ကြည့်ပါ', 'Look straight at the camera'],
+  ['ค้างไว้... กำลังยืนยันตัวตน',      '', 'မလှုပ်ပါနှင့် — စစ်ဆေးနေသည်', 'Hold still — verifying'],
+  ['ค้างไว้ มองกล้อง ลืมตา',          '', 'မလှုပ်ပါနှင့် — ကင်မရာကို ကြည့်ပြီး မျက်လုံး ဖွင့်ထားပါ', 'Hold still — look at the camera with your eyes open'],
+  ['ภาพไม่ชัด',                     '', 'ဓာတ်ပုံ မကြည်ပါ — ဖုန်းကို ငြိမ်ငြိမ် ကိုင်ပြီး မလှုပ်ပါနှင့်', 'Photo is blurry — hold the phone steady and still'],
+  ['พร้อมแล้ว',                     '', 'အသင့်ဖြစ်ပြီ — ဓာတ်ပုံရိုက် ခလုတ်ကို နှိပ်ပါ', 'Ready — tap the shutter button'],
+  ['มองกล้องตรงๆ แล้วรอให้ปุ่ม',      '', 'ကင်မရာကို ကြည့်ပြီး ခလုတ် အဖြူရောင် ဖြစ်သည်အထိ စောင့်ပါ', 'Look at the camera and wait for the button to turn white'],
+  ['ถ่ายครบ',                      '', 'ဓာတ်ပုံ ပြည့်ပြီ — စစ်ပြီး သိမ်းပါ', 'All photos taken — check and save'],
+  ['กำลังตรวจภาพ',                  '', 'စစ်ဆေးနေသည်... ခဏစောင့်ပါ', 'Checking... please wait'],
+  ['กำลังบันทึก',                   '', 'သိမ်းဆည်းနေသည်... ခဏစောင့်ပါ', 'Saving... please wait']
 ].sort((a, b) => b[0].length - a[0].length);
 
 // อีโมจิ/ลูกศรที่ติดมากับข้อความเดิม (ตัดออก แล้วใช้อีโมจิจากตารางแทน ไม่ให้ซ้ำ)
@@ -1794,7 +1804,7 @@ const MY_RULES = [
   ['เลือกประเภทการลงเวลา', 'အမျိုးအစား ရွေးပါ'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'အလုပ်ဝင်ချိန် $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'အလုပ်ဆင်းချိန် $1'],
-  ['ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา', 'GPS စစ် ➜ မျက်နှာ စကင် ➜ လူအစစ် စစ်ဆေး ➜ အချိန်မှတ်'],
+  ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'GPS စစ် › မျက်နှာ စကင် › လူအစစ် စစ်ဆေး › အချိန်မှတ်'],
   [/^เข้า-ออกได้หลายรอบ.*$/, 'အကြိမ်ကြိမ် ဝင်/ထွက် နိုင်သည် • တစ်ရက် ၈ နာရီ ကျော်လျှင် OT အလိုအလျောက် '],
   ['กำลังตรวจสอบตำแหน่ง GPS...', 'GPS တည်နေရာ စစ်နေသည်...'],
   ['อุปกรณ์นี้ไม่รองรับ GPS', 'ဤဖုန်းတွင် GPS မရှိပါ'],
@@ -1803,8 +1813,8 @@ const MY_RULES = [
   [/^ค้นหาตำแหน่งนานเกินไป.*$/, 'တည်နေရာ ရှာချိန် ကြာလွန်းသည် — ပြန်နှိပ်ပါ'],
   // ---------- หน้าสแกน ----------
   [/^(.*)ลงทะเบียนใบหน้า: (.+)$/, '$1မျက်နှာ စာရင်းသွင်း: $2'],
-  [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 ဧရိယာပြင်ပ (' + m[1] + ' အနီး ' + myUnits(m[2]) + ') • ခွင့်ပြုထားသူသာ'],
-  [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • ' + myUnits(m[2]) + ' ဝေး'],
+  [/^นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => 'ဧရိယာပြင်ပ (' + m[1] + ' အနီး ' + myUnits(m[2]) + ') • ခွင့်ပြုထားသူသာ'],
+  [/^(.+?) • ห่าง (.+)$/, m => '' + m[1] + ' • ' + myUnits(m[2]) + ' ဝေး'],
   [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • မျက်လုံးဖွင့်ပြီး လင်းသောနေရာတွင် ကင်မရာကို ကြည့်ပါ'],
   ['สแกนใบหน้า', 'မျက်နှာ စကင်ဖတ်'],   // หัวหน้าสแกน (r25 เพิ่ม — เดิมยังเป็นไทย)
   ['ตรวจจับใบหน้า', 'မျက်နှာ ရှာ'], ['กะพริบตา', 'မျက်တောင်ခတ်'], ['หันหน้า', 'ခေါင်းလှည့်'],
@@ -1828,7 +1838,7 @@ const MY_RULES = [
   ['บันทึกไม่สำเร็จ', 'မှတ်တမ်း မအောင်မြင်ပါ'],
   ['คุณเข้างานอยู่แล้ว', 'အလုပ်ဝင်ပြီးသား ဖြစ်ပါသည်'],
   ['ยังไม่ได้กดเข้างาน', 'အလုပ်ဝင် မနှိပ်ရသေးပါ'],
-  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 "အလုပ်ဆင်း" အဖြစ် ပြောင်းမည်'],
+  ['เปลี่ยนเป็น "เลิกงาน"', '"အလုပ်ဆင်း" အဖြစ် ပြောင်းမည်'],
   ['กำลังบันทึกเลิกงาน...', 'အလုပ်ဆင်း မှတ်နေသည်...'],
   [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — $2 တွင် အလုပ်ဝင်ပြီးပါပြီ (အလုပ်ဆင်း မနှိပ်ရသေး) — အိမ်ပြန်မည်ဆိုလျှင် အောက်က အနီရောင်ခလုတ်ကို နှိပ်ပါ'],
   [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — ယနေ့ အလုပ်ဝင် မှတ်တမ်း မရှိသဖြင့် အလုပ်ဆင်း မမှတ်ပါ — ခေါင်းဆောင်ကို အကြောင်းကြားပါ'],
@@ -1859,12 +1869,12 @@ const MY_RULES = [
   [/^ยังไม่มีพนักงานที่ลงทะเบียนใบหน้า.*$/, 'မျက်နှာ စာရင်းသွင်းထားသူ မရှိသေးပါ'],
   [/^(เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ.*|Failed to fetch|Load failed|NetworkError.*)$/, 'ဆာဗာ ချိတ်ဆက်မရပါ — အင်တာနက် စစ်ပြီး ထပ်စမ်းပါ'],
   [/^ยังเชื่อมต่อเซิร์ฟเวอร์ไม่ได้.*$/, 'ဆာဗာ ချိတ်ဆက်မရသေးပါ — စာမျက်နှာ ပြန်ဖွင့်ပါ'],
-  [/^คุณ(\S{1,24})$/, '$1'],                                   // ชื่อพนักงาน "คุณนัท" → "นัท"
+  [/^คุณ(\S{1,24})$/, '$1'],                                   // ชื่อพนักงาน "คุณนัท" -> "นัท"
   // แถวรายละเอียด
   ['ประเภท', 'အမျိုးအစား'], ['วันที่', 'ရက်စွဲ'], ['เวลา', 'အချိန်'], ['สถานที่', 'နေရာ'],
   ['ระยะห่าง', 'အကွာအဝေး'], ['สถานะ', 'အခြေအနေ'], ['รูปถ่ายหลักฐาน', 'သက်သေ ဓာတ်ပုံ'],
-  ['บันทึกแล้ว', 'သိမ်းပြီး'], ['พิกัดที่บันทึก', 'မှတ်ထားသော တည်နေရာ'], ['🗺️ ดูบนแผนที่', '🗺️ မြေပုံတွင် ကြည့်ရန်'],
-  ['⏱️ เวลาปกติวันนี้', '⏱️ ယနေ့ ပုံမှန်အချိန်'], ['🌙 OT วันนี้', '🌙 ယနေ့ OT'],
+  ['บันทึกแล้ว', 'သိမ်းပြီး'], ['พิกัดที่บันทึก', 'မှတ်ထားသော တည်နေရာ'], ['ดูบนแผนที่', 'မြေပုံတွင် ကြည့်ရန်'],
+  ['เวลาปกติวันนี้', 'ယနေ့ ပုံမှန်အချိန်'], ['OT วันนี้', 'ယနေ့ OT'],
   [/^(\d\d:\d\d(:\d\d)?) น\.$/, '$1'],
   [/^(\d{1,2}) (\S+) (\d{4})$/, m => MY_MONTHS[m[2]] ? m[1] + ' ' + MY_MONTHS[m[2]] + ' ' + (+m[3] > 2400 ? +m[3] - 543 : m[3]) : null],
   ['กลับหน้าหลัก', 'ပင်မစာမျက်နှာသို့'],
@@ -1902,7 +1912,7 @@ const MY_RULES = [
   ['ยังไม่เคยเปิดหน้านี้ตอนมีสัญญาณ กรุณาเปิดครั้งแรกตอนมีอินเทอร์เน็ต', 'ဤစာမျက်နှာကို အင်တာနက်ရှိစဉ် တစ်ခါမှ မဖွင့်ရသေးပါ — အင်တာနက်ရှိစဉ် ပထမဆုံး ဖွင့်ပါ'],
 ];
 
-/** แปลงหน่วยไทย → พม่า เช่น "12 ม." → "12 မီတာ" */
+/** แปลงหน่วยไทย -> พม่า เช่น "12 ม." -> "12 မီတာ" */
 function myUnits(s) {
   return String(s)
     .replace(/(\d)\s*กม\./g, '$1 ကီလိုမီတာ').replace(/(\d)\s*ม\./g, '$1 မီတာ')
@@ -1947,7 +1957,7 @@ const EN_RULES = [
   ['เลือกประเภทการลงเวลา', 'Choose clock-in or clock-out'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'Start time $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'Finish time $1'],
-  ['ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา', 'Check GPS ➜ Scan face ➜ Liveness check ➜ Record time'],
+  ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'Check GPS › Scan face › Liveness check › Record time'],
   [/^เข้า-ออกได้หลายรอบ.*$/, 'Clock in/out many times a day • over 8 hrs a day (after breaks) counts as OT automatically '],
   ['กำลังตรวจสอบตำแหน่ง GPS...', 'Checking your GPS location...'],
   ['อุปกรณ์นี้ไม่รองรับ GPS', 'This device does not support GPS'],
@@ -1956,8 +1966,8 @@ const EN_RULES = [
   [/^ค้นหาตำแหน่งนานเกินไป.*$/, 'Finding your location took too long — tap again'],
   // ---------- หน้าสแกน ----------
   [/^(.*)ลงทะเบียนใบหน้า: (.+)$/, '$1Face registration: $2'],
-  [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 Outside area (near ' + m[1] + ' ' + enUnits(m[2]) + ') • authorized staff only'],
-  [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • ' + enUnits(m[2]) + ' away'],
+  [/^นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => 'Outside area (near ' + m[1] + ' ' + enUnits(m[2]) + ') • authorized staff only'],
+  [/^(.+?) • ห่าง (.+)$/, m => '' + m[1] + ' • ' + enUnits(m[2]) + ' away'],
   [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • Keep your eyes open and look at the camera in a bright place'],
   ['สแกนใบหน้า', 'Face scan'],
   ['ตรวจจับใบหน้า', 'Find face'], ['กะพริบตา', 'Blink'], ['หันหน้า', 'Turn head'],
@@ -1981,7 +1991,7 @@ const EN_RULES = [
   ['บันทึกไม่สำเร็จ', 'Could not record'],
   ['คุณเข้างานอยู่แล้ว', 'You are already clocked in'],
   ['ยังไม่ได้กดเข้างาน', 'You have not clocked in yet'],
-  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 Change to "Clock-out"'],
+  ['เปลี่ยนเป็น "เลิกงาน"', 'Change to "Clock-out"'],
   ['กำลังบันทึกเลิกงาน...', 'Recording clock-out...'],
   [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — you clocked in at $2 and have not clocked out — if you are going home, tap the red button below'],
   [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — no clock-in found for today, so clock-out was not recorded — please tell your supervisor'],
@@ -2016,8 +2026,8 @@ const EN_RULES = [
   // แถวรายละเอียด
   ['ประเภท', 'Type'], ['วันที่', 'Date'], ['เวลา', 'Time'], ['สถานที่', 'Location'],
   ['ระยะห่าง', 'Distance'], ['สถานะ', 'Status'], ['รูปถ่ายหลักฐาน', 'Photo evidence'],
-  ['บันทึกแล้ว', 'Saved'], ['พิกัดที่บันทึก', 'Recorded location'], ['🗺️ ดูบนแผนที่', '🗺️ View on map'],
-  ['⏱️ เวลาปกติวันนี้', '⏱️ Regular time today'], ['🌙 OT วันนี้', '🌙 OT today'],
+  ['บันทึกแล้ว', 'Saved'], ['พิกัดที่บันทึก', 'Recorded location'], ['ดูบนแผนที่', 'View on map'],
+  ['เวลาปกติวันนี้', 'Regular time today'], ['OT วันนี้', 'OT today'],
   [/^(\d\d:\d\d(:\d\d)?) น\.$/, '$1'],
   [/^(\d{1,2}) (\S+) (\d{4})$/, m => EN_MONTHS[m[2]] ? m[1] + ' ' + EN_MONTHS[m[2]] + ' ' + (+m[3] > 2400 ? +m[3] - 543 : m[3]) : null],
   ['กลับหน้าหลัก', 'Back to home'],
@@ -2055,7 +2065,7 @@ const EN_RULES = [
   ['ยังไม่เคยเปิดหน้านี้ตอนมีสัญญาณ กรุณาเปิดครั้งแรกตอนมีอินเทอร์เน็ต', 'This page has not been opened with internet yet — open it once while online first'],
 ];
 
-/** แปลงหน่วยไทย → อังกฤษ เช่น "12 ม." → "12 m" */
+/** แปลงหน่วยไทย -> อังกฤษ เช่น "12 ม." -> "12 m" */
 function enUnits(s) {
   return String(s)
     .replace(/(\d)\s*กม\./g, '$1 km').replace(/(\d)\s*ม\./g, '$1 m')
@@ -2073,7 +2083,7 @@ const LO_MONTHS = { 'มกราคม': 'ມັງກອນ', 'กุมภา
   'ตุลาคม': 'ຕຸລາ', 'พฤศจิกายน': 'ພະຈິກ', 'ธันวาคม': 'ທັນວາ' };
 const ZH_MONTHS = { 'มกราคม': 1, 'กุมภาพันธ์': 2, 'มีนาคม': 3, 'เมษายน': 4, 'พฤษภาคม': 5, 'มิถุนายน': 6,
   'กรกฎาคม': 7, 'สิงหาคม': 8, 'กันยายน': 9, 'ตุลาคม': 10, 'พฤศจิกายน': 11, 'ธันวาคม': 12 };
-const ceYear = (y) => (+y > 2400 ? +y - 543 : +y);   // พ.ศ. → ค.ศ.
+const ceYear = (y) => (+y > 2400 ? +y - 543 : +y);   // พ.ศ. -> ค.ศ.
 
 const KM_RULES = [
   // ---------- หน้าแรก ----------
@@ -2107,7 +2117,7 @@ const KM_RULES = [
   ['เลือกประเภทการลงเวลา', 'ជ្រើសរើសប្រភេទកត់ត្រាម៉ោង'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'ម៉ោងចូលធ្វើការ $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'ម៉ោងចេញពីការងារ $1'],
-  ['ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา', 'ពិនិត្យ GPS ➜ ស្កេនមុខ ➜ ពិនិត្យមនុស្សពិត ➜ កត់ត្រាម៉ោង'],
+  ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'ពិនិត្យ GPS › ស្កេនមុខ › ពិនិត្យមនុស្សពិត › កត់ត្រាម៉ោង'],
   [/^เข้า-ออกได้หลายรอบ.*$/, 'អាចចូល/ចេញបានច្រើនដង • លើសពី 8 ម៉ោងក្នុងមួយថ្ងៃ គិតជា OT ដោយស្វ័យប្រវត្តិ '],
   ['กำลังตรวจสอบตำแหน่ง GPS...', 'កំពុងពិនិត្យទីតាំង GPS...'],
   ['อุปกรณ์นี้ไม่รองรับ GPS', 'ឧបករណ៍នេះមិនគាំទ្រ GPS'],
@@ -2116,8 +2126,8 @@ const KM_RULES = [
   [/^ค้นหาตำแหน่งนานเกินไป.*$/, 'ការស្វែងរកទីតាំងយូរពេក — សូមចុចម្តងទៀត'],
   // ---------- หน้าสแกน ----------
   [/^(.*)ลงทะเบียนใบหน้า: (.+)$/, '$1ចុះឈ្មោះមុខ: $2'],
-  [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 ក្រៅតំបន់ (ជិត ' + m[1] + ' ' + kmUnits(m[2]) + ') • សម្រាប់អ្នកមានសិទ្ធិប៉ុណ្ណោះ'],
-  [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • ឆ្ងាយ ' + kmUnits(m[2])],
+  [/^นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => 'ក្រៅតំបន់ (ជិត ' + m[1] + ' ' + kmUnits(m[2]) + ') • សម្រាប់អ្នកមានសិទ្ធិប៉ុណ្ណោះ'],
+  [/^(.+?) • ห่าง (.+)$/, m => '' + m[1] + ' • ឆ្ងាយ ' + kmUnits(m[2])],
   [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • សូមបើកភ្នែក ហើយមើលកាមេរ៉ានៅកន្លែងភ្លឺ'],
   ['สแกนใบหน้า', 'ស្កេនមុខ'],
   ['ตรวจจับใบหน้า', 'រកមុខ'], ['กะพริบตา', 'ព្រិចភ្នែក'], ['หันหน้า', 'ងាកក្បាល'],
@@ -2141,7 +2151,7 @@ const KM_RULES = [
   ['บันทึกไม่สำเร็จ', 'កត់ត្រាមិនបានជោគជ័យ'],
   ['คุณเข้างานอยู่แล้ว', 'អ្នកបានចូលធ្វើការរួចហើយ'],
   ['ยังไม่ได้กดเข้างาน', 'អ្នកមិនទាន់ចុចចូលធ្វើការ'],
-  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 ប្តូរទៅ "ចេញពីការងារ"'],
+  ['เปลี่ยนเป็น "เลิกงาน"', 'ប្តូរទៅ "ចេញពីការងារ"'],
   ['กำลังบันทึกเลิกงาน...', 'កំពុងកត់ត្រាចេញពីការងារ...'],
   [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — អ្នកបានចូលធ្វើការនៅម៉ោង $2 ហើយមិនទាន់ចុចចេញពីការងារ — បើអ្នកនឹងទៅផ្ទះ សូមចុចប៊ូតុងក្រហមខាងក្រោម'],
   [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — រកមិនឃើញការចូលធ្វើការថ្ងៃនេះ ដូច្នេះមិនបានកត់ត្រាការចេញ — សូមប្រាប់មេក្រុម'],
@@ -2176,8 +2186,8 @@ const KM_RULES = [
   // แถวรายละเอียด
   ['ประเภท', 'ប្រភេទ'], ['วันที่', 'កាលបរិច្ឆេទ'], ['เวลา', 'ម៉ោង'], ['สถานที่', 'ទីតាំង'],
   ['ระยะห่าง', 'ចម្ងាយ'], ['สถานะ', 'ស្ថានភាព'], ['รูปถ่ายหลักฐาน', 'រូបថតភស្តុតាង'],
-  ['บันทึกแล้ว', 'បានរក្សាទុក'], ['พิกัดที่บันทึก', 'ទីតាំងដែលបានកត់ត្រា'], ['🗺️ ดูบนแผนที่', '🗺️ មើលលើផែនទី'],
-  ['⏱️ เวลาปกติวันนี้', '⏱️ ម៉ោងធម្មតាថ្ងៃនេះ'], ['🌙 OT วันนี้', '🌙 OT ថ្ងៃនេះ'],
+  ['บันทึกแล้ว', 'បានរក្សាទុក'], ['พิกัดที่บันทึก', 'ទីតាំងដែលបានកត់ត្រា'], ['ดูบนแผนที่', 'មើលលើផែនទី'],
+  ['เวลาปกติวันนี้', 'ម៉ោងធម្មតាថ្ងៃនេះ'], ['OT วันนี้', 'OT ថ្ងៃនេះ'],
   [/^(\d\d:\d\d(:\d\d)?) น\.$/, '$1'],
   [/^(\d{1,2}) (\S+) (\d{4})$/, m => KM_MONTHS[m[2]] ? m[1] + ' ' + KM_MONTHS[m[2]] + ' ' + ceYear(m[3]) : null],
   ['กลับหน้าหลัก', 'ត្រឡប់ទៅទំព័រដើម'],
@@ -2247,7 +2257,7 @@ const LO_RULES = [
   ['เลือกประเภทการลงเวลา', 'ເລືອກປະເພດການລົງເວລາ'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'ເວລາເຂົ້າວຽກ $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'ເວລາເລີກວຽກ $1'],
-  ['ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา', 'ກວດ GPS ➜ ສະແກນໃບໜ້າ ➜ ກວດຄົນແທ້ ➜ ບັນທຶກເວລາ'],
+  ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'ກວດ GPS › ສະແກນໃບໜ້າ › ກວດຄົນແທ້ › ບັນທຶກເວລາ'],
   [/^เข้า-ออกได้หลายรอบ.*$/, 'ເຂົ້າ-ອອກໄດ້ຫຼາຍຮອບ • ເກີນ 8 ຊົ່ວໂມງຕໍ່ມື້ ນັບເປັນ OT ອັດຕະໂນມັດ '],
   ['กำลังตรวจสอบตำแหน่ง GPS...', 'ກຳລັງກວດສອບຕຳແໜ່ງ GPS...'],
   ['อุปกรณ์นี้ไม่รองรับ GPS', 'ອຸປະກອນນີ້ບໍ່ຮອງຮັບ GPS'],
@@ -2256,8 +2266,8 @@ const LO_RULES = [
   [/^ค้นหาตำแหน่งนานเกินไป.*$/, 'ຊອກຫາຕຳແໜ່ງດົນເກີນໄປ — ກົດໃໝ່ອີກຄັ້ງ'],
   // ---------- หน้าสแกน ----------
   [/^(.*)ลงทะเบียนใบหน้า: (.+)$/, '$1ລົງທະບຽນໃບໜ້າ: $2'],
-  [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 ນອກພື້ນທີ່ (ໃກ້ ' + m[1] + ' ' + loUnits(m[2]) + ') • ສະເພາະຜູ້ໄດ້ຮັບສິດ'],
-  [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • ຫ່າງ ' + loUnits(m[2])],
+  [/^นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => 'ນອກພື້ນທີ່ (ໃກ້ ' + m[1] + ' ' + loUnits(m[2]) + ') • ສະເພາະຜູ້ໄດ້ຮັບສິດ'],
+  [/^(.+?) • ห่าง (.+)$/, m => '' + m[1] + ' • ຫ່າງ ' + loUnits(m[2])],
   [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • ລືມຕາ ແລ້ວເບິ່ງກ້ອງໃນບ່ອນທີ່ແຈ້ງ'],
   ['สแกนใบหน้า', 'ສະແກນໃບໜ້າ'],
   ['ตรวจจับใบหน้า', 'ຊອກໃບໜ້າ'], ['กะพริบตา', 'ກະພິບຕາ'], ['หันหน้า', 'ຫັນໜ້າ'],
@@ -2281,7 +2291,7 @@ const LO_RULES = [
   ['บันทึกไม่สำเร็จ', 'ບັນທຶກບໍ່ສຳເລັດ'],
   ['คุณเข้างานอยู่แล้ว', 'ທ່ານເຂົ້າວຽກຢູ່ແລ້ວ'],
   ['ยังไม่ได้กดเข้างาน', 'ຍັງບໍ່ໄດ້ກົດເຂົ້າວຽກ'],
-  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 ປ່ຽນເປັນ "ເລີກວຽກ"'],
+  ['เปลี่ยนเป็น "เลิกงาน"', 'ປ່ຽນເປັນ "ເລີກວຽກ"'],
   ['กำลังบันทึกเลิกงาน...', 'ກຳລັງບັນທຶກເລີກວຽກ...'],
   [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — ເຂົ້າວຽກແລ້ວເມື່ອ $2 ແລະຍັງບໍ່ໄດ້ກົດເລີກວຽກ — ຖ້າຈະກັບບ້ານ ໃຫ້ກົດປຸ່ມສີແດງດ້ານລຸ່ມ'],
   [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — ບໍ່ພົບບັນທຶກເຂົ້າວຽກຂອງມື້ນີ້ ຈຶ່ງບໍ່ບັນທຶກເລີກວຽກ — ກະລຸນາແຈ້ງຫົວໜ້າ'],
@@ -2316,8 +2326,8 @@ const LO_RULES = [
   // แถวรายละเอียด
   ['ประเภท', 'ປະເພດ'], ['วันที่', 'ວັນທີ'], ['เวลา', 'ເວລາ'], ['สถานที่', 'ສະຖານທີ່'],
   ['ระยะห่าง', 'ໄລຍະຫ່າງ'], ['สถานะ', 'ສະຖານະ'], ['รูปถ่ายหลักฐาน', 'ຮູບຖ່າຍຫຼັກຖານ'],
-  ['บันทึกแล้ว', 'ບັນທຶກແລ້ວ'], ['พิกัดที่บันทึก', 'ພິກັດທີ່ບັນທຶກ'], ['🗺️ ดูบนแผนที่', '🗺️ ເບິ່ງໃນແຜນທີ່'],
-  ['⏱️ เวลาปกติวันนี้', '⏱️ ເວລາປົກກະຕິມື້ນີ້'], ['🌙 OT วันนี้', '🌙 OT ມື້ນີ້'],
+  ['บันทึกแล้ว', 'ບັນທຶກແລ້ວ'], ['พิกัดที่บันทึก', 'ພິກັດທີ່ບັນທຶກ'], ['ดูบนแผนที่', 'ເບິ່ງໃນແຜນທີ່'],
+  ['เวลาปกติวันนี้', 'ເວລາປົກກະຕິມື້ນີ້'], ['OT วันนี้', 'OT ມື້ນີ້'],
   [/^(\d\d:\d\d(:\d\d)?) น\.$/, '$1'],
   [/^(\d{1,2}) (\S+) (\d{4})$/, m => LO_MONTHS[m[2]] ? m[1] + ' ' + LO_MONTHS[m[2]] + ' ' + ceYear(m[3]) : null],
   ['กลับหน้าหลัก', 'ກັບໜ້າຫຼັກ'],
@@ -2387,7 +2397,7 @@ const ZH_RULES = [
   ['เลือกประเภทการลงเวลา', '请选择上班或下班打卡'],
   [/^เวลาเข้างาน (.+?) น\.$/, '上班时间 $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, '下班时间 $1'],
-  ['ตรวจ GPS ➜ สแกนใบหน้า ➜ ตรวจคนจริง ➜ บันทึกเวลา', '检查 GPS ➜ 扫描人脸 ➜ 活体检测 ➜ 记录时间'],
+  ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', '检查 GPS › 扫描人脸 › 活体检测 › 记录时间'],
   [/^เข้า-ออกได้หลายรอบ.*$/, '每天可多次上下班打卡 • 每天超过 8 小时自动计为加班 '],
   ['กำลังตรวจสอบตำแหน่ง GPS...', '正在检查 GPS 位置...'],
   ['อุปกรณ์นี้ไม่รองรับ GPS', '此设备不支持 GPS'],
@@ -2396,8 +2406,8 @@ const ZH_RULES = [
   [/^ค้นหาตำแหน่งนานเกินไป.*$/, '获取位置时间过长 — 请再点一次'],
   // ---------- หน้าสแกน ----------
   [/^(.*)ลงทะเบียนใบหน้า: (.+)$/, '$1人脸登记：$2'],
-  [/^📍 นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '📍 区域外（靠近 ' + m[1] + ' ' + zhUnits(m[2]) + '）• 仅限有权限的员工'],
-  [/^📍 (.+?) • ห่าง (.+)$/, m => '📍 ' + m[1] + ' • 距离 ' + zhUnits(m[2])],
+  [/^นอกพื้นที่ \(ใกล้ (.+?) (\S+ \S+)\) • .*$/, m => '区域外（靠近 ' + m[1] + ' ' + zhUnits(m[2]) + '）• 仅限有权限的员工'],
+  [/^(.+?) • ห่าง (.+)$/, m => '' + m[1] + ' • 距离 ' + zhUnits(m[2])],
   [/^รหัส (.+?) • ลืมตา.*$/, 'ID $1 • 请睁开眼睛，在明亮处看着摄像头'],
   ['สแกนใบหน้า', '人脸扫描'],
   ['ตรวจจับใบหน้า', '检测人脸'], ['กะพริบตา', '眨眼'], ['หันหน้า', '转头'],
@@ -2421,7 +2431,7 @@ const ZH_RULES = [
   ['บันทึกไม่สำเร็จ', '记录失败'],
   ['คุณเข้างานอยู่แล้ว', '您已上班打卡'],
   ['ยังไม่ได้กดเข้างาน', '您尚未上班打卡'],
-  ['🔴 เปลี่ยนเป็น "เลิกงาน"', '🔴 改为"下班"'],
+  ['เปลี่ยนเป็น "เลิกงาน"', '改为"下班"'],
   ['กำลังบันทึกเลิกงาน...', '正在记录下班...'],
   [/^คุณ(.+?) เข้างานไปแล้วเมื่อ (.+?) น\. และยังไม่ได้กดเลิกงาน — .*$/, '$1 — 您已于 $2 上班打卡，尚未下班打卡 — 如要回家，请点击下方红色按钮'],
   [/^คุณ(.+?) ไม่พบบันทึกเข้างานของวันนี้.*$/, '$1 — 未找到今天的上班记录，因此未记录下班 — 请告知主管'],
@@ -2456,8 +2466,8 @@ const ZH_RULES = [
   // แถวรายละเอียด
   ['ประเภท', '类型'], ['วันที่', '日期'], ['เวลา', '时间'], ['สถานที่', '地点'],
   ['ระยะห่าง', '距离'], ['สถานะ', '状态'], ['รูปถ่ายหลักฐาน', '证明照片'],
-  ['บันทึกแล้ว', '已保存'], ['พิกัดที่บันทึก', '记录的位置'], ['🗺️ ดูบนแผนที่', '🗺️ 在地图上查看'],
-  ['⏱️ เวลาปกติวันนี้', '⏱️ 今日正常工时'], ['🌙 OT วันนี้', '🌙 今日加班'],
+  ['บันทึกแล้ว', '已保存'], ['พิกัดที่บันทึก', '记录的位置'], ['ดูบนแผนที่', '在地图上查看'],
+  ['เวลาปกติวันนี้', '今日正常工时'], ['OT วันนี้', '今日加班'],
   [/^(\d\d:\d\d(:\d\d)?) น\.$/, '$1'],
   [/^(\d{1,2}) (\S+) (\d{4})$/, m => ZH_MONTHS[m[2]] ? ceYear(m[3]) + '年' + ZH_MONTHS[m[2]] + '月' + m[1] + '日' : null],
   ['กลับหน้าหลัก', '返回首页'],
@@ -2495,7 +2505,7 @@ const ZH_RULES = [
   ['ยังไม่เคยเปิดหน้านี้ตอนมีสัญญาณ กรุณาเปิดครั้งแรกตอนมีอินเทอร์เน็ต', '此页面尚未在联网时打开过 — 请先在有网络时打开一次'],
 ];
 
-/** แปลงหน่วยไทย → เขมร / ลาว / จีน เช่น "12 ม." → "12 ម៉ែត្រ" */
+/** แปลงหน่วยไทย -> เขมร / ลาว / จีน เช่น "12 ม." -> "12 ម៉ែត្រ" */
 function kmUnits(s) {
   return String(s)
     .replace(/(\d)\s*กม\./g, '$1 គីឡូម៉ែត្រ').replace(/(\d)\s*ม\./g, '$1 ម៉ែត្រ')
@@ -2586,7 +2596,7 @@ function trText(lang, text) {
   if (r == null && s.indexOf(' • ') > 0) {                     // ข้อความหลายส่วน เช่น "ออกก่อนเวลา 30 นาที • OT 1 ชม."
     r = s.split(' • ').map(p => { const x = trRule(lang, p); return x == null ? units(p) : x; }).join(' • ');
   }
-  if (r == null) {                                             // นำหน้าด้วยอีโมจิ เช่น "🏢 เข้างาน (Clock-in)"
+  if (r == null) {                                             // นำหน้าด้วยอีโมจิ เช่น "เข้างาน (Clock-in)"
     const m = s.match(/^(\S+\s)(.+?)(\s\(.+\))?$/u);
     if (m && !/[\u0E00-\u0E7F]/.test(m[1])) { const x = trRule(lang, m[2]); if (x != null) r = m[1] + x + (m[3] || ''); }
   }
@@ -2684,8 +2694,7 @@ function setInstruction(text, html) {
   const small = k >= 0 ? src.slice(k).replace(/^<br>/, '') : '';
   // ภาษาไทย = ข้อความต้นฉบับ • ภาษาอื่น = คำแปลจากตาราง SCAN_HINTS (ไม่มีคำแปล = ใช้ไทย)
   const say = (l) => l === 'th' ? main : (hit[TR[l].hint] || main);
-  el.innerHTML = '<span class="ins-emo">' + hit[1] + '</span>' +
-    '<span class="ins-main" lang="' + cur + '">' + say(cur) + '</span>' +
+  el.innerHTML = '<span class="ins-main" lang="' + cur + '">' + say(cur) + '</span>' +
     (alt ? '<span class="ins-alt" lang="' + alt + '">' + say(alt) + '</span>' : '') + trHtml(cur, small);
 }
 
@@ -2745,12 +2754,12 @@ function setLang(lang, temp) {
   const b = $('#btn-lang');
   if (b) {
     // 2 ภาษา: ปุ่มแสดง "ภาษาที่จะเปลี่ยนไป" กดแล้วสลับเลย (แบบเดิม)
-    // 3 ภาษาขึ้นไป (r36): ปุ่มแสดงธงภาษาที่ใช้อยู่ + ป้ายส้ม ▼ กดแล้วเปิดกล่องเลือกภาษา
+    // 3 ภาษาขึ้นไป (r36): ปุ่มแสดงธงภาษาที่ใช้อยู่ + ป้ายส้ม ลูกศรลง กดแล้วเปิดกล่องเลือกภาษา
     // ภาษาเดียว = ซ่อนปุ่ม
     const multi = state.langSubs.length > 1;
     b.style.display = other ? '' : 'none';
     b.classList.toggle('multi', multi);
-    if (multi) { b.innerHTML = (FLAGS[state.lang] || '') + '<span class="chev" aria-hidden="true">▼</span>'; b.setAttribute('aria-label', 'ภาษา / Language'); }
+    if (multi) { b.innerHTML = (FLAGS[state.lang] || '') + '<span class="chev" aria-hidden="true">' + tkIc('chevron-down') + '</span>'; b.setAttribute('aria-label', 'ภาษา / Language'); }
     else if (other) { b.innerHTML = FLAGS[other] || ''; b.setAttribute('aria-label', LANGS[other].native); }
   }
   if (!$('#lang-picker').hidden) renderLangPicker();
@@ -2932,7 +2941,7 @@ function closeLangPicker() { $('#lang-picker').hidden = true; }
 
 function setRing(cls) {
   $('#cam-ring').className = 'cam-ring' + (cls ? ' ' + cls : '');
-  // ทุกครั้งที่กรอบเป็นสีเตือน (หน้าหลุด/หลับตา/หันออก ฯลฯ) = การค้างหน้าขาดตอน ➜ นับถอยหลังใหม่
+  // ทุกครั้งที่กรอบเป็นสีเตือน (หน้าหลุด/หลับตา/หันออก ฯลฯ) = การค้างหน้าขาดตอน -> นับถอยหลังใหม่
   if (cls === 'warn' && state.scan) holdReset(state.scan);
   // ลงทะเบียน: กรอบสีเตือน (ไกล/ใกล้เกิน หน้าไม่อยู่กลาง ฯลฯ) = ยังไม่พร้อม ปิดปุ่มถ่ายด้วย (r17)
   if (cls === 'warn' && state.scan && state.scan.mode === 'register' && state.scan.ready) {
@@ -2971,7 +2980,7 @@ function showCount(n) {
 }
 
 /* ---------- ไอคอน + คำสั้นในกรอบกล้อง ตอนลงเวลา (r35, ผู้ใช้สั่ง 7/12/2569) ----------
- * พนักงานบอกว่าต้องก้มมองไปอ่านคำอธิบายใต้กรอบ → ย้ายคำสั่งมาเป็นไอคอน + คำสั้นในกรอบ (ช่วงล่าง ไม่บังดวงตา)
+ * พนักงานบอกว่าต้องก้มมองไปอ่านคำอธิบายใต้กรอบ -> ย้ายคำสั่งมาเป็นไอคอน + คำสั้นในกรอบ (ช่วงล่าง ไม่บังดวงตา)
  * ใช้เฉพาะตอนลงเวลา • ลงทะเบียนใบหน้ายังใช้คำอธิบายเต็มแบบเดิม (มี "ภาพที่ 1 จาก 3" / ปุ่มถ่าย)
  * คำแนะนำที่ไม่มีใน SCAN_CUES = แสดงข้อความเต็มใต้กรอบแบบเดิม (ไม่ซ่อนอะไร) */
 const CUE_ICONS = {
@@ -3058,7 +3067,7 @@ function holdReset(s) {
 /**
  * ความคมของใบหน้า (ยิ่งมากยิ่งคม) — วัดจากความแรงของขอบภาพ (Laplacian variance) บริเวณกลางใบหน้า
  * ย่อใบหน้าเป็น 128x128 ก่อน เพื่อให้เทียบกันได้ไม่ว่าหน้าจะใกล้หรือไกล
- * ภาพเบลอ (มือสั่น/ขยับ/โฟกัสไม่เข้า) ค่าจะต่ำมาก และทำให้ลายเซ็นใบหน้าเพี้ยน ➜ จำหน้าไม่ผ่าน/จำผิดคน
+ * ภาพเบลอ (มือสั่น/ขยับ/โฟกัสไม่เข้า) ค่าจะต่ำมาก และทำให้ลายเซ็นใบหน้าเพี้ยน -> จำหน้าไม่ผ่าน/จำผิดคน
  */
 function faceSharpness(src, box) {
   const N = 128;
@@ -3204,7 +3213,7 @@ async function handleFrame(s, dets) {
       // ภาพในจอกลับด้านเหมือนกระจก: ผู้ใช้หันไปทางซ้ายของตัวเอง = ค่า yaw เพิ่มขึ้น
       const dir = c === 'TURN_LEFT' ? 1 : -1;
       const delta = (a.yaw - s.yawBase) * dir;
-      const word = c === 'TURN_LEFT' ? '⬅️ หันหน้าไปทาง <b>ซ้าย</b> ช้าๆ' : 'หันหน้าไปทาง <b>ขวา</b> ช้าๆ ➡️';
+      const word = c === 'TURN_LEFT' ? 'หันหน้าไปทาง <b>ซ้าย</b> ช้าๆ' : 'หันหน้าไปทาง <b>ขวา</b> ช้าๆ ';
       if (!s.turned) {
         if (delta > 0.13) s.turned = true;
         else if (delta < -0.13) { setRing('warn'); setInstruction(word + '<br><span class="small">(หันผิดทาง)</span>', true); return; }
@@ -3216,16 +3225,16 @@ async function handleFrame(s, dets) {
     } else if (c === 'NOD') {
       const dp = a.pitch - s.pitchBase;
       if (!s.turned) {
-        setInstruction('↕️ เงยหน้าขึ้น หรือก้มหน้าลงเล็กน้อย');
+        setInstruction('เงยหน้าขึ้น หรือก้มหน้าลงเล็กน้อย');
         if (Math.abs(dp) > 0.07) s.turned = true;
       } else {
         setInstruction('ดีมาก! กลับมามองตรงกล้อง');
         if (Math.abs(dp) < 0.035) done = true;
       }
     } else if (c === 'MOUTH') {
-      // อ้าปากค้าง 2 เฟรมติดกัน ➜ หุบปาก (รูปถ่ายนิ่งทำไม่ได้)
+      // อ้าปากค้าง 2 เฟรมติดกัน -> หุบปาก (รูปถ่ายนิ่งทำไม่ได้)
       if (!s.mouthOpened) {
-        setInstruction('👄 อ้าปากกว้างๆ ค้างไว้ 1 วินาที');
+        setInstruction('อ้าปากกว้างๆ ค้างไว้ 1 วินาที');
         s.mouthOpenFrames = a.mar > 0.35 ? s.mouthOpenFrames + 1 : 0;
         if (s.mouthOpenFrames >= 2) s.mouthOpened = true;
       } else {
@@ -3238,12 +3247,12 @@ async function handleFrame(s, dets) {
       // ฐาน = ค่าการเปิดตาตอนลืมตาปกติ (เก็บตั้งแต่ขั้นตรวจจับใบหน้า)
       if (s.earBase === null) {
         if (isFrontal(a)) s.earSamples.push(a.ear);
-        if (s.earSamples.length < 3) { setInstruction('👁️ ลืมตามองกล้องตามปกติ...'); return; }
+        if (s.earSamples.length < 3) { setInstruction('ลืมตามองกล้องตามปกติ...'); return; }
         s.earBase = median(s.earSamples);
       }
       const left = Math.ceil((CONFIG.BLINK_FALLBACK_MS - (Date.now() - s.challengeStartAt)) / 1000);
       if (!s.eyeClosed) {
-        setInstruction('👁️ <b>หลับตา</b> ค้างไว้ครู่หนึ่ง แล้วลืมตา<br><span class="small">(' + left + ' วินาที)</span>', true);
+        setInstruction('<b>หลับตา</b> ค้างไว้ครู่หนึ่ง แล้วลืมตา<br><span class="small">(' + left + ' วินาที)</span>', true);
         // ปรับฐานตามค่าตาเปิดสูงสุดล่าสุด เพื่อรองรับแสง/มุมที่เปลี่ยนไป
         s.earBase = Math.max(s.earBase * 0.97, a.ear);
         const closed = a.ear < s.earBase * 0.8;
@@ -3255,7 +3264,7 @@ async function handleFrame(s, dets) {
       }
     } else if (c === 'TURN') {
       if (!s.turned) {
-        setInstruction('↔️ หันหน้าไปด้านซ้ายหรือขวาเล็กน้อย');
+        setInstruction('หันหน้าไปด้านซ้ายหรือขวาเล็กน้อย');
         if (a.yaw < 0.32 || a.yaw > 0.68) s.turned = true;
       } else {
         setInstruction('ดีมาก! หันกลับมามองตรงกล้อง');
@@ -3272,7 +3281,7 @@ async function handleFrame(s, dets) {
     const relax = Date.now() - s.captureSince > CONFIG.CAPTURE_RELAX_MS;   // รอนานเกิน ผ่อนเรื่องปาก (เผื่อใส่หน้ากาก)
     const why = captureProblem(a, s, relax);
     if (why) { s.stable = 0; setRing('warn'); setInstruction(why); return; }
-    // ใบหน้าพร้อมแล้ว ➜ นับถอยหลัง 3-2-1 ให้ค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่คมที่สุดไว้ใช้ (r14)
+    // ใบหน้าพร้อมแล้ว -> นับถอยหลัง 3-2-1 ให้ค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่คมที่สุดไว้ใช้ (r14)
     // (ถ้าระหว่างนับมีปัญหา เช่น หลับตา/หันออก/หน้าหลุดกรอบ setRing('warn') จะสั่งเริ่มนับใหม่ให้เอง)
     const now = Date.now();
     if (!s.cdStart) { s.cdStart = now; s.best = null; s.cdShown = 0; }
@@ -3285,10 +3294,10 @@ async function handleFrame(s, dets) {
       const n = Math.ceil(left / 1000);
       showCount(n);
       if (now < s.blurMsgUntil) {        // เพิ่งเจอภาพเบลอ แสดงคำเตือนค้างไว้สักครู่
-        setInstruction('📱 ภาพไม่ชัด — ถือมือถือนิ่งๆ แล้วค้างไว้อีกครั้ง');
+        setInstruction('ภาพไม่ชัด — ถือมือถือนิ่งๆ แล้วค้างไว้อีกครั้ง');
         s.cdShown = 0;
       } else if (n !== s.cdShown) {
-        setInstruction('✋ ค้างไว้ มองกล้อง ลืมตา<br><span class="small">(' + n + ' วินาที)</span>', true);
+        setInstruction('ค้างไว้ มองกล้อง ลืมตา<br><span class="small">(' + n + ' วินาที)</span>', true);
         s.cdShown = n;
       }
       return;
@@ -3301,7 +3310,7 @@ async function handleFrame(s, dets) {
       if (now - s.blurSince < CONFIG.BLUR_RELAX_MS) {
         s.blurMsgUntil = now + 2000;
         showCount(0);
-        setInstruction('📱 ภาพไม่ชัด — ถือมือถือนิ่งๆ แล้วค้างไว้อีกครั้ง');
+        setInstruction('ภาพไม่ชัด — ถือมือถือนิ่งๆ แล้วค้างไว้อีกครั้ง');
         return;
       }
     }
@@ -3362,7 +3371,7 @@ function blinkTimedOut(s) {
 
 /**
  * ตรวจกะพริบตาด้วย MediaPipe: ค่า eyeBlinkLeft/Right (0 = ลืมตา, 1 = หลับตาสนิท)
- * ต้องเห็น ตาเปิด ➜ ตาปิด ➜ ตาเปิด ครบรอบ จึงนับว่ากะพริบ (รูปถ่ายทำไม่ได้)
+ * ต้องเห็น ตาเปิด -> ตาปิด -> ตาเปิด ครบรอบ จึงนับว่ากะพริบ (รูปถ่ายทำไม่ได้)
  */
 function handleBlinkMP(s, res) {
   if (blinkTimedOut(s)) return;
@@ -3375,12 +3384,12 @@ function handleBlinkMP(s, res) {
   const left = Math.ceil((CONFIG.BLINK_FALLBACK_MS - (Date.now() - s.challengeStartAt)) / 1000);
   setRing('ok');
   if (!s.sawOpen) {
-    setInstruction('👁️ ลืมตามองกล้องตามปกติ...');
+    setInstruction('ลืมตามองกล้องตามปกติ...');
     if (blink < CONFIG.BLINK_OPEN) s.sawOpen = true;
     return;
   }
   if (!s.eyeClosed) {
-    setInstruction('👁️ <b>กะพริบตา</b> 1-2 ครั้ง<br><span class="small">(' + left + ' วินาที)</span>', true);
+    setInstruction('<b>กะพริบตา</b> 1-2 ครั้ง<br><span class="small">(' + left + ' วินาที)</span>', true);
     if (blink >= CONFIG.BLINK_CLOSED) s.eyeClosed = true;
   } else if (blink < CONFIG.BLINK_OPEN) {
     nextChallenge(s);
@@ -3437,7 +3446,7 @@ function renderShots(s) {
   for (let i = 0; i < n; i++) {
     const x = s.shots[i];
     html += x
-      ? '<button class="shot-thumb filled" data-i="' + i + '" aria-label="ลบภาพที่ ' + (i + 1) + '"><img src="' + x.thumb + '" alt=""><span class="x">✕</span></button>'
+      ? '<button class="shot-thumb filled" data-i="' + i + '" aria-label="ลบภาพที่ ' + (i + 1) + '"><img src="' + x.thumb + '" alt=""><span class="x">' + tkIc('x') + '</span></button>'
       : '<div class="shot-thumb' + (i === s.shots.length ? ' next' : '') + '">' + (i + 1) + '</div>';
   }
   $('#shot-thumbs').innerHTML = html;
@@ -3600,11 +3609,11 @@ async function submitCheckIn(s, descriptor, canvas) {
   } catch (e) {
     closeScanner();
     if (e.net) { state.offline = true; return queueCheckIn(s.type, first, capturedAt); }   // สัญญาณหลุดระหว่างส่ง
-    usePersonLang(e.lang);   // รู้ตัวคนสแกนแล้ว ➜ แจ้งเตือนเป็นภาษาของเขา
+    usePersonLang(e.lang);   // รู้ตัวคนสแกนแล้ว -> แจ้งเตือนเป็นภาษาของเขา
     if (e.code === 'OPEN_SESSION' && s.type === 'CLOCK_IN') {
       // กดเข้างานซ้ำ: ไม่บันทึก แล้วเสนอให้เปลี่ยนเป็นเลิกงาน (ใช้ใบหน้าที่สแกนไปแล้ว ไม่ต้องสแกนใหม่)
       return showResult(false, 'คุณเข้างานอยู่แล้ว', e.message + ' — ถ้าจะกลับบ้าน กดปุ่มสีแดงด้านล่าง', [], '', {
-        label: '🔴 เปลี่ยนเป็น "เลิกงาน"',
+        label: 'เปลี่ยนเป็น "เลิกงาน"',
         onClick: async () => {
           $('#btn-result-alt').disabled = true;
           showLoading('กำลังบันทึกเลิกงาน...');
@@ -3627,22 +3636,22 @@ function showCheckInSuccess(res) {
   showResult(true, 'บันทึก' + TYPES[res.type].label + 'สำเร็จ', 'คุณ' + res.employeeName, [
     // เลิกงาน: แสดงยอดรวมของวันทำงาน (ทุกรอบรวมกัน หักพักแล้ว)
     ...(res.type === 'CLOCK_OUT' && res.dayWorkMinutes != null ? [
-      ['⏱️ เวลาปกติวันนี้', fmtMinutes(res.dayWorkMinutes) + (res.dayBreakMinutes ? ' (หักพัก ' + fmtMinutes(res.dayBreakMinutes) + ')' : '')],
-      ['🌙 OT วันนี้', res.dayOtMinutes > 0 ? fmtMinutes(res.dayOtMinutes) : '-']
+      ['เวลาปกติวันนี้', fmtMinutes(res.dayWorkMinutes) + (res.dayBreakMinutes ? ' (หักพัก ' + fmtMinutes(res.dayBreakMinutes) + ')' : '')],
+      ['OT วันนี้', res.dayOtMinutes > 0 ? fmtMinutes(res.dayOtMinutes) : '-']
     ] : []),
     ['ประเภท', res.typeLabel],
     ['วันที่', formatThaiDate(res.date)],
     ['เวลา', res.time + ' น.'],
     ...(res.offsite ? [
       ['สถานที่', 'นอกพื้นที่ (ใกล้ ' + res.nearestName + ' ห่าง ' + fmtDist(res.distance) + ')'],
-      ['พิกัดที่บันทึก', '<a href="' + esc(res.mapLink) + '" target="_blank" rel="noopener">🗺️ ดูบนแผนที่</a>', true]
+      ['พิกัดที่บันทึก', '<a href="' + esc(res.mapLink) + '" target="_blank" rel="noopener">' + tkIc('map') + 'ดูบนแผนที่</a>', true]
     ] : [
       ['สถานที่', res.locationName],
       ['ระยะห่าง', fmtDist(res.distance) + ' (รัศมี ' + res.radius + ' ม.)']
     ]),
     ['สถานะ', '<span class="chip ' + (late || /ก่อนเวลา|ไม่พบ|ตรวจสอบ/.test(res.status) ? 'red' : (res.otMinutes > 0 ? 'violet' : 'green')) + '">' + esc(res.status) + '</span>', true],
     ['รูปถ่ายหลักฐาน', res.photoSaved ? 'บันทึกแล้ว' : '-']
-  ], late ? '⏰' : '✅');
+  ]);
 }
 
 async function submitRegister(s) {
@@ -3764,7 +3773,7 @@ async function adminLogin() {
     state.adminToken = res.token;
     try { sessionStorage.setItem(ADMIN_TOKEN_KEY, res.token); } catch (e) { }
     hideLoading();
-    if (res.isDefaultPin) toast('⚠️ คุณยังใช้ PIN เริ่มต้น กรุณาเปลี่ยนที่แท็บ "ตั้งค่าระบบ"', 'err', 6000);
+    if (res.isDefaultPin) toast('คุณยังใช้ PIN เริ่มต้น กรุณาเปลี่ยนที่แท็บ "ตั้งค่าระบบ"', 'err', 6000);
     await loadAdmin();
   } catch (e) { hideLoading(); toast(e.message, 'err'); }
 }
@@ -3822,17 +3831,17 @@ function renderLocations() {
     <div class="item">
       <div class="item-top">
         <div>
-          <div class="item-title">📍 ${esc(l.name)}</div>
+          <div class="item-title">${tkIc('pin')}${esc(l.name)}</div>
           <div class="item-sub">${l.lat.toFixed(6)}, ${l.lng.toFixed(6)} • รัศมี ${l.radius} ม.</div>
           <div class="item-sub">เวลางาน: ${esc(l.workStart || 'ตามค่ามาตรฐาน')} - ${esc(l.workEnd || 'ตามค่ามาตรฐาน')}</div>
-          ${l.note ? `<div class="item-sub">📝 ${esc(l.note)}</div>` : ''}
+          ${l.note ? `<div class="item-sub">${tkIc('note')}${esc(l.note)}</div>` : ''}
         </div>
         <span class="chip ${l.active ? 'green' : 'gray'}">${l.active ? 'เปิดใช้' : 'ปิดใช้'}</span>
       </div>
       <div class="item-actions">
-        <button class="btn sm" data-act="edit" data-id="${esc(l.id)}">✏️ แก้ไข</button>
-        <a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.lat},${l.lng}">🗺️ แผนที่</a>
-        <button class="btn sm danger" data-act="delete" data-id="${esc(l.id)}">🗑️ ลบ</button>
+        <button class="btn sm" data-act="edit" data-id="${esc(l.id)}">${tkIc('pencil')}แก้ไข</button>
+        <a class="btn sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${l.lat},${l.lng}">${tkIc('map')}แผนที่</a>
+        <button class="btn sm danger" data-act="delete" data-id="${esc(l.id)}">${tkIc('trash')}ลบ</button>
       </div>
     </div>`).join('') : '<div class="empty">ยังไม่มีสถานที่ กด "เพิ่มสถานที่ทำงาน"</div>';
 }
@@ -3854,9 +3863,9 @@ function onLocationListClick(e) {
 function openLocationForm(loc) {
   const l = loc || { id: '', name: '', lat: '', lng: '', radius: 100, workStart: '', workEnd: '', active: true, note: '' };
   openModal(`
-    <h3>${loc ? '✏️ แก้ไขสถานที่' : '＋ เพิ่มสถานที่ทำงาน'}</h3>
+    <h3>${loc ? tkIc('pencil') + 'แก้ไขสถานที่' : tkIc('plus') + 'เพิ่มสถานที่ทำงาน'}</h3>
     <div class="field"><label>ชื่อสถานที่ *</label><input id="f-name" value="${esc(l.name)}" placeholder="เช่น สำนักงานใหญ่, ไซต์งานลูกค้า A"></div>
-    <button class="btn block" id="f-use-gps" style="margin-bottom:12px">📍 ใช้ตำแหน่งปัจจุบันของฉัน</button>
+    <button class="btn block" id="f-use-gps" style="margin-bottom:12px">${tkIc('pin')}ใช้ตำแหน่งปัจจุบันของฉัน</button>
     <div class="row2">
       <div class="field"><label>ละติจูด (Latitude) *</label><input id="f-lat" inputmode="decimal" value="${esc(l.lat)}" placeholder="13.756331"></div>
       <div class="field"><label>ลองจิจูด (Longitude) *</label><input id="f-lng" inputmode="decimal" value="${esc(l.lng)}" placeholder="100.501762"></div>
@@ -3868,8 +3877,8 @@ function openLocationForm(loc) {
     </div>
     <div class="field"><label>สถานะ</label><select id="f-active"><option value="1" ${l.active ? 'selected' : ''}>เปิดใช้งาน</option><option value="0" ${!l.active ? 'selected' : ''}>ปิดใช้งาน</option></select></div>
     <div class="field"><label>หมายเหตุ</label><input id="f-note" value="${esc(l.note)}"></div>
-    <div class="small muted" style="margin-bottom:10px">💡 หาพิกัดได้จาก Google Maps: กดค้างที่จุดบนแผนที่ แล้วคัดลอกตัวเลขพิกัด</div>
-    <div class="modal-actions"><button class="btn" id="f-cancel">ยกเลิก</button><button class="btn primary" id="f-save">💾 บันทึก</button></div>
+    <div class="small muted" style="margin-bottom:10px">${tkIc('bulb')}หาพิกัดได้จาก Google Maps: กดค้างที่จุดบนแผนที่ แล้วคัดลอกตัวเลขพิกัด</div>
+    <div class="modal-actions"><button class="btn" id="f-cancel">ยกเลิก</button><button class="btn primary" id="f-save">${tkIc('save')}บันทึก</button></div>
   `);
   $('#f-cancel').onclick = closeModal;
   $('#f-use-gps').onclick = async () => {
@@ -3881,7 +3890,7 @@ function openLocationForm(loc) {
       $('#f-lng').value = p.lng.toFixed(6);
       toast('ได้พิกัดแล้ว (ความแม่นยำ ±' + Math.round(p.acc) + ' ม.)', 'ok');
     } catch (e) { toast(e.message, 'err'); }
-    btn.disabled = false; btn.textContent = '📍 ใช้ตำแหน่งปัจจุบันของฉัน';
+    btn.disabled = false; btn.innerHTML = tkIc('pin') + 'ใช้ตำแหน่งปัจจุบันของฉัน';
   };
   $('#f-save').onclick = async () => {
     // รองรับการวางพิกัดแบบ "13.75, 100.50" ลงช่องละติจูดช่องเดียว
@@ -4036,12 +4045,12 @@ function renderEmployees() {
   $('#btn-add-employee').hidden = master;
   let head = '';
   if (d.masterError) {
-    head = `<div class="item" style="border-color:#fecaca;background:#fef2f2"><div class="item-title" style="color:var(--red)">⚠️ ดึงรายชื่อจากฐานข้อมูลพนักงานไม่ได้</div><div class="item-sub">${esc(d.masterError)}</div></div>`;
+    head = `<div class="item" style="border-color:#fecaca;background:#fef2f2"><div class="item-title" style="color:var(--red)">${tkIc('alert')}ดึงรายชื่อจากฐานข้อมูลพนักงานไม่ได้</div><div class="item-sub">${esc(d.masterError)}</div></div>`;
   } else if (master) {
     const act = list.filter(e => e.inMaster && e.active);
     const done = act.filter(e => e.sampleCount > 0).length;
     head = `<div class="item" style="background:#eef2fa;border-color:#b4c6e7">
-      <div class="item-title">📋 รายชื่อจากไฟล์ฐานข้อมูลพนักงาน</div>
+      <div class="item-title">${tkIc('clipboard')}รายชื่อจากไฟล์ฐานข้อมูลพนักงาน</div>
       <div class="item-sub">ลงทะเบียนใบหน้าแล้ว <b>${done}</b> จาก ${act.length} คนที่ทำงานอยู่ • เพิ่ม/แก้ชื่อพนักงานในไฟล์ <a href="${esc(d.masterUrl)}" target="_blank" rel="noopener">ฐานข้อมูลพนักงาน</a></div>
     </div>`;
   }
@@ -4050,14 +4059,14 @@ function renderEmployees() {
     const chips = [];
     if (master && !e.inMaster) chips.push('<span class="chip red">ไม่อยู่ในฐานข้อมูลพนักงาน</span>');
     else if (master && !e.active) chips.push(`<span class="chip gray">${esc(e.status)}</span>`);
-    chips.push(face ? `<span class="chip green">ใบหน้า ✓ ${e.sampleCount} ตัวอย่าง</span>` : '<span class="chip amber">ยังไม่ลงทะเบียนใบหน้า</span>');
-    if (e.offsite) chips.push('<span class="chip violet">📍 ลงเวลานอกพื้นที่ได้</span>');
+    chips.push(face ? `<span class="chip green">ใบหน้า ${tkIc('check')}${e.sampleCount} ตัวอย่าง</span>` : '<span class="chip amber">ยังไม่ลงทะเบียนใบหน้า</span>');
+    if (e.offsite) chips.push('<span class="chip violet">' + tkIc('pin') + 'ลงเวลานอกพื้นที่ได้</span>');
     const canScan = !master || (e.inMaster && e.active);
     return `
     <div class="item"${master && (!e.inMaster || !e.active) ? ' style="opacity:.65"' : ''}>
       <div class="item-top">
         <div>
-          <div class="item-title">👤 ${esc(e.name || '-')} <span class="item-sub">(${esc(e.id)})</span></div>
+          <div class="item-title">${tkIc('user')}${esc(e.name || '-')} <span class="item-sub">(${esc(e.id)})</span></div>
           ${e.fullName ? `<div class="item-sub">${esc(e.fullName)}</div>` : ''}
           <div class="item-sub">${esc([e.department, e.position].filter(Boolean).join(' • ') || '-')}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${chips.join('')}</div>
@@ -4066,10 +4075,10 @@ function renderEmployees() {
           <input type="checkbox" data-act="active" data-id="${esc(e.id)}" ${e.active ? 'checked' : ''}> ใช้งาน</label>`}
       </div>
       <div class="item-actions">
-        ${canScan ? `<button class="btn sm ${face ? '' : 'primary'}" data-act="rescan" data-id="${esc(e.id)}">📷 ${face ? 'สแกนใบหน้าใหม่' : 'ลงทะเบียนใบหน้า'}</button>` : ''}
-        ${master ? '' : `<button class="btn sm" data-act="edit" data-id="${esc(e.id)}">✏️ แก้ไข</button>`}
-        ${e.photoUrl ? `<a class="btn sm" style="text-decoration:none" href="${esc(e.photoUrl)}" target="_blank" rel="noopener">🖼️ รูป</a>` : ''}
-        ${face || !master ? `<button class="btn sm danger" data-act="delete" data-id="${esc(e.id)}">🗑️ ${master ? 'ลบข้อมูลใบหน้า' : 'ลบ'}</button>` : ''}
+        ${canScan ? `<button class="btn sm ${face ? '' : 'primary'}" data-act="rescan" data-id="${esc(e.id)}">${tkIc('camera')}${face ? 'สแกนใบหน้าใหม่' : 'ลงทะเบียนใบหน้า'}</button>` : ''}
+        ${master ? '' : `<button class="btn sm" data-act="edit" data-id="${esc(e.id)}">${tkIc('pencil')}แก้ไข</button>`}
+        ${e.photoUrl ? `<a class="btn sm" style="text-decoration:none" href="${esc(e.photoUrl)}" target="_blank" rel="noopener">${tkIc('image')}รูป</a>` : ''}
+        ${face || !master ? `<button class="btn sm danger" data-act="delete" data-id="${esc(e.id)}">${tkIc('trash')}${master ? 'ลบข้อมูลใบหน้า' : 'ลบ'}</button>` : ''}
       </div>
     </div>`;
   };
@@ -4109,7 +4118,7 @@ function openEmployeeForm(emp) {
   const isNew = !emp;
   const e = emp || { id: '', name: '', department: '', position: '' };
   openModal(`
-    <h3>${isNew ? '📝 ลงทะเบียนพนักงานใหม่' : '✏️ แก้ไขข้อมูลพนักงาน'}</h3>
+    <h3>${isNew ? tkIc('note') + 'ลงทะเบียนพนักงานใหม่' : tkIc('pencil') + 'แก้ไขข้อมูลพนักงาน'}</h3>
     <div class="field"><label>รหัสพนักงาน * (A-Z, 0-9, _ -)</label><input id="e-id" value="${esc(e.id)}" ${isNew ? '' : 'disabled'} placeholder="เช่น EMP001" autocapitalize="characters"></div>
     <div class="field"><label>ชื่อ - นามสกุล *</label><input id="e-name" value="${esc(e.name)}"></div>
     <div class="row2">
@@ -4117,7 +4126,7 @@ function openEmployeeForm(emp) {
       <div class="field"><label>ตำแหน่ง</label><input id="e-pos" value="${esc(e.position)}"></div>
     </div>
     ${isNew ? '<div class="small muted" style="margin-bottom:10px">ขั้นต่อไประบบจะเปิดกล้องหน้า ให้ถ่ายภาพใบหน้า ' + CONFIG.REGISTER_SAMPLES + ' ภาพ โดยกดปุ่มถ่ายเองเมื่อปุ่มเป็นสีขาว (ระบบใช้ภาพแรกเป็นรูปหลักฐาน 1 รูป)</div>' : ''}
-    <div class="modal-actions"><button class="btn" id="e-cancel">ยกเลิก</button><button class="btn primary" id="e-save">${isNew ? '📷 ถัดไป: สแกนใบหน้า' : '💾 บันทึก'}</button></div>
+    <div class="modal-actions"><button class="btn" id="e-cancel">ยกเลิก</button><button class="btn primary" id="e-save">${isNew ? tkIc('camera') + 'ถัดไป: สแกนใบหน้า' : tkIc('save') + 'บันทึก'}</button></div>
   `);
   $('#e-cancel').onclick = closeModal;
   $('#e-save').onclick = async () => {
@@ -4157,13 +4166,14 @@ async function loadLogs(date) {
 function renderLogs(logs, date) {
   state.logs = logs; state.logsDate = date;
   // r27 รายการที่ติดธง "GPS น่าสงสัย" — ติ๊กเพื่อดูเฉพาะรายการเหล่านี้ (ระบบไม่บล็อก ให้แอดมินตัดสินเอง)
-  // r33 หมายเหตุที่ขึ้นต้นด้วย 📤 = รายการที่สแกนตอนไม่มีสัญญาณ (ไม่ใช่ GPS น่าสงสัย) แสดงแยกกล่อง
-  const gpsOf = l => String(l.gpsFlag || '').split(' | ').filter(x => x && x.indexOf('📤') !== 0);
-  const syncOf = l => String(l.gpsFlag || '').split(' | ').filter(x => x.indexOf('📤') === 0);
+  // r33 หมายเหตุที่ขึ้นต้นด้วย = รายการที่สแกนตอนไม่มีสัญญาณ (ไม่ใช่ GPS น่าสงสัย) แสดงแยกกล่อง
+  const isSync = x => x.indexOf('[ออฟไลน์]') === 0 || x.indexOf('\uD83D\uDCE4') === 0;   // ตัวบอกใหม่ + ข้อมูลเก่าที่ขึ้นต้นด้วยไอคอนส่งขึ้น
+  const gpsOf = l => String(l.gpsFlag || '').split(' | ').filter(x => x && !isSync(x));
+  const syncOf = l => String(l.gpsFlag || '').split(' | ').filter(isSync);
   const flagged = logs.filter(l => gpsOf(l).length && !/^VOID_/.test(l.type));
   if (!flagged.length) state.logsGpsOnly = false;
   $('#log-gps-filter').innerHTML = flagged.length ? `<label class="gps-filter"><input type="checkbox" id="log-gps-only"${state.logsGpsOnly ? ' checked' : ''}>
-    ⚠️ GPS น่าสงสัย ${flagged.length} รายการ — ติ๊กเพื่อดูเฉพาะรายการนี้</label>` : '';
+    ${tkIc('alert')}GPS น่าสงสัย ${flagged.length} รายการ — ติ๊กเพื่อดูเฉพาะรายการนี้</label>` : '';
   const cb = $('#log-gps-only');
   if (cb) cb.onchange = () => { state.logsGpsOnly = cb.checked; renderLogs(state.logs, state.logsDate); };
   const shown = state.logsGpsOnly ? flagged : logs;
@@ -4184,23 +4194,23 @@ function renderLogs(logs, date) {
       <div class="item-top">
         <div>
           <div class="item-title">${esc(l.time.slice(0, 5))} น. • ${esc(l.employeeName)}</div>
-          <div class="item-sub">${l.date !== date ? '📅 ' + esc(formatThaiDate(l.date)) + ' • ' : ''}${l.locationName === 'นอกพื้นที่'
-            ? '<span class="chip amber">📍 นอกพื้นที่</span>' + (noGps ? '' : ' ห่างสถานที่ใกล้สุด ' + fmtDist(l.distance))
-            : '📍 ' + esc(l.locationName) + (noGps ? '' : ' (ห่าง ' + fmtDist(l.distance) + ')')}</div>
+          <div class="item-sub">${l.date !== date ? tkIc('calendar') + esc(formatThaiDate(l.date)) + ' • ' : ''}${l.locationName === 'นอกพื้นที่'
+            ? '<span class="chip amber">' + tkIc('pin') + 'นอกพื้นที่</span>' + (noGps ? '' : ' ห่างสถานที่ใกล้สุด ' + fmtDist(l.distance))
+            : tkIc('pin') + esc(l.locationName) + (noGps ? '' : ' (ห่าง ' + fmtDist(l.distance) + ')')}</div>
         </div>
-        <span class="chip ${t.chip}">${t.icon} ${esc(t.label)}</span>
+        <span class="chip ${t.chip}">${tkIc(t.icon)}${esc(t.label)}</span>
       </div>
       <div class="item-actions" style="align-items:center">
         <span class="chip ${voided ? 'gray' : bad ? 'red' : (l.otMinutes > 0 ? 'violet' : 'green')}">${esc(l.status)}</span>
-        ${l.photoUrl ? `<a class="small" href="${esc(l.photoUrl)}" target="_blank" rel="noopener">🖼️ รูปหลักฐาน</a>` : ''}
-        ${noGps ? '' : `<a class="small" href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">🗺️ พิกัด</a>`}
+        ${l.photoUrl ? `<a class="small" href="${esc(l.photoUrl)}" target="_blank" rel="noopener">${tkIc('image')}รูปหลักฐาน</a>` : ''}
+        ${noGps ? '' : `<a class="small" href="https://www.google.com/maps?q=${l.lat},${l.lng}" target="_blank" rel="noopener">${tkIc('map')}พิกัด</a>`}
       </div>
-      ${gpsOf(l).length ? `<div class="gps-flag">⚠️ GPS น่าสงสัย: ${gpsOf(l).map(esc).join('<br>')}<br><span style="opacity:.8">ตรวจรูปหลักฐานและพิกัด ถ้าไม่ได้อยู่หน้างานจริง กด "ยกเลิกรายการ"</span></div>` : ''}
+      ${gpsOf(l).length ? `<div class="gps-flag">${tkIc('alert')}GPS น่าสงสัย: ${gpsOf(l).map(esc).join('<br>')}<br><span style="opacity:.8">ตรวจรูปหลักฐานและพิกัด ถ้าไม่ได้อยู่หน้างานจริง กด "ยกเลิกรายการ"</span></div>` : ''}
       ${syncOf(l).length ? `<div class="edit-stamp">${syncOf(l).map(esc).join('<br>')}</div>` : ''}
-      ${l.editedAt ? `<div class="edit-stamp">✍️ ${esc(l.editedBy || 'แอดมิน')} แก้ไขล่าสุด ${esc(l.editedAt)} น.<br>${esc(l.editNote).split(' | ').join('<br>')}</div>` : ''}
+      ${l.editedAt ? `<div class="edit-stamp">${tkIc('pen')}${esc(l.editedBy || 'แอดมิน')} แก้ไขล่าสุด ${esc(l.editedAt)} น.<br>${esc(l.editNote).split(' | ').join('<br>')}</div>` : ''}
       ${voided ? '' : `<div class="item-actions">
-        <button class="btn sm" data-act="edit-log" data-id="${esc(l.logId)}">✏️ แก้เวลา</button>
-        <button class="btn sm danger" data-act="void-log" data-id="${esc(l.logId)}">🗑️ ยกเลิกรายการ</button>
+        <button class="btn sm" data-act="edit-log" data-id="${esc(l.logId)}">${tkIc('pencil')}แก้เวลา</button>
+        <button class="btn sm danger" data-act="void-log" data-id="${esc(l.logId)}">${tkIc('trash')}ยกเลิกรายการ</button>
       </div>`}
     </div>`;
   }).join('') : '<div class="empty">ไม่มีข้อมูลการลงเวลาในวันที่ ' + esc(formatThaiDate(date)) + '</div>';
@@ -4228,7 +4238,7 @@ function openLogForm(log) {
   const type = log ? log.type : 'CLOCK_IN';
   const locId = log ? log.locationId : ((locs.find(l => l.active) || {}).id || '');
   openModal(`
-    <h3>${isNew ? '＋ เพิ่มเวลาเข้า/เลิกงาน' : '✏️ แก้เวลา: ' + esc(log.employeeName)}</h3>
+    <h3>${isNew ? tkIc('plus') + 'เพิ่มเวลาเข้า/เลิกงาน' : tkIc('pencil') + 'แก้เวลา: ' + esc(log.employeeName)}</h3>
     ${isNew ? `<div class="field"><label>พนักงาน *</label><select id="lg-emp"><option value="">— เลือกพนักงาน —</option>
       ${emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('')}</select></div>`
       : `<p class="small muted" style="margin-top:-6px">เดิม: ${esc(TYPES[log.type] ? TYPES[log.type].label : log.type)} ${esc(formatThaiDate(log.date))} ${esc(log.time.slice(0, 5))} น. • ${esc(log.locationName)}</p>`}
@@ -4244,7 +4254,7 @@ function openLogForm(log) {
       <option value="OFFSITE" ${locId === 'OFFSITE' ? 'selected' : ''}>นอกพื้นที่</option></select></div>
     <div class="field"><label>เหตุผล * (บันทึกไว้ในรายการ)</label><input id="lg-reason" maxlength="200" placeholder="เช่น ลืมสแกนเข้างาน, กดปุ่มผิด, หัวหน้ายืนยันเวลาจริง"></div>
     <p class="small muted">ระบบจะประทับตรา "แอดมิน + วันเวลาที่แก้" และเก็บเวลาเดิมไว้ แล้วคำนวณชั่วโมงทำงาน/OT ของวันนั้นใหม่ • กะกลางคืนหลังเที่ยงคืน ให้ใส่วันที่จริงของเวลานั้น</p>
-    <div class="modal-actions"><button class="btn" id="lg-cancel">ยกเลิก</button><button class="btn primary" id="lg-save">💾 บันทึก</button></div>
+    <div class="modal-actions"><button class="btn" id="lg-cancel">ยกเลิก</button><button class="btn primary" id="lg-save">${tkIc('save')}บันทึก</button></div>
   `);
   $('#lg-cancel').onclick = closeModal;
   $('#lg-save').onclick = async () => {
@@ -4274,7 +4284,7 @@ function openLogForm(log) {
 
 function openVoidForm(log) {
   openModal(`
-    <h3>🗑️ ยกเลิกรายการนี้?</h3>
+    <h3>${tkIc('trash')}ยกเลิกรายการนี้?</h3>
     <p class="muted">${esc(log.employeeName)} • ${esc(TYPES[log.type] ? TYPES[log.type].label : log.type)} ${esc(formatThaiDate(log.date))} ${esc(log.time.slice(0, 5))} น.<br>
       รายการจะไม่ถูกลบ แต่ขึ้นว่า "ยกเลิกโดยแอดมิน" และไม่นำไปคิดเวลา (ถ้าจะยกเลิกทั้งคู่ ให้ยกเลิกเลิกงานก่อน แล้วค่อยยกเลิกเข้างาน)</p>
     <div class="field"><label>เหตุผล *</label><input id="lg-reason" maxlength="200" placeholder="เช่น สแกนซ้ำ, ระบบจำผิดคน"></div>
