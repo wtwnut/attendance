@@ -399,6 +399,8 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
     font-size:max(26px,calc(var(--u)*4));line-height:1.3;padding:calc(var(--u)*.2) calc(var(--u)*2.5) calc(var(--u)*.6);text-wrap:balance}
   html[data-lang="my"] #view-scan.guide-on .scan-guide{font-size:max(22px,calc(var(--u)*3.4));line-height:1.55}
   #view-scan.guide-on .scan-instruction{display:none}
+  /* r53 (ผู้ใช้สั่ง 11/12/2569): แถบขั้นตอนลอยอยู่ 1/3 ของช่องว่างระหว่างขอบล่างของวงกับขอบจอล่าง (นับจากวง) (placeGuide คำนวณ top) */
+  #view-scan.guide-on .scan-steps{position:absolute;left:0;right:0;z-index:2;pointer-events:none;padding-top:0;padding-bottom:0}
   #view-scan.cue-on .cam-frame{height:min(100%,calc(var(--u)*68),118vw);max-width:88vw}   /* ได้ที่ว่างคืนจากคำอธิบาย -> กรอบใหญ่ขึ้น */
   #view-scan.cue-on .cam-count{display:none}
   #view-scan.cue-on .scan-steps{padding-top:calc(var(--u)*1.2);padding-bottom:calc(var(--u)*.6)}
@@ -717,7 +719,7 @@ const CONFIG = {
   QUEUE_MAX: 20,              // r33 เก็บรายการรอส่งในมือถือได้สูงสุด
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '11.12-r52',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '11.12-r53',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -3045,6 +3047,7 @@ function renderGuide(src, hit) {
   const s = state.scan, view = $('#view-scan'), box = $('#scan-guide');
   const on = !!(s && s.mode === 'checkin');
   view.classList.toggle('guide-on', on);
+  if (!on) { const st = $('#scan-steps'); if (st) st.style.top = ''; }
   if (!box) return;
   if (!on) { box.textContent = ''; return; }
   if (s.greetUntil > Date.now()) {          // r51 กำลังทักทาย: คงคำทักทายไว้จนหมดเวลา
@@ -3075,6 +3078,11 @@ function placeGuide() {
   const mid = (f.top - v.top) * 2 / 3;     // ผู้ใช้สั่ง: ลงมา 2/3 ของช่องว่างระหว่างขอบจอบนกับวง (แทนกึ่งกลาง)
   const top = Math.max(hd.bottom - v.top, Math.min(mid - h / 2, f.top - v.top - h - 4));
   box.style.top = Math.round(top) + 'px';
+  const st = $('#scan-steps');
+  if (st) {
+    const sh = st.offsetHeight, below = (f.bottom - v.top) + (v.bottom - f.bottom) / 3 - sh / 2;   // ผู้ใช้สั่ง: 1/3 ของช่องว่างใต้วง (นับจากขอบล่างของวง)
+    st.style.top = Math.round(Math.max(f.bottom - v.top + 4, Math.min(below, v.height - sh - 8))) + 'px';
+  }
 }
 window.addEventListener('resize', () => requestAnimationFrame(placeGuide));
 
