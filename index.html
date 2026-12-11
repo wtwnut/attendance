@@ -717,7 +717,7 @@ const CONFIG = {
   QUEUE_MAX: 20,              // r33 เก็บรายการรอส่งในมือถือได้สูงสุด
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '11.12-r51',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '11.12-r52',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -3047,6 +3047,12 @@ function renderGuide(src, hit) {
   view.classList.toggle('guide-on', on);
   if (!box) return;
   if (!on) { box.textContent = ''; return; }
+  if (s.greetUntil > Date.now()) {          // r51 กำลังทักทาย: คงคำทักทายไว้จนหมดเวลา
+    box.textContent = s.greetText; box.lang = state.lang; placeGuide();
+    clearTimeout(s.greetTimer);
+    s.greetTimer = setTimeout(() => { if (state.scan === s && s.lastIns) setInstruction(s.lastIns[0], s.lastIns[1]); }, s.greetUntil - Date.now() + 20);
+    return;
+  }
   const k = src.search(/(<br>)?<span class="small"/);
   const main = (k >= 0 ? src.slice(0, k) : src);
   const cur = state.lang;
@@ -3059,14 +3065,14 @@ function renderGuide(src, hit) {
   placeGuide();
   requestAnimationFrame(placeGuide);      // กรอบอาจเปลี่ยนขนาดตาม cue-on หลังวาดรอบนี้
 }
-/** ตั้งตำแหน่งคำอธิบาย: กึ่งกลางระหว่างขอบบนของจอกับขอบบนของวง แต่ไม่ทับแถบหัว (ปุ่มปิด) */
+/** ตั้งตำแหน่งคำอธิบาย: 2/3 ทางลงจากขอบจอบนถึงขอบบนของจอกับขอบบนของวง แต่ไม่ทับแถบหัว (ปุ่มปิด) */
 function placeGuide() {
   const view = $('#view-scan'), box = $('#scan-guide'), frame = view && view.querySelector('.cam-frame');
   if (!box || !frame || !view.classList.contains('guide-on')) return;
   const v = view.getBoundingClientRect(), f = frame.getBoundingClientRect();
   const hd = view.querySelector('.scan-header').getBoundingClientRect();
   const h = box.offsetHeight;
-  const mid = (f.top - v.top) / 2;
+  const mid = (f.top - v.top) * 2 / 3;     // ผู้ใช้สั่ง: ลงมา 2/3 ของช่องว่างระหว่างขอบจอบนกับวง (แทนกึ่งกลาง)
   const top = Math.max(hd.bottom - v.top, Math.min(mid - h / 2, f.top - v.top - h - 4));
   box.style.top = Math.round(top) + 'px';
 }
@@ -3756,7 +3762,7 @@ function usePersonLang(lang) {
  * - รอคำตอบ guessLang ไม่เกิน GREET_WAIT_MS ถ้าช้า/เน็ตหลุด/ไม่รู้ว่าใคร = ข้ามคำทักทาย สแกนต่อด้วยภาษาของเครื่อง
  * - เวลาที่รอไม่นับรวมในเวลาสแกน (เลื่อน startTime) • ผู้ใช้กดเปลี่ยนภาษาเองระหว่างรอ = ไม่สลับทับ
  */
-const GREET_WAIT_MS = 3000, GREET_SHOW_MS = 1200;
+const GREET_WAIT_MS = 5000, GREET_SHOW_MS = 1500;   // เซิร์ฟเวอร์ Google ตอบปกติ 2-4 วิ (วัดจริง 11/12/2569)
 const GREETS = {
   th: n => n ? 'สวัสดี ' + n : 'สวัสดี',
   en: n => n ? 'Hello, ' + n : 'Hello',
@@ -3770,28 +3776,33 @@ async function greetPerson(s) {
   const t0 = Date.now(), langAtStart = state.lang;
   s.busy = true;
   setInstruction('พบใบหน้าแล้ว ค้างไว้สักครู่...');
-  let res = null;
-  try {
-    res = await Promise.race([
-      api('guessLang', { descriptor: s.refDescriptor }),
-      new Promise(r => setTimeout(() => r(null), GREET_WAIT_MS))
-    ]);
-  } catch (e) { console.warn('guessLang', e && e.message); }
+  const req = api('guessLang', { descriptor: s.refDescriptor })
+    .catch(e => { console.warn('guessLang', e && e.message); return null; });
+  const res = await Promise.race([req, new Promise(r => setTimeout(() => r(undefined), GREET_WAIT_MS))]);
   if (state.scan !== s || !s.running) return;
-  if (res && res.lang && state.lang === langAtStart) usePersonLang(res.lang);
-  if (res && res.nick) {
-    const box = $('#scan-guide');
-    hideCue(); $('#view-scan').classList.remove('cue-on');
-    $('#view-scan').classList.add('guide-on');
-    box.textContent = (GREETS[state.lang] || GREETS.th)(res.nick);
-    box.lang = state.lang;
-    placeGuide(); requestAnimationFrame(placeGuide);
+  if (res === undefined) {
+    // ช้าเกินรอ: เริ่มสแกนไปก่อน คำตอบมาเมื่อไหร่ค่อยสลับภาษา + ทักทายระหว่างทำท่า (ไม่ต้องรอ)
+    req.then(r => {
+      if (state.scan !== s || !s.running || s.phase === 'done') return;
+      applyGreet(s, r, langAtStart);
+    });
+  } else if (applyGreet(s, res, langAtStart)) {
     setRing('ok');
     await new Promise(r => setTimeout(r, GREET_SHOW_MS));
     if (state.scan !== s || !s.running) return;
   }
   s.startTime += Date.now() - t0;     // เวลาที่รอเซิร์ฟเวอร์/ทักทาย ไม่นับเป็นเวลาสแกน
   s.busy = false;
+}
+/** สลับเป็นภาษาของพนักงาน แล้วตั้งคำทักทายให้แสดงเหนือวง GREET_SHOW_MS (renderGuide เป็นคนวาด) • คืน true ถ้ามีคำทักทาย */
+function applyGreet(s, res, langAtStart) {
+  if (!res) return false;
+  if (res.lang && state.lang === langAtStart) usePersonLang(res.lang);
+  if (!res.nick) return false;
+  s.greetText = (GREETS[state.lang] || GREETS.th)(res.nick);
+  s.greetUntil = Date.now() + GREET_SHOW_MS;
+  if (s.lastIns) setInstruction(s.lastIns[0], s.lastIns[1]); else setInstruction('พบใบหน้าแล้ว ค้างไว้สักครู่...');
+  return true;
 }
 
 
