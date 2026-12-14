@@ -485,6 +485,9 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
     html body #view-home .action-btn .a-label{font-size:max(20px,calc(var(--u)*3.6))}
     html body #view-home .hint{margin-top:calc(var(--u)*1.2)}
   }
+.shift-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid rgba(127,127,127,.22);align-items:center}
+.shift-row .sh-name{grid-column:1/-1}
+.shift-row input{min-width:0;padding-left:6px;padding-right:4px}
 </style>
 </head>
 <body>
@@ -719,7 +722,7 @@ const CONFIG = {
   QUEUE_MAX: 20,              // r33 เก็บรายการรอส่งในมือถือได้สูงสุด
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '11.12-r53',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '12.12-r54',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -1899,6 +1902,11 @@ const MY_RULES = [
   [/^OT (.+)$/, m => 'OT ' + myUnits(m[1])],
   [/^เข้างานรอบที่ (\d+)$/, 'အလုပ်ဝင် အကြိမ် $1'],
   ['เข้างานนอกเวลากะปกติ', 'ပုံမှန်အချိန်ပြင်ပ အလုပ်ဝင်'],
+  ['กะ', 'အဆိုင်း'],
+  [/^กะ (.+)$/, m => 'အဆိုင်း ' + m[1]],
+  ['ตรวจสอบกะ: เข้าก่อนเวลากะมาก', 'အဆိုင်းစစ်ဆေးရန် - အဆိုင်းချိန်ထက် အလွန်စောဝင်'],
+  ['ตรวจสอบกะ: เข้าช้ากว่าเวลากะมาก', 'အဆိုင်းစစ်ဆေးရန် - အဆိုင်းချိန်ထက် အလွန်နောက်ကျဝင်'],
+  ['ตรวจสอบกะ: เวลาอยู่ระหว่าง 2 กะ', 'အဆိုင်းစစ်ဆေးရန် - အဆိုင်းနှစ်ခုကြားအချိန်'],
   [/^ลงเวลานอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'ဧရိယာပြင်ပ မှတ်တမ်း (' + m[1] + ' အနီး ' + myUnits(m[2]) + ')'],
   [/^นอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'ဧရိယာပြင်ပ (' + m[1] + ' အနီး ' + myUnits(m[2]) + ' ဝေး)'],
   ['นอกพื้นที่', 'ဧရိယာပြင်ပ'],
@@ -2052,6 +2060,11 @@ const EN_RULES = [
   [/^OT (.+)$/, m => 'OT ' + enUnits(m[1])],
   [/^เข้างานรอบที่ (\d+)$/, 'Clock-in no. $1'],
   ['เข้างานนอกเวลากะปกติ', 'Clock-in outside normal shift'],
+  ['กะ', 'Shift'],
+  [/^กะ (.+)$/, m => 'Shift ' + m[1]],
+  ['ตรวจสอบกะ: เข้าก่อนเวลากะมาก', 'Check shift: clocked in much earlier than the shift'],
+  ['ตรวจสอบกะ: เข้าช้ากว่าเวลากะมาก', 'Check shift: clocked in much later than the shift'],
+  ['ตรวจสอบกะ: เวลาอยู่ระหว่าง 2 กะ', 'Check shift: time falls between two shifts'],
   [/^ลงเวลานอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'Recorded outside the area (near ' + m[1] + ', ' + enUnits(m[2]) + ')'],
   [/^นอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'Outside area (near ' + m[1] + ', ' + enUnits(m[2]) + ' away)'],
   ['นอกพื้นที่', 'Outside area'],
@@ -2212,6 +2225,11 @@ const KM_RULES = [
   [/^OT (.+)$/, m => 'OT ' + kmUnits(m[1])],
   [/^เข้างานรอบที่ (\d+)$/, 'ចូលធ្វើការលើកទី $1'],
   ['เข้างานนอกเวลากะปกติ', 'ចូលធ្វើការក្រៅម៉ោងវេនធម្មតា'],
+  ['กะ', 'វេន'],
+  [/^กะ (.+)$/, m => 'វេន ' + m[1]],
+  ['ตรวจสอบกะ: เข้าก่อนเวลากะมาก', 'ពិនិត្យវេន៖ ចូលធ្វើការមុនម៉ោងវេនខ្លាំង'],
+  ['ตรวจสอบกะ: เข้าช้ากว่าเวลากะมาก', 'ពិនិត្យវេន៖ ចូលធ្វើការយឺតជាងម៉ោងវេនខ្លាំង'],
+  ['ตรวจสอบกะ: เวลาอยู่ระหว่าง 2 กะ', 'ពិនិត្យវេន៖ ម៉ោងស្ថិតនៅចន្លោះវេនពីរ'],
   [/^ลงเวลานอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'កត់ត្រានៅក្រៅតំបន់ (ជិត ' + m[1] + ' ' + kmUnits(m[2]) + ')'],
   [/^นอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'ក្រៅតំបន់ (ជិត ' + m[1] + ' ឆ្ងាយ ' + kmUnits(m[2]) + ')'],
   ['นอกพื้นที่', 'ក្រៅតំបន់'],
@@ -2352,6 +2370,11 @@ const LO_RULES = [
   [/^OT (.+)$/, m => 'OT ' + loUnits(m[1])],
   [/^เข้างานรอบที่ (\d+)$/, 'ເຂົ້າວຽກຮອບທີ $1'],
   ['เข้างานนอกเวลากะปกติ', 'ເຂົ້າວຽກນອກເວລາກະປົກກະຕິ'],
+  ['กะ', 'ກະ'],
+  [/^กะ (.+)$/, m => 'ກະ ' + m[1]],
+  ['ตรวจสอบกะ: เข้าก่อนเวลากะมาก', 'ກວດກະ: ເຂົ້າວຽກກ່ອນເວລາກະຫຼາຍ'],
+  ['ตรวจสอบกะ: เข้าช้ากว่าเวลากะมาก', 'ກວດກະ: ເຂົ້າວຽກຊ້າກວ່າເວລາກະຫຼາຍ'],
+  ['ตรวจสอบกะ: เวลาอยู่ระหว่าง 2 กะ', 'ກວດກະ: ເວລາຢູ່ລະຫວ່າງ 2 ກະ'],
   [/^ลงเวลานอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'ລົງເວລານອກພື້ນທີ່ (ໃກ້ ' + m[1] + ' ຫ່າງ ' + loUnits(m[2]) + ')'],
   [/^นอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => 'ນອກພື້ນທີ່ (ໃກ້ ' + m[1] + ' ຫ່າງ ' + loUnits(m[2]) + ')'],
   ['นอกพื้นที่', 'ນອກພື້ນທີ່'],
@@ -2492,6 +2515,11 @@ const ZH_RULES = [
   [/^OT (.+)$/, m => '加班 ' + zhUnits(m[1])],
   [/^เข้างานรอบที่ (\d+)$/, '第 $1 次上班打卡'],
   ['เข้างานนอกเวลากะปกติ', '在正常班次外上班打卡'],
+  ['กะ', '班次'],
+  [/^กะ (.+)$/, m => '班次 ' + m[1]],
+  ['ตรวจสอบกะ: เข้าก่อนเวลากะมาก', '请核对班次：打卡时间远早于班次开始'],
+  ['ตรวจสอบกะ: เข้าช้ากว่าเวลากะมาก', '请核对班次：打卡时间远晚于班次开始'],
+  ['ตรวจสอบกะ: เวลาอยู่ระหว่าง 2 กะ', '请核对班次：时间介于两个班次之间'],
   [/^ลงเวลานอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => '在区域外打卡（靠近 ' + m[1] + '，' + zhUnits(m[2]) + '）'],
   [/^นอกพื้นที่ \(ใกล้ (.+?) ห่าง (.+?)\)$/, m => '区域外（靠近 ' + m[1] + '，距离 ' + zhUnits(m[2]) + '）'],
   ['นอกพื้นที่', '区域外'],
@@ -2605,7 +2633,7 @@ function trText(lang, text) {
   const s = raw.trim();
   if (!s || !/[\u0E00-\u0E7F]/.test(s)) return raw;           // ไม่มีอักษรไทย ไม่ต้องแปล
   const units = TR[lang].units;
-  let r = trRule(lang, s);
+  let r = s.indexOf(' • กะ ') > 0 ? null : trRule(lang, s);   // ผลที่มีชื่อกะ: แปลทีละส่วน
   if (r == null && s.indexOf(' • ') > 0) {                     // ข้อความหลายส่วน เช่น "ออกก่อนเวลา 30 นาที • OT 1 ชม."
     r = s.split(' • ').map(p => { const x = trRule(lang, p); return x == null ? units(p) : x; }).join(' • ');
   }
@@ -3710,6 +3738,7 @@ function showCheckInSuccess(res) {
       ['OT วันนี้', res.dayOtMinutes > 0 ? fmtMinutes(res.dayOtMinutes) : '-']
     ] : []),
     ['ประเภท', res.typeLabel],
+    ...(res.shift ? [['กะ', res.shift.name + ' (' + res.shift.start + '-' + res.shift.end + ')']] : []),
     ['วันที่', formatThaiDate(res.date)],
     ['เวลา', res.time + ' น.'],
     ...(res.offsite ? [
@@ -4032,7 +4061,8 @@ const SETTING_LABELS = {
   DEFAULT_RADIUS_M: 'รัศมีเริ่มต้น (ม.)', DUPLICATE_BLOCK_MIN: 'กันบันทึกซ้ำภายใน (นาที)',
   LIVENESS_ENABLED: 'ตรวจคนจริง (กะพริบตา/หันหน้า)', SAVE_PHOTO: 'บันทึกรูปถ่ายหลักฐาน', GPS_SPOOF_CHECK: 'ตรวจ GPS ปลอม (ติดธงรายการน่าสงสัย)', GPS_SPOOF_BLOCK: 'บล็อกเมื่อตำแหน่งกระโดดไกลเร็วเกินจริง', TIMEZONE: 'เขตเวลา',
   LANG_MAIN: 'ภาษาหลักของหน้าลงเวลา', LANG_SUB: 'ภาษาที่พนักงานเลือกได้ (ติ๊กได้หลายภาษา)',
-  THEME: 'ธีมสีของหน้าลงเวลา'
+  THEME: 'ธีมสีของหน้าลงเวลา',
+  SHIFTS: 'กะทำงาน', SHIFT_BREAK_MIN: 'เวลาพักต่อกะ (นาที)', SHIFT_FLAG_MIN: 'ติดธงเมื่อสแกนเข้าห่างจากเวลาเริ่มกะเกิน (นาที)'
 };
 
 /** ช่องเลือกธีมสี (r25): เลือกแล้วหน้าแอดมินเปลี่ยนสีให้ดูทันที (ยังไม่บันทึกจนกดบันทึก) */
@@ -4073,8 +4103,32 @@ function syncLangChecks() {
     else if (cb.disabled) { cb.disabled = false; cb.checked = false; }   // เพิ่งเลิกเป็นภาษาหลัก = เอาติ๊กออก
   });
 }
+/** ตารางตั้งกะ: แถวละ 1 กะ (ชื่อ เวลาเข้า เวลาเลิก) ค่าเก็บเป็น JSON */
+function shiftRowHtml(x) {
+  return '<div class="shift-row"><input class="sh-name" maxlength="20" placeholder="ชื่อกะ" aria-label="ชื่อกะ" value="' + esc(x.name || '') + '">' +
+    '<input class="sh-start" type="time" aria-label="เวลาเข้า" value="' + esc(x.start || '') + '">' +
+    '<input class="sh-end" type="time" aria-label="เวลาเลิก" value="' + esc(x.end || '') + '">' +
+    '<button type="button" class="btn sm danger" aria-label="ลบกะนี้" onclick="this.parentNode.remove()">' + tkIc('trash') + '</button></div>';
+}
+function shiftsEditorHtml(id, value) {
+  let list = [];
+  try { list = JSON.parse(value || '[]'); } catch (e) { list = []; }
+  return '<div id="' + id + '" data-shifts="1"><div class="shift-rows">' + list.map(shiftRowHtml).join('') + '</div>' +
+    '<button type="button" class="btn sm" onclick="addShiftRow(this)">' + tkIc('plus') + 'เพิ่มกะ</button></div>';
+}
+function addShiftRow(btn) {
+  btn.previousElementSibling.insertAdjacentHTML('beforeend', shiftRowHtml({}));
+}
+function shiftsValue(box) {
+  const rows = $$('.shift-row', box).map(r => ({ name: $('.sh-name', r).value.trim(), start: $('.sh-start', r).value, end: $('.sh-end', r).value }))
+    .filter(x => x.name || x.start || x.end);
+  return rows.length ? JSON.stringify(rows) : '';
+}
+
 /** ค่าของช่องตั้งค่า (ช่องติ๊กหลายภาษา = 'my,km' ไม่รวมภาษาหลัก) */
 function settingFieldValue(f) {
+  const shifts = $('[data-shifts]', f);
+  if (shifts) return shiftsValue(shifts);
   const multi = $('[data-multi]', f);
   if (multi) return $$('input:checked:not(:disabled)', multi).map(cb => cb.value).join(',');
   return $('input,select', f).value;
@@ -4082,7 +4136,7 @@ function settingFieldValue(f) {
 
 /* กลุ่มของค่าตั้ง (ค่าที่ไม่อยู่ในรายการ = กลุ่ม "ข้อมูลระบบ") */
 const SETTING_GROUPS = {
-  work: ['WORK_START', 'WORK_END', 'LATE_GRACE_MIN', 'REGULAR_WORK_MIN', 'DAY_TOLERANCE_MIN', 'DAY_CUTOFF', 'OT_MIN_MINUTES', 'OT_ROUND_MIN', 'OT_MAX_MINUTES', 'OT_RATE'],
+  work: ['SHIFTS', 'SHIFT_BREAK_MIN', 'SHIFT_FLAG_MIN', 'WORK_START', 'WORK_END', 'LATE_GRACE_MIN', 'REGULAR_WORK_MIN', 'DAY_TOLERANCE_MIN', 'DAY_CUTOFF', 'OT_MIN_MINUTES', 'OT_ROUND_MIN', 'OT_MAX_MINUTES', 'OT_RATE'],
   look: ['COMPANY_NAME', 'LANG_MAIN', 'LANG_SUB', 'THEME'],
   scan: ['FACE_MATCH_THRESHOLD', 'FACE_MATCH_MARGIN', 'LIVENESS_ENABLED', 'MAX_GPS_ACCURACY_M', 'DEFAULT_RADIUS_M', 'DUPLICATE_BLOCK_MIN', 'SAVE_PHOTO', 'GPS_SPOOF_CHECK', 'GPS_SPOOF_BLOCK']
 };
@@ -4104,6 +4158,7 @@ function renderSettings() {
       input = langChecksHtml(id, s.value, ms ? String(ms.value || '').trim() : 'th');
     }
     else if (s.type === 'theme') input = themeSelectHtml(id, s.value);
+    else if (s.type === 'shifts') input = shiftsEditorHtml(id, s.value);
     else if (s.type === 'float') input = `<input type="number" step="0.01" ${s.key === 'FACE_MATCH_THRESHOLD' ? 'min="0.3" max="0.7"' : 'min="0"'} id="${id}" value="${esc(s.value)}">`;
     else input = `<input id="${id}" value="${esc(s.value)}">`;
     html[settingGroup(s.key)].push(`<div class="field" data-key="${esc(s.key)}"><label for="${id}">${esc(SETTING_LABELS[s.key] || s.key)}</label>${input}<div class="desc">${esc(s.description)}</div></div>`);
@@ -4338,6 +4393,10 @@ function openLogForm(log) {
   const time = log ? log.time.slice(0, 5) : '';
   const type = log ? log.type : 'CLOCK_IN';
   const locId = log ? log.locationId : ((locs.find(l => l.active) || {}).id || '');
+  // กะ: มีช่องเลือกเมื่อตั้งกะไว้ และเฉพาะรายการเข้างาน (เลิกงานใช้กะของรอบที่เข้า)
+  let shifts = [];
+  try { shifts = JSON.parse(((d.settings || []).find(x => x.key === 'SHIFTS') || {}).value || '[]'); } catch (e) { shifts = []; }
+  const picked = log ? (log.shiftOverride || '') : '';
   openModal(`
     <h3>${isNew ? tkIc('plus') + 'เพิ่มเวลาเข้า/เลิกงาน' : tkIc('pencil') + 'แก้เวลา: ' + esc(log.employeeName)}</h3>
     ${isNew ? `<div class="field"><label>พนักงาน *</label><select id="lg-emp"><option value="">— เลือกพนักงาน —</option>
@@ -4346,6 +4405,10 @@ function openLogForm(log) {
     <div class="field"><label>ประเภท *</label><select id="lg-type">
       <option value="CLOCK_IN" ${type === 'CLOCK_IN' ? 'selected' : ''}>เข้างาน</option>
       <option value="CLOCK_OUT" ${type === 'CLOCK_OUT' ? 'selected' : ''}>เลิกงาน</option></select></div>
+    ${shifts.length ? `<div class="field" id="lg-shift-wrap"><label>กะ</label><select id="lg-shift">
+      <option value="">อัตโนมัติ (ตามเวลาเข้างาน)</option>
+      ${shifts.map(x => `<option value="${esc(x.name)}" ${x.name === picked ? 'selected' : ''}>${esc(x.name)} (${esc(x.start)}-${esc(x.end)})</option>`).join('')}</select>
+      <p class="small muted" style="margin:4px 0 0">ถ้าระบบจับกะผิด เลือกกะจริงที่นี่ เวลาสแกนไม่ต้องแก้</p></div>` : ''}
     <div class="row2">
       <div class="field"><label>วันที่ *</label><input type="date" id="lg-date" value="${esc(date)}" max="${esc(d.today || '')}"></div>
       <div class="field"><label>เวลา *</label><input type="time" id="lg-time" value="${esc(time)}"></div>
@@ -4358,6 +4421,12 @@ function openLogForm(log) {
     <div class="modal-actions"><button class="btn" id="lg-cancel">ยกเลิก</button><button class="btn primary" id="lg-save">${tkIc('save')}บันทึก</button></div>
   `);
   $('#lg-cancel').onclick = closeModal;
+  const shiftWrap = $('#lg-shift-wrap');
+  if (shiftWrap) {
+    const toggle = () => { shiftWrap.style.display = $('#lg-type').value === 'CLOCK_IN' ? '' : 'none'; };
+    $('#lg-type').onchange = toggle;
+    toggle();
+  }
   $('#lg-save').onclick = async () => {
     const payload = {
       token: state.adminToken,
@@ -4369,6 +4438,7 @@ function openLogForm(log) {
       locationId: $('#lg-loc').value,
       reason: $('#lg-reason').value.trim()
     };
+    if (shiftWrap && payload.type === 'CLOCK_IN') payload.shift = $('#lg-shift').value;
     if (!payload.employeeId) return toast('กรุณาเลือกพนักงาน', 'err');
     if (!payload.date || !payload.time) return toast('กรุณาใส่วันที่และเวลา', 'err');
     if (!payload.reason) return toast('กรุณาใส่เหตุผล', 'err');
