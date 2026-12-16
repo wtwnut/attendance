@@ -67,6 +67,10 @@
   .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .action-btn{border:none;border-radius:var(--radius);padding:20px 12px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:var(--shadow);transition:transform .1s}
   .action-btn:active{transform:scale(.97)}
+  html body #view-home .action-btn:disabled{opacity:.4;filter:grayscale(1);cursor:wait;transform:none}
+  .title-spin{display:inline-block;width:1.1em;height:1.1em;margin-right:8px;vertical-align:-.2em;box-sizing:border-box;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+  .title-spin[hidden],.home-retry[hidden]{display:none}
+  .home-retry{margin-left:10px;padding:4px 14px;font-size:14px}
   .action-btn .a-icon{font-size:30px}
   .action-btn .a-label{font-size:18px;font-weight:700}
   .action-btn .a-sub{font-size:12px;opacity:.85}
@@ -532,10 +536,10 @@ html body #view-home .action-btn .a-time{font-size:calc(var(--u)*1.7);padding:ca
       <button class="icon-btn dark svg-ic" id="btn-refresh-gps" aria-label="รีเฟรชตำแหน่ง"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16"/><path d="M20 20v-4h-4"/></svg></button>
     </div>
 
-    <h3 class="section-title">เลือกประเภทการลงเวลา</h3>
+    <h3 class="section-title" role="status"><span class="title-spin" id="home-wait-ic" aria-hidden="true"></span><span id="home-wait-text">กำลังเตรียมระบบ กรุณารอสักครู่</span><button class="btn home-retry" id="btn-home-retry" hidden>ลองใหม่</button></h3>
     <div class="action-grid">
-      <button class="action-btn t-CLOCK_IN" data-type="CLOCK_IN"><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg></span><span class="a-text"><span class="a-label">เข้างาน</span><span class="a-alt" data-noi18n data-th="เข้างาน"></span><span class="a-time" id="time-in"></span></span></button>
-      <button class="action-btn t-CLOCK_OUT" data-type="CLOCK_OUT"><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M16 16l4-4-4-4"/><path d="M20 12H10"/></svg></span><span class="a-text"><span class="a-label">เลิกงาน</span><span class="a-alt" data-noi18n data-th="เลิกงาน"></span><span class="a-time" id="time-out"></span></span></button>
+      <button class="action-btn t-CLOCK_IN" data-type="CLOCK_IN" disabled><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l4-4-4-4"/><path d="M14 12H4"/></svg></span><span class="a-text"><span class="a-label">เข้างาน</span><span class="a-alt" data-noi18n data-th="เข้างาน"></span><span class="a-time" id="time-in"></span></span></button>
+      <button class="action-btn t-CLOCK_OUT" data-type="CLOCK_OUT" disabled><span class="a-icon svg-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h4"/><path d="M16 16l4-4-4-4"/><path d="M20 12H10"/></svg></span><span class="a-text"><span class="a-label">เลิกงาน</span><span class="a-alt" data-noi18n data-th="เลิกงาน"></span><span class="a-time" id="time-out"></span></span></button>
     </div>
     <!-- r34 แถบชุดทดลอง/ทดลองใช้ อยู่ท้ายหน้าแทนข้อความอธิบาย (ไม่ไปบีบปุ่มเข้า–เลิกงาน) -->
     <div class="demo-bar demo-foot" id="demo-bar" hidden></div>
@@ -722,7 +726,7 @@ const CONFIG = {
   QUEUE_MAX: 20,              // r33 เก็บรายการรอส่งในมือถือได้สูงสุด
   GPS_MAX_AGE_MS: 30000,      // ตำแหน่งต้องไม่เก่ากว่า 30 วินาที
   SAME_FACE_MAX_DIST: 0.55,   // ใบหน้าตอนเริ่ม-ตอนจบสแกนต้องเป็นคนเดียวกัน
-  APP_VERSION: '12.12-r54',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
+  APP_VERSION: '16.12-r56',      // แสดงมุมล่างหน้าแรก ใช้เช็กว่ามือถือโหลดไฟล์ล่าสุดแล้ว
   // ---- นับถอยหลังก่อนถ่ายรูปยืนยันตัวตน (r14) ----
   // หลังผ่านขั้นกะพริบตา/หันหน้า จะนับ 3-2-1 ให้คนสแกนค้างหน้าไว้ ระหว่างนับเก็บเฟรมที่ "คมที่สุด" ไว้ใช้
   // ถ้าหลับตา/อ้าปาก/หันออก/หน้าหลุดกรอบระหว่างนับ จะเริ่มนับใหม่
@@ -1001,8 +1005,18 @@ function rememberSync(d) {
 }
 
 /** ใช้ข้อมูลบริษัท (จากเซิร์ฟเวอร์ หรือที่จำไว้) แสดงหน้าแรก */
+/** หน้าแรก: ready = ได้ข้อมูลจากเซิร์ฟเวอร์ (หรือที่จำไว้) แล้ว ปุ่มลงเวลาใช้ได้ • fail = เชื่อมต่อไม่ได้ ให้กดลองใหม่ */
+function setHomeState(kind) {
+  const ready = kind === 'ready';
+  $('#home-wait-ic').hidden = true;
+  $('#home-wait-text').textContent = ready ? 'เลือกประเภทการลงเวลา' : 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
+  $('#btn-home-retry').hidden = ready;
+  $$('.action-btn').forEach(b => { b.disabled = !ready; });
+}
+
 function applyInit(d, fromCache) {
   state.init = d;
+  setHomeState('ready');
   applyLangConfig.apply(null, langPairFromInit(d));   // ภาษาหลัก/รองของบริษัท (r25)
   applyTheme(themeFromInit(d));                       // ธีมสีของบริษัท (r25)
   if (fromCache) {
@@ -1200,6 +1214,7 @@ async function boot() {
     if (saved && saved.d) applyInit(saved.d, true);
     else {
       $('#company-name').textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ';
+      setHomeState('fail');
       toast(e.net && navigator.onLine === false ? 'ยังไม่เคยเปิดหน้านี้ตอนมีสัญญาณ กรุณาเปิดครั้งแรกตอนมีอินเทอร์เน็ต' : e.message, 'err');
     }
   }
@@ -1213,6 +1228,7 @@ async function boot() {
 
 function bindUI() {
   $$('.action-btn').forEach(b => b.addEventListener('click', () => startCheckIn(b.dataset.type)));
+  $('#btn-home-retry').addEventListener('click', () => location.reload());
   $('#btn-refresh-gps').addEventListener('click', () => { state.pos = null; renderLocation(); startGps(); });
   $('#btn-scan-cancel').addEventListener('click', () => { closeScanner(); showView(state.prevView); });
   $('#btn-result-home').addEventListener('click', () => { clearResultTimer(); showView(state.prevView === 'admin' ? 'admin' : 'home'); });
@@ -1818,6 +1834,9 @@ const MY_RULES = [
   [/^ใกล้สุด: (.+?) ห่าง (.+?) • ผู้ที่ได้รับสิทธิ์.*$/, m => 'အနီးဆုံး: ' + m[1] + ' (' + myUnits(m[2]) + ' ဝေး) • ခွင့်ပြုထားသူ စကင်ဖတ်နိုင်သည်'],
   [/^ใกล้สุด: (.+?) ห่าง (.+?) \(อนุญาต (.+?)\)$/, m => 'အနီးဆုံး: ' + m[1] + ' (' + myUnits(m[2]) + ' ဝေး, ခွင့်ပြု ' + myUnits(m[3]) + ')'],
   ['เลือกประเภทการลงเวลา', 'အမျိုးအစား ရွေးပါ'],
+  ['กำลังเตรียมระบบ กรุณารอสักครู่', 'စနစ် ပြင်ဆင်နေသည်၊ ခဏစောင့်ပါ'],
+  ['เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'ဆာဗာနှင့် ချိတ်ဆက်၍ မရပါ'],
+  ['ลองใหม่', 'ထပ်စမ်းရန်'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'အလုပ်ဝင်ချိန် $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'အလုပ်ဆင်းချိန် $1'],
   ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'GPS စစ် › မျက်နှာ စကင် › လူအစစ် စစ်ဆေး › အချိန်မှတ်'],
@@ -1976,6 +1995,9 @@ const EN_RULES = [
   [/^ใกล้สุด: (.+?) ห่าง (.+?) • ผู้ที่ได้รับสิทธิ์.*$/, m => 'Nearest: ' + m[1] + ' (' + enUnits(m[2]) + ' away) • authorized staff can still scan'],
   [/^ใกล้สุด: (.+?) ห่าง (.+?) \(อนุญาต (.+?)\)$/, m => 'Nearest: ' + m[1] + ' (' + enUnits(m[2]) + ' away, allowed ' + enUnits(m[3]) + ')'],
   ['เลือกประเภทการลงเวลา', 'Choose clock-in or clock-out'],
+  ['กำลังเตรียมระบบ กรุณารอสักครู่', 'Getting ready, please wait'],
+  ['เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'Cannot connect to the server'],
+  ['ลองใหม่', 'Try again'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'Start time $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'Finish time $1'],
   ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'Check GPS › Scan face › Liveness check › Record time'],
@@ -2141,6 +2163,9 @@ const KM_RULES = [
   [/^ใกล้สุด: (.+?) ห่าง (.+?) • ผู้ที่ได้รับสิทธิ์.*$/, m => 'ជិតបំផុត: ' + m[1] + ' (ឆ្ងាយ ' + kmUnits(m[2]) + ') • អ្នកមានសិទ្ធិនៅតែអាចស្កេនបាន'],
   [/^ใกล้สุด: (.+?) ห่าง (.+?) \(อนุญาต (.+?)\)$/, m => 'ជិតបំផុត: ' + m[1] + ' (ឆ្ងាយ ' + kmUnits(m[2]) + ', អនុញ្ញាត ' + kmUnits(m[3]) + ')'],
   ['เลือกประเภทการลงเวลา', 'ជ្រើសរើសប្រភេទកត់ត្រាម៉ោង'],
+  ['กำลังเตรียมระบบ กรุณารอสักครู่', 'កំពុងរៀបចំប្រព័ន្ធ សូមរង់ចាំ'],
+  ['เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ'],
+  ['ลองใหม่', 'សាកល្បងម្ដងទៀត'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'ម៉ោងចូលធ្វើការ $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'ម៉ោងចេញពីការងារ $1'],
   ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'ពិនិត្យ GPS › ស្កេនមុខ › ពិនិត្យមនុស្សពិត › កត់ត្រាម៉ោង'],
@@ -2286,6 +2311,9 @@ const LO_RULES = [
   [/^ใกล้สุด: (.+?) ห่าง (.+?) • ผู้ที่ได้รับสิทธิ์.*$/, m => 'ໃກ້ທີ່ສຸດ: ' + m[1] + ' (ຫ່າງ ' + loUnits(m[2]) + ') • ຜູ້ທີ່ໄດ້ຮັບສິດຍັງສະແກນໄດ້'],
   [/^ใกล้สุด: (.+?) ห่าง (.+?) \(อนุญาต (.+?)\)$/, m => 'ໃກ້ທີ່ສຸດ: ' + m[1] + ' (ຫ່າງ ' + loUnits(m[2]) + ', ອະນຸຍາດ ' + loUnits(m[3]) + ')'],
   ['เลือกประเภทการลงเวลา', 'ເລືອກປະເພດການລົງເວລາ'],
+  ['กำลังเตรียมระบบ กรุณารอสักครู่', 'ກຳລັງກຽມລະບົບ ກະລຸນາລໍຖ້າ'],
+  ['เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', 'ເຊື່ອມຕໍ່ເຊີບເວີບໍ່ສຳເລັດ'],
+  ['ลองใหม่', 'ລອງໃໝ່'],
   [/^เวลาเข้างาน (.+?) น\.$/, 'ເວລາເຂົ້າວຽກ $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, 'ເວລາເລີກວຽກ $1'],
   ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', 'ກວດ GPS › ສະແກນໃບໜ້າ › ກວດຄົນແທ້ › ບັນທຶກເວລາ'],
@@ -2431,6 +2459,9 @@ const ZH_RULES = [
   [/^ใกล้สุด: (.+?) ห่าง (.+?) • ผู้ที่ได้รับสิทธิ์.*$/, m => '最近：' + m[1] + '（距离 ' + zhUnits(m[2]) + '）• 有权限的员工仍可扫描'],
   [/^ใกล้สุด: (.+?) ห่าง (.+?) \(อนุญาต (.+?)\)$/, m => '最近：' + m[1] + '（距离 ' + zhUnits(m[2]) + '，允许 ' + zhUnits(m[3]) + '）'],
   ['เลือกประเภทการลงเวลา', '请选择上班或下班打卡'],
+  ['กำลังเตรียมระบบ กรุณารอสักครู่', '系统准备中，请稍候'],
+  ['เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ', '无法连接服务器'],
+  ['ลองใหม่', '重试'],
   [/^เวลาเข้างาน (.+?) น\.$/, '上班时间 $1'],
   [/^เวลาเลิกงาน (.+?) น\.$/, '下班时间 $1'],
   ['ตรวจ GPS › สแกนใบหน้า › ตรวจคนจริง › บันทึกเวลา', '检查 GPS › 扫描人脸 › 活体检测 › 记录时间'],
@@ -3943,7 +3974,7 @@ async function loadAdmin() {
     renderLogs(d.logs, d.today);
     $('#sheet-link-wrap').innerHTML = 'ดูข้อมูลดิบทั้งหมดได้ที่ <a href="' + esc(d.sheetUrl) + '" target="_blank" rel="noopener">Google Sheet</a>';
     // อัปเดตข้อมูลสถานที่ของหน้าหลักด้วย
-    api('init').then(x => { state.init = x; applyLangConfig.apply(null, langPairFromInit(x)); applyTheme(themeFromInit(x)); renderLocation(); }).catch(() => { });
+    api('init').then(x => { state.init = x; setHomeState('ready'); applyLangConfig.apply(null, langPairFromInit(x)); applyTheme(themeFromInit(x)); renderLocation(); }).catch(() => { });
   } catch (e) {
     if (!handleAuthError(e)) toast(e.message, 'err');
   } finally { hideLoading(); }
